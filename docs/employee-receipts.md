@@ -1,0 +1,31 @@
+# Mitarbeiter-Beleg-App
+
+Einstellungen → Gerätezuordnung → Mitarbeiter-Beleg-App. Standardmäßig hat kein Mitarbeiter Zugriff. Aktiven Mitarbeiter auswählen, freischalten, persönlichen QR-Code erzeugen. Einmalige Einlösung per explizitem „Handy verbinden“, Ablauf nach zehn Minuten. Neuer Code ersetzt alte, noch nicht verwendete Codes. Freigabe oder Sperre verwirft bestehende Beleg-Geräte und Codes; Wiederfreigabe benötigt einen neuen Code. Fahrlehrerberechtigungen werden nicht verändert.
+
+„Einrichtung herunterladen“ speichert eine HTML-Anleitung. Bei angezeigtem QR-Code enthält sie den persönlichen Einmalcode; sonst nur allgemeine Schritte. Keine APK/IPA. Handyseite `/mitarbeiter-belege` mit Manifest und Anleitung für Startbildschirm; browserabhängige Installationsaufforderung, sonst Safari/Chrome-Menü. Keine Offline-Synchronisierung oder Hintergrundübertragung. Foto bleibt nur während geöffneter Ansicht zur erneuten Einreichung verfügbar. Installation und Kamera müssen auf echten Zielgeräten geprüft werden. Bei getrenntem Speicher zwischen Safari und iOS-Startbildschirm dort einen neuen QR-Link einfügen bzw. neu verbinden; nicht als garantiert übernommen darstellen.
+
+Separater Gerätezugang mit 256-Bit-Zufallsgeheimnissen, nur Hashes in D1. QR-Geheimnis im URL-Fragment; wird beim Öffnen aus der Adresse entfernt. Secure/HttpOnly/SameSite=Strict Cookie nur für `/api/receipt-mobile`. Jeder Abruf prüft Freigabe und aktiven Mitarbeiter. Listet nur eigene letzte 100 Einreichungen, keine Originaldateien oder fremden Daten. Keine Bestätigung, Änderung, Löschung, Buchung, automatische KI oder DATEV-Übertragung. Eigenständiger Zugang auch für Mitarbeiter ohne Fahrlehrer-App. Fahrlehrer-App bietet lediglich einen Einstieg „Beleg erfassen“; eigene Belegfreigabe und Erstverbindung bleiben erforderlich.
+
+Belege werden unverändert im bestehenden R2-Belegeingang gespeichert. Prüfung bleibt Office-only. Bytegleiche Dateien werden global dedupliziert; Mitarbeiter sehen dabei keine Angaben anderer Einreicher. Einreichungsname wird als Momentaufnahme protokolliert, in der Verwaltung angezeigt. SHA-Deduplizierung erkennt kein neues Foto desselben Papierbelegs. Revisions- und Buchungsregeln unverändert. Kassenbuch bleibt DATEV, Buchungsendpunkt weiterhin gesperrt.
+
+Migration 0068 ergänzt vier leere Tabellen, ohne Daten zu übernehmen oder Mitarbeiter freizuschalten. Test `node tests/employee-receipts.cjs` prüft Berechtigungen, Einmalcodes, Ablauf, Ersatz, eigene Einreichungen, Dateityp, Duplikate, Audit, Rollback, R2-Aufräumen und Widerruf während Upload; verwendet nur lokale SQLite und simulierten Dateispeicher. Keine produktiven Mitarbeiter freigeschaltet und keine echten Belege hochgeladen.
+
+## Herkunft und Prüfhinweis (Version nach 354)
+
+Nach expliziter Bestätigung in der Verwaltung erscheinen der geprüfte Händlername (z. B. Fahrzeugpflegepark), Betrag und Belegdatum unmittelbar in der eigenen Einreichung. Grün setzt einen bestätigten Prüfereignis-Zeitstempel voraus; ein bloßer Status ohne Ereignis erzeugt keinen Prüfnachweis. Daten stammen aus der damaligen Bestätigung, nicht aus später veränderten Entwurfsangaben. Aufklappen zeigt Prüfdatum, Nachweisnummer und Download eines druckbaren HTML-Prüfnachweises. Kein Erstattungs-, Auszahlungs- oder DATEV-Buchungsnachweis.
+
+Für neue Einreichungen bleibt eine separate, unveränderte Kopie des eingereichten Originals im Dateispeicher erhalten, auch wenn die Verwaltung den Arbeitsbeleg später zuschneidet. Der Abruf verlangt den eigenen Beleg-Gerätezugang und prüft die Einreichungszuordnung. Für frühere Einreichungen wird keine Originalkopie nachträglich behauptet; Migration 0069 ergänzt nur drei konstant leere Felder.
+
+Fahrlehrer sehen am Einstieg „Beleg erfassen“ den zuletzt geprüften eigenen Beleg mit Herkunft, Betrag und Datum. Der Hinweis benötigt die vorhandene Fahrlehrer-Geräteidentität UND die separate Belegfreigabe. Er liefert keine fremden Belege. Aktualisierung bei Fokus/Rückkehr und jede Minute bei sichtbarer App, keine Push-Nachricht an geschlossene Apps. Prüfung erfolgt in der Verwaltung; Fotos werden weiterhin ohne KI eingereicht.
+
+## Neunter Reiter in der Fahrlehrer-App
+
+„Beleg erfassen“ ist der neunte Hauptreiter nach Hilfe. Keine Belegübersicht oder Herkunftskarte auf der Startansicht. Im Reiter bleiben Fotoaufnahme, eigene Einreichungen, geprüfte Händlerdaten, Original und Prüfnachweis zusammen. Ein aktiver Fahrlehrer mit gültigem Fahrlehrergerät und separat freigeschaltetem Fotozugang nutzt seine bestehende Geräteidentität; kein zweiter QR-Code erforderlich. Der Zugriff wird bei jedem Abruf und Upload erneut geprüft. Ein ungültiger Fahrlehrer-Bearer fällt nie auf einen eventuell vorhandenen Beleg-Cookie eines anderen Mitarbeiters zurück. Downloads verwenden dieselbe explizite Geräteidentität und bleiben auf eigene Einreichungen beschränkt. Der eigenständige Fotozugang für andere Mitarbeiter bleibt bestehen.
+
+## DATEV-Übernahmestatus als Piktogramm
+
+Kreis/Haken steht für FTG-Prüfung, Ordner/Haken für manuell bestätigte Übernahme in DATEV. Grau = Schritt offen. Symbole besitzen Titel und zugängliche Beschriftung; in der Beleg-App und im Detail öffnet Antippen eine kurze Erklärung. Keine sichtbare Textplakette je Beleg.
+
+Die Verwaltung öffnet beim geprüften Beleg das Ordner-Piktogramm, bestätigt ausdrücklich den tatsächlichen Eingang in DATEV und kann eine DATEV-Referenz angeben. Kein Versand und keine automatische Bestätigung durch Download, Prüfung oder Paketerstellung. Die Bestätigung ist ein eigener protokollierter Schritt mit Mitarbeiteridentität, Zeitpunkt, Dateihash und Revision. Keine Änderung von Belegbetrag oder DATEV-Buchung. Falsche Bestätigung wird mit Grund korrigiert; alte Ereignisse werden nicht gelöscht. Parallele/stale Änderungen sind durch Revision gesperrt.
+
+Fahrlehrer sehen nur den Status eigener Einreichungen; sie dürfen ihn nicht setzen. Nachweise zeigen den manuell bestätigten Zeitpunkt. Kein Piktogramm erteilt eine Freigabe zur Papiervernichtung; ersetzendes Scannen muss separat organisatorisch geregelt werden. Keine zusätzliche Datenbankmigration. Tests: ausdrückliche Bestätigung, Wiederholung, Revision, Korrekturgrund, unveränderte Beträge/Daten/Dateihashes, atomarer Rollback, Hashbindung, fehlende mobile Schreibrechte und Rückmeldung an eigene Einreichungen.

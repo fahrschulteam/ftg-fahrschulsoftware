@@ -1,0 +1,1 @@
+ALTER TABLE `datev_pdf_packages` ADD `format` text DEFAULT 'pdf' NOT NULL;

@@ -1,0 +1,68 @@
+.calculator { font-family:Arial,Helvetica,sans-serif; padding:16px; display:grid; gap:16px; color:#20242b; min-width:0; font-size:16px; line-height:1.5; max-width:900px; margin:0 auto; }
+.calculator * { box-sizing:border-box; }
+.calculator h1,.calculator h2,.calculator h3,.calculator p { margin:0; }
+.calculator h1 { display:flex; gap:8px; align-items:center; font-size:20px; font-weight:900; }
+.calculator h1 svg { color:#c51d2a; flex-shrink:0; }
+.calculator h2 { font-size:16px; font-weight:900; }
+.calculator h3 { font-size:15px; font-weight:800; }
+.calculator p { color:#68717d; font-size:14px; }
+.calculator small { display:block; color:#68717d; font-size:12px; font-weight:400; }
+.toolbar,.cardHead { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.toolbar>div { min-width:0; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; }
+.calculator button { gap:7px; min-height:44px; font-family:inherit; font-size:14px; }
+.calculator button svg { flex-shrink:0; }
+.columns { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.inputColumn,.resultColumn { display:grid; gap:16px; min-width:0; }
+.card { display:grid; gap:12px; background:#fff; border:1px solid #dfe3e8; border-radius:14px; box-shadow:0 2px 8px rgb(28 33 40 / 5%); padding:16px; min-width:0; overflow-wrap:anywhere; }
+.summary { display:grid; gap:12px; padding:18px 20px; background:#fff; border:1px solid #dfb8bd; border-left:4px solid #c51d2a; border-radius:14px; }
+.summary>div { display:grid; gap:4px; }
+.summary>div+div { padding-top:12px; border-top:1px solid #efdde0; }
+.summary span { color:#68717d; font-size:14px; }
+.summary strong { font-size:22px; font-weight:900; color:#9f1722; }
+.summary b { font-size:18px; }
+.fields { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.field { display:grid; gap:6px; min-width:0; font-size:14px; font-weight:800; }
+.field input,.field select,.field textarea { display:block; width:100%; min-width:0; max-width:100%; min-height:44px; padding:10px; border:1px solid #dfe3e8; border-radius:10px; font-family:inherit; font-size:16px; font-weight:400; color:#20242b; background:#fff; }
+.field input[type=date] { appearance:none; }
+.field input[type=date]::-webkit-date-and-time-value { text-align:left; }
+.calculator :focus-visible { outline:2px solid #c51d2a; outline-offset:3px; }
+.training { display:grid; gap:8px; border-top:1px solid #edf0f3; padding-top:10px; }
+.trainingLabel { display:flex; gap:12px; align-items:center; min-height:44px; cursor:pointer; font-size:14px; }
+.trainingLabel>span { min-width:0; }
+.calculator button[data-slot=checkbox] { min-height:22px; height:22px; width:22px; padding:0; border-radius:5px; border:1px solid #a5adb7; flex-shrink:0; }
+.calculator button[data-slot=checkbox][data-state=checked] { background:#c51d2a; border-color:#c51d2a; color:#fff; }
+.details { min-width:0; }
+.details>summary { min-height:44px; padding:10px 0; cursor:pointer; font-size:14px; font-weight:800; }
+.details>summary span { display:block; font-size:12px; font-weight:400; color:#68717d; }
+.details[open]>summary { margin-bottom:8px; }
+.details>p+p { margin-top:10px; }
+.external { display:grid; gap:12px; padding:12px; background:#f7f8fa; border:1px solid #dfe3e8; border-radius:10px; min-width:0; }
+.knowledge { border:0; padding:0; min-width:0; }
+.knowledge legend { font-size:14px; font-weight:800; }
+.checks { display:grid; gap:6px; }
+.checks label { display:flex; gap:10px; align-items:center; min-height:44px; font-size:14px; cursor:pointer; }
+.module { display:flex; align-items:flex-start; gap:12px; padding:12px; background:#fcf0f1; border:1px solid #efd0d3; border-radius:10px; }
+.module>div { min-width:0; }
+.module p { margin:4px 0; }
+.number { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; flex-shrink:0; background:#c51d2a; color:white; font-weight:900; }
+.courseDates { display:grid; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #efd0d3; }
+.courseDates>strong { display:flex; align-items:center; gap:6px; color:#20242b; font-size:13px; }
+.courseDates ul { display:grid; gap:7px; padding:0; margin:0; list-style:none; }
+.courseDates li { display:grid; grid-template-columns:minmax(112px,.8fr) minmax(0,1.35fr); gap:8px; align-items:center; padding:8px 10px; background:#fff; border:1px solid #eadde0; border-radius:8px; font-size:12px; }
+.courseDates li>b { color:#20242b; }
+.courseDates li>span { display:flex; flex-wrap:wrap; align-items:center; gap:4px; color:#68717d; }
+.courseStatus { display:flex; align-items:center; gap:6px; color:#68717d; font-size:12px; }
+.spinner { animation:bkf-spin .8s linear infinite; }
+@keyframes bkf-spin { to { transform:rotate(360deg); } }
+.checkHeader,.checkRow { display:grid; grid-template-columns:minmax(0,1fr) 62px 100px; align-items:center; gap:8px; font-size:14px; }
+.checkHeader { font-size:12px; font-weight:800; color:#68717d; }
+.checkRow { padding:8px 0; border-top:1px solid #edf0f3; }
+.fulfilled,.open { display:flex; gap:3px; align-items:center; font-size:12px; font-weight:700; }
+.fulfilled { color:#22663b; }
+.open { color:#9f1722; }
+.notes,.sources { padding-left:18px; margin:0; display:grid; gap:10px; font-size:14px; }
+.notes { color:#755320; }
+.sources a { color:#9f1722; text-decoration:underline; }
+.notice { padding:12px; border:1px solid #dfe3e8; background:#fff; border-radius:10px; }
+@media(max-width:480px) { .calculator { padding:12px; }.toolbar { align-items:stretch; }.actions { display:grid; grid-template-columns:1fr 1fr; width:100%; }.actions button { padding:10px 8px; }.card { padding:14px; }.checkHeader,.checkRow { grid-template-columns:minmax(0,1fr) 50px 84px; gap:5px; }.summary strong { font-size:20px; }.courseDates li { grid-template-columns:1fr; gap:2px; } }

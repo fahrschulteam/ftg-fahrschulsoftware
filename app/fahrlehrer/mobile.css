@@ -1,0 +1,188 @@
+
+.driver-offline-status{margin:12px 16px;padding:12px 14px;border:1px solid #dce2e8;border-radius:12px;background:#fff;font-size:14px}.driver-offline-status>div:first-child{display:flex;flex-wrap:wrap;gap:6px 12px}.driver-offline-status span{color:#526171}.driver-offline-status.has-pending{border-color:#e0b76a;background:#fffaf0}.driver-offline-status>small{display:block;margin-top:5px;color:#657180}.driver-offline-status .mobile-actions{margin-top:10px}.driver-offline-status button{font-size:14px;min-height:38px}.driver-offline-status details{margin-top:10px}.offline-sync-item{padding:10px;border-top:1px solid #dce2e8}.offline-sync-item dl>div{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:5px 0}.offline-sync-item dd{margin:0;overflow-wrap:anywhere}.offline-sync-item img{display:block;max-width:100%;max-height:160px;background:white;border:1px solid #dce2e8}
+
+/* Keep the driver app at its natural device width, including portal dialogs. */
+html:has(.driver-fixed-viewport),
+body:has(.driver-fixed-viewport) {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+}
+.driver-fixed-viewport { width:100%; min-width:0; max-width:100%; }
+body:has(.driver-fixed-viewport) :is(input, select, textarea) {
+  font-size:16px !important;
+}
+
+/* Compact FTG header and readable navigation on phones. */
+.instructor-mobile-app .instructor-mobile-header { min-height:60px;box-sizing:border-box;padding-block:8px;grid-template-columns:64px minmax(0,1fr);gap:10px; }
+.instructor-mobile-app .instructor-mobile-header img {width:64px;height:36px;}
+.instructor-mobile-app .instructor-mobile-header strong {font-size:18px;line-height:1.25;}
+.instructor-mobile-app .instructor-mobile-identity {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;}
+.instructor-mobile-app .instructor-mobile-identity>div {min-width:0;}
+.instructor-mobile-app .instructor-mobile-identity span {font-size:12px;line-height:1.3;color:#687482;}
+.instructor-mobile-app .instructor-mobile-identity strong {display:block;font-size:16px;line-height:1.4;}
+.instructor-mobile-app .instructor-mobile-identity p {margin:0;max-width:45%;font-size:12px;line-height:1.4;text-align:right;}
+.instructor-mobile-app .mobile-main-nav.mobile-main-nav-with-bkf {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 12px;gap:6px;overflow:visible;}
+.instructor-mobile-app .mobile-main-nav button {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;padding:8px 10px;min-width:0;border-radius:10px;color:#56616e;white-space:normal;box-shadow:none;}
+.instructor-mobile-app .mobile-main-nav button span {display:flex;align-items:center;justify-content:center;min-height:0;max-width:100%;font-size:14px;line-height:1.2;font-weight:600;text-align:left;white-space:nowrap;word-break:normal;-webkit-hyphens:none;hyphens:none;}
+.instructor-mobile-app .mobile-main-nav button svg {flex-shrink:0;}
+.instructor-mobile-app .mobile-main-nav button.active {border-color:#c51d2a;background:#fff1f2;color:#b71929;}
+.instructor-mobile-app .instructor-mobile-tabs {padding-top:12px;gap:8px;}
+.instructor-mobile-app .instructor-mobile-tabs button {min-height:46px;font-size:14px;box-shadow:none;}
+.instructor-mobile-app .instructor-mobile-message {box-sizing:border-box;line-height:1.45;margin-top:10px;}
+.mobile-assigned-search {display:grid;gap:6px;margin:0 0 6px;font-size:14px;font-weight:600;}
+.mobile-assigned-search>div {display:flex;align-items:center;gap:8px;min-height:46px;border:1px solid #dce2e8;border-radius:10px;padding:0 12px;background:#fff;}
+.mobile-assigned-search input {min-width:0;width:100%;border:0;background:transparent;padding:10px 0;box-shadow:none;}
+.instructor-mobile-app .instructor-mobile-search>label {min-height:46px;border-radius:10px;padding:8px 12px;}
+.instructor-mobile-app .instructor-mobile-search>p {font-size:14px;line-height:1.5;margin:8px 0 14px;}
+@media(min-width:760px){.instructor-mobile-app .mobile-main-nav.mobile-main-nav-with-bkf{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(min-width:1100px){.instructor-mobile-app .mobile-main-nav.mobile-main-nav-with-bkf{grid-template-columns:repeat(9,minmax(0,1fr));}}
+
+.arrival-choice-panel {display:grid;gap:12px;min-width:0;}
+.arrival-student {display:grid;gap:4px;padding:14px;border-radius:12px;background:#f4f6f8;}
+.arrival-student strong {font-size:18px;line-height:1.4;}
+.arrival-student span {font-size:14px;line-height:1.4;color:#687482;}
+.arrival-primary-options,.arrival-sms-options {display:grid;gap:10px;}
+.arrival-primary-options>button,.arrival-sms-options>button {display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:76px;padding:16px;border:1px solid #dce2e8;border-radius:12px;background:#fff;color:#28303b;text-align:left;font:inherit;cursor:pointer;}
+.arrival-primary-options>button:first-child {border-color:#c51d2a;background:#fff3f4;}
+.arrival-primary-options svg,.arrival-sms-options svg {color:#bd1828;flex-shrink:0;}
+.arrival-primary-options span,.arrival-sms-options span {display:grid;gap:5px;min-width:0;}
+.arrival-primary-options strong,.arrival-sms-options strong {font-size:16px;line-height:1.4;}
+.arrival-primary-options small,.arrival-sms-options small {font-size:14px;line-height:1.5;color:#687482;word-break:normal;-webkit-hyphens:auto;hyphens:auto;}
+.arrival-choice-panel>h3 {margin:4px 0 0;font-size:18px;}
+.arrival-choice-panel>p {margin:0;font-size:14px;line-height:1.5;}
+.arrival-choice-panel>.secondary-button {min-height:44px;width:100%;}
+.arrival-primary-options>button:disabled,.arrival-sms-options>button:disabled {opacity:.55;cursor:default;}
+.arrival-result {padding:12px;border-radius:10px;font-size:14px;line-height:1.5;}
+.arrival-result.is-success {background:#eef8f1;color:#17683a;}
+.arrival-result.is-warning {background:#fff7e8;color:#79520a;}
+.arrival-choice-panel button:focus-visible {outline:2px solid #bd1828;outline-offset:3px;}
+
+.mobile-appointment-sheet .mobile-actions[hidden] {display:none;}
+
+/* Help remains compact and readable on narrow phones. */
+.instructor-mobile-app .driver-help-center {gap:12px;padding:12px;min-width:0;}
+.instructor-mobile-app .driver-help-hero {padding:16px;border-radius:14px;box-shadow:none;}
+.driver-help-heading {display:flex;align-items:center;gap:10px;}
+.driver-help-heading svg {flex-shrink:0;color:#c51c2b;}
+.instructor-mobile-app .driver-help-heading h2 {margin:0;font-size:20px;line-height:1.3;}
+.instructor-mobile-app .driver-help-hero>p {margin:10px 0 14px;font-size:16px;line-height:1.5;}
+.instructor-mobile-app .driver-help-center .mobile-actions {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.instructor-mobile-app .driver-help-center .mobile-actions button {width:100%;min-height:44px;margin:0;box-shadow:none;font-size:14px;}
+.instructor-mobile-app .driver-help-search {min-height:48px;box-sizing:border-box;gap:10px;padding:4px 12px;border-radius:12px;}
+.instructor-mobile-app .driver-help-search svg {flex-shrink:0;}
+.instructor-mobile-app .driver-help-search input {padding:8px 0;min-height:36px;box-shadow:none;}
+.instructor-mobile-app .driver-help-articles details {padding:14px;border-radius:14px;box-shadow:none;min-width:0;}
+.instructor-mobile-app .driver-help-articles summary {font-size:16px;line-height:1.4;word-break:normal;hyphens:auto;}
+.instructor-mobile-app .driver-help-articles summary span {margin-top:6px;font-size:14px;line-height:1.5;}
+@media(min-width:600px){.instructor-mobile-app .driver-help-center .mobile-actions{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.instructor-mobile-app .activity-list-controls {background:#f4f6f8;border-block:1px solid #e0e4e8;padding:14px 16px;gap:12px;}
+.instructor-mobile-app .activity-list-controls .field-label {font-size:14px;font-weight:600;}
+.instructor-mobile-app .activity-list-controls select {background-color:#fff;border:1px solid #d5dce3;border-radius:10px;min-height:46px;padding:10px 30px 10px 12px;}
+@media(max-width:599px){.instructor-mobile-app .activity-list-controls{grid-template-columns:minmax(0,1fr);}}
+
+.instructor-mobile-app .activity-unit-switch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 8px;}
+.instructor-mobile-app .activity-unit-switch button {min-height:44px;padding:10px 8px;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:none;}
+.instructor-mobile-app .activity-summary-note {font-size:14px;line-height:1.5;margin:8px 0 14px;}
+@media(max-width:599px){
+.instructor-mobile-app .activity-month-toolbar {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px;}
+.instructor-mobile-app .activity-month-toolbar>div {min-width:0;}
+.instructor-mobile-app .activity-month-toolbar h2 {font-size:18px;line-height:1.3;}
+.instructor-mobile-app .activity-month-toolbar .field-label {width:100%;min-width:0;gap:6px;}
+.instructor-mobile-app .activity-month-toolbar input {display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:44px;}
+.instructor-mobile-app .activity-month-toolbar .primary-button {min-height:44px;margin:0;font-size:14px;box-shadow:none;}
+}
+
+.theory-student-search {display:flex;align-items:center;gap:8px;background:white;border:1px solid #d5dce3;border-radius:10px;padding:0 10px;margin:10px 0;}
+.theory-student-search svg {flex-shrink:0;}
+.theory-student-search input {min-width:0;width:100%;border:0;box-shadow:none;}
+.theory-selected-students {display:grid;gap:6px;margin:12px 0;}
+.theory-selected-students>div {display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #d5dce3;border-radius:10px;background:white;padding:6px 10px;}
+.theory-selected-students button {min-height:40px;min-width:40px;padding:8px;}
+
+body:has(.driver-fixed-viewport) .registration-sheet {box-sizing:border-box;width:min(100vw,640px);max-width:100vw;min-width:0;overflow-x:hidden;overscroll-behavior-x:none;}
+body:has(.driver-fixed-viewport) .registration-sheet :is(.simple-form,.field-label,.form-grid,.theory-participant-picker,.mobile-participants,.sheet-footer) {min-width:0;max-width:100%;box-sizing:border-box;}
+body:has(.driver-fixed-viewport) .registration-sheet :is(input,select,textarea) {box-sizing:border-box;min-width:0;max-width:100%;}
+body:has(.driver-fixed-viewport) .registration-sheet input[type=date] {width:100%;}
+body:has(.driver-fixed-viewport) .registration-sheet .mobile-participants span {min-width:0;overflow-wrap:anywhere;}
+@media(max-width:599px){body:has(.driver-fixed-viewport) .registration-sheet .form-grid{grid-template-columns:minmax(0,1fr);}}
+
+/* QR attendance stays readable inside the mobile lesson form. */
+.theory-qr-panel{box-sizing:border-box;min-width:0;width:100%;padding:18px;border:1px solid #dce1e7;border-radius:16px;background:#fff;display:grid;gap:16px;}
+.theory-qr-panel :is(h3,h4,p,ul){margin:0;}
+.theory-qr-heading{display:flex;align-items:center;gap:10px;color:#a91926;}
+.theory-qr-heading h3{font-size:1.1rem;line-height:1.35;font-weight:700;color:#242a32;}
+.theory-qr-heading svg{flex-shrink:0;}
+.theory-qr-lesson{display:grid;gap:5px;border-left:3px solid #bd1929;padding-left:12px;font-size:1rem;line-height:1.4;overflow-wrap:anywhere;}
+.theory-qr-lesson small,.theory-qr-panel small{font-size:.875rem;color:#606c79;line-height:1.5;}
+.theory-qr-intro{font-size:1rem;line-height:1.5;color:#485363;}
+.theory-qr-buttons{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+.theory-qr-buttons button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:100%;padding:12px 16px;font-size:1rem;line-height:1.35;white-space:normal;}
+.theory-qr-buttons button svg{flex-shrink:0;}
+.theory-qr-code{display:grid;justify-items:center;gap:8px;padding:12px;border:1px solid #e0e5ea;border-radius:12px;background:white;text-align:center;}
+.theory-qr-code img{display:block;width:100%;max-width:320px;height:auto;}
+.theory-qr-code strong{font-size:1rem;}
+.theory-qr-time{display:grid;gap:5px;padding:12px;border-radius:10px;background:#f2f5f8;font-size:1rem;font-weight:600;line-height:1.5;}
+.theory-qr-time small{font-weight:400;}
+.theory-qr-notice,.theory-qr-error{padding:12px;border-radius:10px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere;}
+.theory-qr-notice{background:#f2f5f8;color:#465365;}
+.theory-qr-error{background:#fff0f1;color:#a31826;border:1px solid #f1c7cd;}
+.theory-qr-participants{display:grid;gap:12px;border-top:1px solid #e3e7eb;padding-top:16px;}
+.theory-qr-participants h4{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:700;}
+.theory-qr-participants ul{list-style:none;padding:0;display:grid;gap:10px;}
+.theory-qr-participants li{display:grid;gap:8px;padding:12px;background:#f6f8fa;border-radius:10px;font-size:1rem;overflow-wrap:anywhere;}
+.theory-qr-participants li button{min-height:44px;font-size:.875rem;padding:10px 12px;width:100%;}
+.theory-qr-manual{border-top:1px solid #e3e7eb;padding-top:14px;min-width:0;}
+.theory-qr-manual summary{font-size:1rem;font-weight:600;line-height:1.5;cursor:pointer;}
+.theory-qr-manual[open] summary{margin-bottom:12px;}
+
+.theory-qr-manual{border:1px solid #dce1e7;border-radius:12px;padding:0;overflow:hidden;background:#f7f9fb;}
+.theory-qr-manual summary{display:flex;align-items:center;gap:10px;list-style:none;padding:14px;min-height:56px;box-sizing:border-box;}
+.theory-qr-manual summary::-webkit-details-marker{display:none;}
+.theory-qr-manual summary>svg{flex-shrink:0;color:#ab1928;}
+.theory-qr-manual summary>span{display:grid;gap:4px;min-width:0;flex:1;}
+.theory-qr-manual summary strong{font-size:1rem;line-height:1.4;}
+.theory-qr-manual summary small{font-weight:400;font-size:.875rem;line-height:1.4;}
+.theory-qr-manual[open] summary{margin:0;border-bottom:1px solid #dce1e7;background:white;}
+.theory-qr-manual[open] .theory-qr-manual-chevron{transform:rotate(180deg);}
+.theory-qr-manual-body{display:grid;gap:12px;padding:14px;}
+.theory-qr-manual-body .theory-participant-picker{border:0;background:transparent;padding:0;margin:0;box-shadow:none;display:grid;gap:10px;}
+.theory-qr-manual-body .theory-participant-picker p{font-size:.875rem;color:#606c79;}
+.theory-qr-manual-body .theory-student-search{margin:0;min-height:48px;gap:8px;padding:0 10px;}
+.theory-qr-manual-body .theory-student-search input{font-size:1rem;padding:10px 0;min-height:46px;}
+.theory-qr-manual-body .mobile-participants{display:grid;gap:8px;}
+.theory-qr-manual-body .mobile-participants label{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #dce1e7;border-radius:10px;background:white;min-width:0;}
+.theory-qr-manual-body .mobile-participants input[type=checkbox]{flex-shrink:0;width:20px;height:20px;}
+.theory-qr-manual-body .mobile-participants span{display:grid;gap:3px;min-width:0;font-size:1rem;}
+.theory-qr-manual-body .theory-selected-students{margin:0;}
+.theory-qr-manual-note{font-size:.875rem;line-height:1.5;color:#606c79;}
+.theory-qr-manual-save{width:100%;min-height:48px;font-size:1rem;padding:12px;white-space:normal;}
+.theory-qr-manual-success{background:#edf7f0;border:1px solid #cce5d4;color:#245a35;border-radius:10px;padding:10px;font-size:1rem;}
+
+.instructor-lesson-plan .lesson-row-book{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;background:white;color:inherit;border:0;border-bottom:1px solid #e2e6ea;border-radius:0;padding:14px;font:inherit;cursor:pointer;}
+.instructor-lesson-plan .lesson-row-book:hover{background:#fff4f5;}
+.instructor-lesson-plan .lesson-row-book:focus-visible{outline:2px solid #bd1929;outline-offset:-2px;}
+.instructor-lesson-plan .lesson-row-book>div{min-width:0;}
+.instructor-lesson-plan .lesson-row-book time{flex-shrink:0;}
+
+/* Personal preferences retain the compact FTG layout on narrow phones. */
+.mobile-settings {min-width:0;}
+.mobile-settings-group {display:grid;gap:10px;min-width:0;padding-block:14px;border-bottom:1px solid #e1e4e8;}
+.mobile-settings-group h3 {margin:0;font-size:1rem;}
+.mobile-settings-group .field-label {min-width:0;font-size:.875rem;}
+.mobile-settings-group .form-control {width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+.mobile-settings-group .record-note {margin:0;font-size:.875rem;line-height:1.45;}
+[data-ftg-driver-theme="dark"] {color-scheme:dark;background:#16191f;}
+[data-ftg-driver-theme="dark"] body {background:#16191f;color:#eef0f4;}
+[data-ftg-driver-theme="dark"] :is(.instructor-mobile-app,.registration-sheet,.mobile-appointment-sheet) {background:#16191f;color:#eef0f4;}
+[data-ftg-driver-theme="dark"] :is(.detail-card,.mobile-settings-group,.mobile-main-nav,.mobile-today-summary,.time-calendar,.time-day-head,.time-axis,.time-day-grid,.signature-confirmation,.mobile-day-heading,.instructor-student-card,.driver-help-hero) {background:#222730;color:#eef0f4;border-color:#454d5b;}
+[data-ftg-driver-theme="dark"] :is(.form-control,input,select,textarea,.secondary-button,.time-event) {background:#2b323d;color:#eef0f4;border-color:#596373;}
+[data-ftg-driver-theme="dark"] :is(.record-note,.field-label,.time-calendar-range,.mobile-plan-card small,.instructor-mobile-identity span) {color:#c9d0dc;}
+[data-ftg-driver-theme="dark"] .instructor-mobile-app .mobile-main-nav button {color:#dbe0e9;}
+[data-ftg-driver-theme="dark"] .instructor-mobile-app .mobile-main-nav button.active {background:#53242d;color:#fff;}
+[data-ftg-driver-theme="dark"] .signature-balance {background:#222730;color:#fff;}
+@media(min-width:480px) and (max-width:1099px){.instructor-mobile-app .mobile-main-nav.mobile-main-nav-with-bkf{grid-template-columns:repeat(3,minmax(0,1fr));}}
+
+.instructor-mobile-app .instructor-mobile-header{grid-template-columns:minmax(0,1fr);min-height:52px}

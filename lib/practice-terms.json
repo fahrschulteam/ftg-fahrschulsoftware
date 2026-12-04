@@ -1,0 +1,434 @@
+[
+  {
+    "id": "1.1",
+    "de": "Links"
+  },
+  {
+    "id": "1.2",
+    "de": "Rechts"
+  },
+  {
+    "id": "1.3",
+    "de": "Nächste Straße (links/rechts)"
+  },
+  {
+    "id": "1.4",
+    "de": "Halb links/rechts abbiegen"
+  },
+  {
+    "id": "1.5",
+    "de": "Erste, zweite, dritte Straße rechts (Kreisverkehr)"
+  },
+  {
+    "id": "1.6",
+    "de": "Erste, zweite, dritte Ausfahrt nehmen"
+  },
+  {
+    "id": "1.7",
+    "de": "Der Vorfahrtsstraße folgen"
+  },
+  {
+    "id": "1.8",
+    "de": "In Richtung … fahren"
+  },
+  {
+    "id": "1.9",
+    "de": "Wenn nichts gesagt wird, geht es geradeaus"
+  },
+  {
+    "id": "1.10",
+    "de": "Richtung Autobahn/Kraftfahrstraße"
+  },
+  {
+    "id": "2.1",
+    "de": "Anhalten"
+  },
+  {
+    "id": "2.2",
+    "de": "Rückwärts fahren (links/rechts)"
+  },
+  {
+    "id": "2.3",
+    "de": "Vorwärts fahren (links/rechts)"
+  },
+  {
+    "id": "2.4",
+    "de": "Einparken längs/quer (vorwärts/rückwärts)"
+  },
+  {
+    "id": "2.5",
+    "de": "Umkehren"
+  },
+  {
+    "id": "2.6",
+    "de": "Hinter dem Fahrzeug einparken"
+  },
+  {
+    "id": "2.7",
+    "de": "Zwischen Fahrzeugen einparken"
+  },
+  {
+    "id": "2.8",
+    "de": "Gefahrbremsung/Abbremsen mit höchstmöglicher Verzögerung"
+  },
+  {
+    "id": "3.1",
+    "de": "Funktion prüfen von"
+  },
+  {
+    "id": "3.2",
+    "de": "Ein- und Ausschalten von"
+  },
+  {
+    "id": "3.3",
+    "de": "Zeigen von"
+  },
+  {
+    "id": "3.4",
+    "de": "Standlicht"
+  },
+  {
+    "id": "3.5",
+    "de": "Abblendlicht"
+  },
+  {
+    "id": "3.6",
+    "de": "Fernlicht"
+  },
+  {
+    "id": "3.7",
+    "de": "Schlussleuchten mit Kennzeichenbeleuchtung"
+  },
+  {
+    "id": "3.8",
+    "de": "Nebelschlussleuchte"
+  },
+  {
+    "id": "3.9",
+    "de": "Warnblinkanlage"
+  },
+  {
+    "id": "3.10",
+    "de": "Blinker"
+  },
+  {
+    "id": "3.11",
+    "de": "Hupe"
+  },
+  {
+    "id": "3.12",
+    "de": "Bremsleuchte(n)"
+  },
+  {
+    "id": "3.13",
+    "de": "Kontrollleuchten benennen"
+  },
+  {
+    "id": "3.14",
+    "de": "Rückstrahler"
+  },
+  {
+    "id": "3.15",
+    "de": "Vorhandensein"
+  },
+  {
+    "id": "3.16",
+    "de": "Beschädigung"
+  },
+  {
+    "id": "3.17",
+    "de": "Lenkung"
+  },
+  {
+    "id": "3.18",
+    "de": "Lenkschloss entriegeln"
+  },
+  {
+    "id": "3.19",
+    "de": "Bremsanlage"
+  },
+  {
+    "id": "3.20",
+    "de": "Betriebsbremse (Fußbremse)"
+  },
+  {
+    "id": "3.21",
+    "de": "Feststellbremse"
+  },
+  {
+    "id": "3.22",
+    "de": "Flüssigkeitsstände prüfen"
+  },
+  {
+    "id": "3.23",
+    "de": "Motoröl"
+  },
+  {
+    "id": "3.24",
+    "de": "Kühlmittel"
+  },
+  {
+    "id": "3.25",
+    "de": "Scheibenwaschflüssigkeit"
+  },
+  {
+    "id": "3.26",
+    "de": "Reifen kontrollieren"
+  },
+  {
+    "id": "3.27",
+    "de": "Beschädigungen"
+  },
+  {
+    "id": "3.28",
+    "de": "Profiltiefe"
+  },
+  {
+    "id": "3.29",
+    "de": "Reifendruck"
+  },
+  {
+    "id": "4.1",
+    "de": "Sicherheitsgurt"
+  },
+  {
+    "id": "4.2",
+    "de": "Lenkrad"
+  },
+  {
+    "id": "4.3",
+    "de": "Kupplung"
+  },
+  {
+    "id": "4.4",
+    "de": "Bremse"
+  },
+  {
+    "id": "4.5",
+    "de": "Handbremse"
+  },
+  {
+    "id": "4.6",
+    "de": "Schalthebel"
+  },
+  {
+    "id": "4.7",
+    "de": "Gang/Gänge"
+  },
+  {
+    "id": "4.8",
+    "de": "Scheibenwischer"
+  },
+  {
+    "id": "4.9",
+    "de": "Lichtschalter"
+  },
+  {
+    "id": "4.10",
+    "de": "Heizung"
+  },
+  {
+    "id": "4.11",
+    "de": "Gebläse"
+  },
+  {
+    "id": "4.12",
+    "de": "Motorhaube öffnen"
+  },
+  {
+    "id": "4.13",
+    "de": "Räder kontrollieren"
+  },
+  {
+    "id": "4.14",
+    "de": "Fenster öffnen/schließen"
+  },
+  {
+    "id": "4.15",
+    "de": "Spiegel (einstellen)"
+  },
+  {
+    "id": "4.16",
+    "de": "Außenspiegel (einstellen)"
+  },
+  {
+    "id": "4.17",
+    "de": "Heckscheibenheizung einschalten"
+  },
+  {
+    "id": "5.1",
+    "de": "Sicherung/Sichern gegen"
+  },
+  {
+    "id": "5.2",
+    "de": "Wegrollen"
+  },
+  {
+    "id": "5.3",
+    "de": "Unbefugte Benutzung"
+  },
+  {
+    "id": "5.4",
+    "de": "Umschau/Umsicht beim Aussteigen"
+  },
+  {
+    "id": "6.1",
+    "de": "Prüfung bestanden"
+  },
+  {
+    "id": "6.2",
+    "de": "Prüfung nicht bestanden"
+  },
+  {
+    "id": "6.3",
+    "de": "Erhebliches Fehlverhalten"
+  },
+  {
+    "id": "6.4",
+    "de": "Häufung oder Wiederholung von Fehlern"
+  },
+  {
+    "id": "6.5",
+    "de": "Grundfahraufgabe wiederholt fehlerhaft"
+  },
+  {
+    "id": "6.6",
+    "de": "Gefährdung"
+  },
+  {
+    "id": "6.7",
+    "de": "Zu langsam"
+  },
+  {
+    "id": "6.8",
+    "de": "Zu schnell"
+  },
+  {
+    "id": "6.9",
+    "de": "Unsicher"
+  },
+  {
+    "id": "6.10",
+    "de": "Fehlende Verkehrsbeobachtung bei …"
+  },
+  {
+    "id": "6.11",
+    "de": "Fehlende oder ungenügende Spiegelbeobachtung"
+  },
+  {
+    "id": "6.12",
+    "de": "Fehlendes vorausschauendes Fahren"
+  },
+  {
+    "id": "6.13",
+    "de": "Zu wenig Abstand beim Vorbeifahren/Überholen von"
+  },
+  {
+    "id": "6.14",
+    "de": "Motorradfahrer"
+  },
+  {
+    "id": "6.15",
+    "de": "Radfahrer"
+  },
+  {
+    "id": "6.16",
+    "de": "Fußgänger"
+  },
+  {
+    "id": "6.17",
+    "de": "Pkw"
+  },
+  {
+    "id": "6.18",
+    "de": "Lkw"
+  },
+  {
+    "id": "6.19",
+    "de": "Straßenbahn"
+  },
+  {
+    "id": "6.20",
+    "de": "Vorfahrt/Vorrang nicht beachtet bei ..."
+  },
+  {
+    "id": "6.21",
+    "de": "Rechts vor links"
+  },
+  {
+    "id": "6.22",
+    "de": "Vorfahrt gewähren"
+  },
+  {
+    "id": "6.23",
+    "de": "STOP-Schild"
+  },
+  {
+    "id": "6.24",
+    "de": "Ampel ROT"
+  },
+  {
+    "id": "6.25",
+    "de": "Ampel GELB"
+  },
+  {
+    "id": "6.26",
+    "de": "Ampel GRÜN"
+  },
+  {
+    "id": "6.27",
+    "de": "Rechtsabbiegepfeil"
+  },
+  {
+    "id": "6.28",
+    "de": "Kreisverkehr"
+  },
+  {
+    "id": "6.29",
+    "de": "Vorrang Fußgänger"
+  },
+  {
+    "id": "6.30",
+    "de": "Nichtbeachten von Verkehrszeichen"
+  },
+  {
+    "id": "6.31",
+    "de": "Zu schnell an Bus vorbeigefahren"
+  },
+  {
+    "id": "6.32",
+    "de": "Verkehrsverbot"
+  },
+  {
+    "id": "6.33",
+    "de": "Verbot der Einfahrt"
+  },
+  {
+    "id": "6.34",
+    "de": "Überholverbot"
+  },
+  {
+    "id": "6.35",
+    "de": "Fehler bei Wechsel des Fahrstreifens"
+  },
+  {
+    "id": "6.36",
+    "de": "Fehlende Reaktion bei Kindern, Hilfsbedürftigen und älteren Menschen"
+  },
+  {
+    "id": "6.37",
+    "de": "Behinderung (vermeidbar)"
+  },
+  {
+    "id": "6.38",
+    "de": "Belästigung (vermeidbar)"
+  },
+  {
+    "id": "6.39",
+    "de": "Falsch eingeordnet (Fahrstreifen)"
+  },
+  {
+    "id": "6.40",
+    "de": "Schädigung"
+  }
+]

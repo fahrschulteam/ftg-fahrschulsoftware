@@ -1,0 +1,94 @@
+/* Shared mobile product language; office screens retain their own layout. */
+body[data-ftg-density=compact] .driver-exams {padding:12px;gap:12px;}
+body[data-ftg-density=compact] .driver-exam-tabs {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--mobile-line);border-radius:14px;background:var(--mobile-surface);}
+body[data-ftg-density=compact] .driver-exam-tabs h2 {margin:0;font-size:17px;font-weight:650;line-height:1.3;}
+body[data-ftg-density=compact] .driver-exam-readonly {margin:4px 0 0;font-size:13px;font-weight:400;color:var(--mobile-muted);}
+body[data-ftg-density=compact] .driver-exam-tabs button {display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid var(--mobile-line);border-radius:12px;color:var(--mobile-ink);background:var(--mobile-bg);}
+body[data-ftg-density=compact] .driver-exam-tabs button:disabled {opacity:.5;}
+body[data-ftg-density=compact] .driver-exam-empty {display:grid;justify-items:center;gap:8px;margin:0;padding:24px 16px;border:1px solid var(--mobile-line);border-radius:16px;background:var(--mobile-surface);text-align:center;}
+body[data-ftg-density=compact] .driver-exam-empty svg {color:var(--mobile-muted);}
+body[data-ftg-density=compact] .driver-exam-empty strong {font-size:16px;}
+body[data-ftg-density=compact] .driver-exam-empty span {font-size:14px;line-height:1.45;color:var(--mobile-muted);}
+body[data-ftg-density=compact] .driver-exam-card {border-color:var(--mobile-line);border-radius:16px;}
+body[data-ftg-density=compact] .driver-exam-card > header {padding:14px;background:#242930;}
+body[data-ftg-density=compact] .driver-exam-list {padding:0;}
+body[data-ftg-density=compact] .driver-exam-list > article {gap:12px;padding:14px;background:var(--mobile-surface);color:var(--mobile-ink);border-color:var(--mobile-line);}
+body[data-ftg-density=compact] .driver-exam-list > article.own {border-left:3px solid #b81928;background:#fbecef;color:#242930;}
+body[data-ftg-density=compact] .activity-month-toolbar {display:flex;align-items:flex-end;gap:10px;padding:0;background:transparent;border:0;box-shadow:none;margin:0 0 12px;}
+body[data-ftg-density=compact] .activity-month-toolbar > label {flex:1;min-width:0;gap:5px;font-size:13px;color:var(--mobile-muted);}
+body[data-ftg-density=compact] .activity-month-toolbar input {width:100%;min-width:0;min-height:44px;background:var(--mobile-surface);color:var(--mobile-ink);border:1px solid var(--mobile-line);}
+body[data-ftg-density=compact] .activity-month-toolbar > button {display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;width:auto;min-height:44px;padding:10px 14px;font-size:14px;}
+body[data-ftg-density=compact] .activity-unit-switch {display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--mobile-line);margin:0 0 12px;}
+body[data-ftg-density=compact] .activity-unit-switch button {flex:1;min-height:40px;padding:8px;border:0;box-shadow:none;background:transparent;color:var(--mobile-muted);font-size:14px;}
+body[data-ftg-density=compact] .activity-unit-switch button[aria-pressed=true] {background:var(--mobile-surface);color:var(--mobile-ink);}
+body[data-ftg-density=compact] .activity-summary-tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+body[data-ftg-density=compact] .activity-summary-tile {min-width:0;padding:10px 8px;gap:5px;border:1px solid var(--mobile-line);border-radius:14px;background:var(--mobile-surface);color:var(--mobile-ink);box-shadow:none;}
+body[data-ftg-density=compact] .activity-summary-tile.is-selected {border-color:#b81928;box-shadow:inset 0 0 0 1px #b81928;}
+body[data-ftg-density=compact] .activity-tile-label {font-size:12px;line-height:1.3;}
+body[data-ftg-density=compact] .activity-tile-label svg {display:none;}
+body[data-ftg-density=compact] .activity-summary-tile > strong {font-size:23px;}
+body[data-ftg-density=compact] .activity-summary-tile > span {white-space:normal;overflow-wrap:anywhere;}
+body[data-ftg-density=compact] .lesson-plan-toolbar-compact {display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 0 10px;padding:0;}
+body[data-ftg-density=compact] .lesson-plan-toolbar-compact button {min-height:44px;padding:8px 10px;font-size:14px;border:1px solid var(--mobile-line,#dce1e6);border-radius:10px;background:var(--mobile-surface,#fff);color:var(--mobile-ink,#242930);}
+body[data-ftg-density=compact] .lesson-plan-toolbar-compact a {padding:10px 0;font-size:14px;color:var(--mobile-muted,#59636f);text-decoration:underline;text-underline-offset:3px;}
+body[data-ftg-density=compact] :is(.instructor-mobile-app,.student-app-shell) {
+  --mobile-bg:#f1f3f5; --mobile-surface:#fff; --mobile-ink:#242930; --mobile-muted:#59636f; --mobile-line:#dce1e6;
+  background:var(--mobile-bg);color:var(--mobile-ink);padding-bottom:calc(88px + env(safe-area-inset-bottom));min-height:100dvh;
+}
+body[data-ftg-density=compact] :is(.instructor-mobile-header,.student-app-header) {background:#242930;color:white;border:0;padding:16px 18px;min-height:70px;height:auto;position:relative;display:flex;gap:12px;}
+body[data-ftg-density=compact] :is(.instructor-mobile-header,.student-app-header) > div {border:0;padding:0;display:grid;gap:3px;}
+body[data-ftg-density=compact] :is(.instructor-mobile-header,.student-app-header) span {display:block;color:#c5cbd2;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+body[data-ftg-density=compact] :is(.instructor-mobile-header,.student-app-header) strong {font-size:21px;line-height:1.25;color:white;letter-spacing:-.025em;}
+body[data-ftg-density=compact] .instructor-mobile-identity {padding:10px 18px;background:var(--mobile-surface);border-bottom:1px solid var(--mobile-line);margin:0;max-width:none;}
+body[data-ftg-density=compact] .instructor-mobile-identity strong {font-size:14px;}
+body[data-ftg-density=compact] .instructor-mobile-identity p {font-size:12px;color:var(--mobile-muted);}
+body[data-ftg-density=compact] .student-app-desktop-nav {display:none;}
+body[data-ftg-density=compact] .ftg-mobile-dock {position:fixed;z-index:35;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--mobile-surface,#fff);border-top:1px solid var(--mobile-line,#dce1e6);padding:7px max(5px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #20242c08;}
+body[data-ftg-density=compact] .ftg-mobile-dock button {min-width:0;min-height:54px;padding:5px 1px;border:0;border-radius:12px;background:transparent;color:var(--mobile-muted,#59636f);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;box-shadow:none;}
+body[data-ftg-density=compact] .ftg-mobile-dock button svg {width:22px;height:22px;flex-shrink:0;}
+body[data-ftg-density=compact] .ftg-mobile-dock button span {display:block;font-size:11px;line-height:1.2;font-weight:650;white-space:nowrap;}
+body[data-ftg-density=compact] .ftg-mobile-dock button:is([aria-current=page],.is-selected) {color:#b81928;background:#fbecef;}
+body[data-ftg-density=compact] .ftg-mobile-more {padding:20px 16px calc(24px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;border-radius:24px 24px 0 0;background:#fff;color:#242930;}
+.ftg-mobile-more-list {display:grid;gap:6px;margin-top:12px;}
+.ftg-mobile-more-list button {display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:12px;border:1px solid #e1e5e9;border-radius:12px;background:#f7f8fa;color:#242930;text-align:left;}
+.ftg-mobile-more-list button span {flex:1;font-size:16px;font-weight:600;}
+.ftg-mobile-more-list button svg {width:21px;height:21px;}
+.ftg-mobile-more-list button[aria-current=page] {border-color:#b81928;color:#b81928;background:#fbecef;}
+body[data-ftg-density=compact] :is(.ftg-mobile-dock,.ftg-mobile-more-list) button:focus-visible {outline:3px solid #b81928;outline-offset:2px;}
+body[data-ftg-density=compact] .mobile-workspace {padding:12px;display:grid;gap:12px;}
+body[data-ftg-density=compact] .mobile-today-summary {margin:0;padding:14px 16px;border:0;border-radius:16px;background:#242930;color:#fff;box-shadow:none;}
+body[data-ftg-density=compact] .mobile-today-summary :is(small,span,p) {color:#d8dde3;}
+body[data-ftg-density=compact] .mobile-today-summary strong {color:#fff;font-size:22px;}
+body[data-ftg-density=compact] .mobile-plan-controls {padding:0;margin:0;gap:6px;background:transparent;border:0;box-shadow:none;}
+body[data-ftg-density=compact] .mobile-workspace .training-toolbar {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;}
+body[data-ftg-density=compact] .mobile-workspace .training-toolbar > button:last-child {grid-column:1/-1;min-height:44px;}
+body[data-ftg-density=compact] :is(.instructor-mobile-app,.student-app-shell) :is(.detail-card,.student-app-card,.mobile-day) {background:var(--mobile-surface);border:1px solid var(--mobile-line);border-radius:16px;box-shadow:none;}
+body[data-ftg-density=compact] :is(.instructor-mobile-app,.student-app-shell) :is(.primary-button,.secondary-button,.form-control) {min-height:44px;border-radius:12px;}
+body[data-ftg-density=compact] .student-app-content {width:min(100% - 28px,760px);padding:14px 0 16px;}
+body[data-ftg-density=compact] .student-app-welcome {background:#242930;color:white;border:0;border-radius:18px;padding:18px;margin:0 0 12px;box-shadow:none;}
+body[data-ftg-density=compact] .student-app-welcome p {font-size:14px;font-weight:500;color:#d4d9e0;}
+body[data-ftg-density=compact] .student-app-welcome h1 {font-size:24px;line-height:1.2;letter-spacing:-.035em;margin:4px 0 10px;}
+body[data-ftg-density=compact] .student-app-welcome > div > span {font-size:13px;line-height:1.4;color:#d4d9e0;}
+body[data-ftg-density=compact] .student-app-status {display:none;}
+body[data-ftg-density=compact] .student-start-priority {display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 14px;}
+body[data-ftg-density=compact] .student-start-priority button {display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:12px 14px;background:white;border:1px solid #dce1e6;border-radius:14px;text-align:left;box-shadow:none;}
+body[data-ftg-density=compact] .student-start-priority button > span {min-width:0;display:grid;gap:3px;}
+body[data-ftg-density=compact] .student-start-priority :is(strong,small) {white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;}
+body[data-ftg-density=compact] .student-start-priority small {font-size:13px;color:#59636f;}
+body[data-ftg-density=compact] .student-start-priority strong {font-size:16px;color:#242930;}
+body[data-ftg-density=compact] .student-start-priority svg {color:#b81928;flex-shrink:0;}
+body[data-ftg-density=compact] .student-app-progress {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;}
+body[data-ftg-density=compact] .student-app-progress-card {padding:12px;min-height:94px;gap:8px;align-items:flex-start;border-radius:14px;background:#fff;border:1px solid #dce1e6;box-shadow:none;}
+body[data-ftg-density=compact] .student-app-progress-card > span {display:none;}
+body[data-ftg-density=compact] .student-app-progress-card small {font-size:13px;color:#59636f;font-weight:500;}
+body[data-ftg-density=compact] .student-app-progress-card strong {font-size:24px;color:#242930;font-variant-numeric:tabular-nums;}
+body[data-ftg-density=compact] .student-app-progress-card i {background:#e8ebee;height:4px;}
+body[data-ftg-density=compact] .student-app-card > header {background:transparent;padding:14px;border-bottom:1px solid var(--mobile-line);}
+body[data-ftg-density=compact] .student-app-card h2 {font-size:17px;color:var(--mobile-ink);}
+body[data-ftg-density=compact] .student-app-page-title {margin:0 0 14px;}
+body[data-ftg-density=compact] .student-app-page-title h1 {font-size:24px;}
+body[data-ftg-density=compact] .student-app-page-title p {font-size:14px;}
+body[data-ftg-density=compact] .student-theory-action {position:static;width:min(100% - 28px,760px);margin:0 auto 16px;padding:0;background:transparent;border:0;}
+body[data-ftg-density=compact] .student-app-empty {font-size:14px;padding:20px 12px;color:#59636f;}
+html[data-ftg-driver-theme=dark] body[data-ftg-density=compact] .instructor-mobile-app {--mobile-bg:#181c22;--mobile-surface:#252b33;--mobile-ink:#f2f4f7;--mobile-muted:#bac3cf;--mobile-line:#3c4551;}
+@media(min-width:800px) {body[data-ftg-density=compact] .ftg-mobile-dock {max-width:760px;margin:auto;border-radius:18px 18px 0 0;} body[data-ftg-density=compact] .student-start-priority {grid-template-columns:1fr 1fr;} }

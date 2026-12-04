@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),Module=require('node:module'),ts=require('typescript');
+function load(file){const m=new Module(file,module);m.paths=module.paths;const original=m.require.bind(m);m.require=id=>id==='cloudflare:workers'?{env:{BREVO_API_KEY:'mock'}}:id==='./appointment-sms-format'?load('lib/appointment-sms-format.ts'):original(id);m._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);return m.exports;}
+(async()=>{const {submitBrevoSms}=load('lib/brevo-sms.ts');let calls=0;
+global.fetch=async(url,init)=>{calls++;const b=JSON.parse(init.body);assert.equal(b.recipient,'491721234567');assert.equal(b.type,'transactional');assert.equal(b.unicodeEnabled,true);return calls===1?new Response('{}',{status:429,headers:{'retry-after':'0'}}):new Response('{"messageId":12}',{status:201});};
+assert.equal((await submitBrevoSms('01721234567','Hallo 👋','test')).status,201);assert.equal(calls,2);
+for(const status of [400,500]){calls=0;global.fetch=async()=>{calls++;return new Response('{}',{status});};assert.equal((await submitBrevoSms('01721234567','test','test')).status,status);assert.equal(calls,1);}
+calls=0;global.fetch=async()=>{calls++;throw Error('timeout');};await assert.rejects(()=>submitBrevoSms('01721234567','test','test'));assert.equal(calls,1);await assert.rejects(()=>submitBrevoSms('123','test','test'));assert.equal(calls,1);
+console.log('PASS: normalization, Unicode, bounded rate-limit retry, no duplicate retry on timeout or server error, invalid number rejected.');})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,1 @@
+ALTER TABLE `logbook_days` ADD `previous_odometer` integer;

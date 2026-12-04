@@ -1,0 +1,10 @@
+"use client";
+import SearchableSelect from '@/components/searchable-select';
+import {useEffect,useState} from 'react';
+type Settings=Record<string,unknown>&{consultantNo:string;clientNo:string;chart:string};
+export default function DatevBaseSettings(){
+ const [settings,setSettings]=useState<Settings|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>{fetch('/api/datev/export',{cache:'no-store'}).then(async r=>{const p=await r.json() as {settings:Settings;error?:string};if(!r.ok)throw Error(p.error);setSettings(p.settings);}).catch(()=>setMessage('Stammdaten konnten nicht geladen werden.'));},[]);
+ async function save(){if(!settings)return;setBusy(true);try{const r=await fetch('/api/datev/export',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(settings)});if(!r.ok)throw Error('Speichern fehlgeschlagen.');setMessage('DATEV-Stammdaten gespeichert. Die Light-Sperre bleibt unverändert.');}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}
+ return <details id="datev-stammdaten" className="datev-base-settings"><summary><strong style={{display:'block',fontSize:14}}>DATEV-Stammdaten eingeben</strong></summary><div className="simple-form">{settings&&<><label className="field-label">Beraternummer<input className="form-control" inputMode="numeric" maxLength={20} value={settings.consultantNo} onChange={e=>setSettings({...settings,consultantNo:e.target.value})}/></label><label className="field-label">Mandantennummer<input className="form-control" inputMode="numeric" maxLength={20} value={settings.clientNo} onChange={e=>setSettings({...settings,clientNo:e.target.value})}/></label><label className="field-label">Kontenrahmen<SearchableSelect className="form-control" value={settings.chart} onChange={e=>setSettings({...settings,chart:e.target.value})}><option>SKR03</option><option>SKR04</option></SearchableSelect></label><button className="secondary-button" disabled={busy} onClick={()=>void save()}>Stammdaten speichern</button></>}{message&&<p role="status">{message}</p>}</div></details>;
+}

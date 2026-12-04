@@ -1,0 +1,58 @@
+/* FTG document profile: DIN 5008:2020. Official supplied PDF forms are excluded. */
+:root{--din-font:Arial,Helvetica,sans-serif;--din-ink:#20252b}
+:is(.print-sheet,.office-report-document,.report-print-sheet,.agreement-paper,.dunning-letter-paper,.din-letter,.price-print-sheet){font-family:var(--din-font);color:var(--din-ink);box-sizing:border-box}
+.print-sheet:not(.official-form-hub){width:210mm;min-height:297mm;padding:20mm 20mm 20mm 25mm;font-size:10.5pt;line-height:1.35}
+.print-sheet:not(.official-form-hub) p{orphans:3;widows:3;overflow-wrap:anywhere}
+.print-sheet:not(.official-form-hub) h1{font-size:16pt;line-height:1.2}
+.print-sheet:not(.official-form-hub) h2{font-size:11pt;break-after:avoid}
+.print-sheet:not(.official-form-hub) :is(table,.print-table){font-size:9pt}
+.print-sheet:not(.official-form-hub) :is(th,td){vertical-align:top;overflow-wrap:anywhere}
+.print-sheet:not(.official-form-hub) :is(thead){display:table-header-group}
+.print-sheet:not(.official-form-hub) :is(tr,.signature-grid,.ftg-training-signatures,.tuev-signatures,.price-offer-signatures,.print-brand-header,.ftg-training-header){break-inside:avoid}
+.print-sheet:not(.official-form-hub) :is(.print-brand-header,.ftg-training-header) img{width:48mm;height:18mm;object-fit:contain}
+.print-sheet:not(.official-form-hub) :is(.print-footer,.contract-page-footer,.ftg-training-footer){font-size:8pt;line-height:1.3;position:static;margin-top:6mm}
+.contract-document-page.print-sheet,.contract-document-page:first-of-type{font-size:10pt;line-height:1.3}
+.contract-form-page.print-sheet{padding:20mm 20mm 20mm 25mm;font-size:10pt;line-height:1.3}
+.din-letter{width:210mm;min-height:297mm;margin:0 auto;padding:20mm 20mm 20mm 25mm;background:#fff;font:11pt/1.35 var(--din-font)}
+.din-letter .din-letter-head{height:25mm;display:flex;align-items:flex-start;justify-content:space-between;border:0;padding:0;gap:10mm;break-inside:avoid}
+.din-letter-head img{width:48mm;height:18mm;object-fit:contain}
+.din-letter-head>div{font-size:9pt;text-align:right;line-height:1.35}
+.din-letter-routing{display:grid;grid-template-columns:80mm 65mm;column-gap:20mm;min-height:45mm;break-inside:avoid}
+.din-letter .din-letter-address{position:relative;min-height:45mm;font:11pt/4.23mm var(--din-font);margin:0;padding:0;display:block}
+.din-letter .din-letter-address small{position:absolute;top:0;left:0;width:80mm;display:block;font-size:7pt;line-height:4mm;margin:0}
+.din-letter-address>div{padding-top:17.7mm}
+.din-letter-address strong,.din-letter-address span{display:block;font-weight:400;white-space:normal;overflow-wrap:anywhere}
+.din-letter-info{padding-top:5mm;font-size:10pt;line-height:1.35}
+.din-letter-info p{margin:0 0 4mm}
+.din-letter .din-letter-subject{font-size:14pt;line-height:1.3;margin:8.46mm 0;font-weight:700;break-after:avoid}
+.din-letter :is(p,li,.dunning-letter-text){orphans:3;widows:3;overflow-wrap:anywhere}
+.din-letter .dunning-letter-text{font:11pt/1.35 var(--din-font)}
+@page ftg-din {size:A4 portrait;margin:20mm 20mm 20mm 25mm;@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:9pt Arial,sans-serif}}
+@page ftg-din-letter {size:A4 portrait;margin:20mm 20mm 20mm 25mm;@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:9pt Arial,sans-serif}}
+@page ftg-din-table {size:A4 landscape;margin:20mm 20mm 20mm 25mm;@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:9pt Arial,sans-serif}}
+@media print{
+ .print-sheet:not(.official-form-hub){page:ftg-din;width:165mm!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;box-shadow:none;overflow:visible!important;break-after:page}
+ .print-sheet:last-child{break-after:auto}
+ .contract-document-page.print-sheet,.ftg-training-sheet.print-sheet{display:block}
+ .contract-form-page.print-sheet{font-size:10pt;line-height:1.3}
+ .contract-page-footer>span:last-child,.din-manual-page{display:none}
+ .din-letter,.dunning-letter-paper.din-letter{page:ftg-din-letter;width:165mm!important;max-width:none!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;box-shadow:none;overflow:visible!important;break-after:page}
+ .din-letter:last-child{break-after:auto}
+ .din-letter :is(.din-letter-head,.din-letter-routing){break-inside:avoid}
+ .office-report-document,.report-print-sheet{page:ftg-din-table;width:252mm!important;max-width:none!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;font:10pt/1.35 var(--din-font);overflow:visible!important}
+ :is(.office-report-document,.report-print-sheet) :is(table){width:100%;font-size:9pt}
+ :is(.office-report-document,.report-print-sheet) :is(thead){display:table-header-group}
+ :is(.office-report-document,.report-print-sheet) :is(tr){break-inside:avoid}
+ .receipt-paper{page:ftg-din;width:165mm!important;min-height:0!important;padding:0!important;margin:0!important;font:11pt/1.35 var(--din-font)}
+ .receipt-paper h1{font-size:16pt}
+ .receipt-footer{break-inside:avoid}
+}
+
+.receipt-paper{padding:20mm 20mm 20mm 25mm;font:11pt/1.35 var(--din-font)}
+.price-print-sheet{font-family:var(--din-font)}
+@media print{
+ .exam-plan-workspace,.journal-table-wrap{page:ftg-din-table;font-family:var(--din-font);font-size:10pt}
+ .pflichtenheft-page{page:ftg-din;font:11pt/1.35 var(--din-font)}
+ .office-report-table-wrap{overflow:visible!important}
+ .office-report-table-wrap table{min-width:0!important}
+}

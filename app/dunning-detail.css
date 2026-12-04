@@ -1,0 +1,64 @@
+/* Scoped FTG case layout: presentation only, no payment or dispatch actions changed. */
+.dunning-detail.core-card{padding:24px;scroll-margin-top:90px;min-width:0}
+.dunning-detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:0 0 20px;border-bottom:1px solid #e5e9ef}
+.dunning-detail-header .rate-eyebrow{margin-bottom:7px}
+.dunning-detail-header h2{font-size:21px;line-height:1.25;letter-spacing:-.35px;margin:0 0 6px;font-weight:800;overflow-wrap:anywhere}
+.dunning-detail-header p{font-size:14px;color:#667487;line-height:1.5;margin:0}
+.dunning-detail-header p span{color:#8290a0}
+.dunning-close{display:inline-flex;gap:7px;align-items:center;flex-shrink:0;min-height:38px}
+.dunning-balance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.dunning-balance-grid>div{display:grid;gap:7px;padding:16px 18px;border:1px solid #e5e9ee;border-radius:12px;background:#f8fafb;min-width:0}
+.dunning-balance-grid span{font-size:12px;color:#6c798a;font-weight:600}
+.dunning-balance-grid strong{font-size:23px;line-height:1.15;color:#272d35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dunning-balance-grid .dunning-balance-open{background:#fff5f6;border-color:#f1d5da}
+.dunning-balance-open span,.dunning-balance-open strong{color:#bd1a2a}
+.dunning-workflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin:0 0 20px;padding:0}
+.dunning-workflow li{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #e6e9ee;border-radius:10px;color:#7a8593;min-width:0}
+.dunning-workflow li>span{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border:1px solid #dbe0e7;border-radius:50%;background:#fff;font-size:12px;font-weight:800}
+.dunning-workflow strong{display:block;font-size:12px;font-weight:750;line-height:1.35}
+.dunning-workflow small{display:block;font-size:11px;color:#7c8796;margin-top:3px;line-height:1.3}
+.dunning-workflow .is-current{border-color:#e9c7cd;background:#fff8f9;color:#ac1928}
+.dunning-workflow .is-current>span{background:#c7192d;color:white;border-color:#c7192d}
+.dunning-workflow .is-complete{color:#187248;background:#f1faf5;border-color:#d3eadc}
+.dunning-check-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid #e3e8ee;border-radius:12px;background:#f8fafc;margin:0 0 20px}
+.dunning-check-state{display:flex;gap:10px;align-items:center;color:#7b6539;min-width:0}
+.dunning-check-state>svg{flex-shrink:0}
+.dunning-check-state strong{display:block;font-size:13px;color:#333c49}
+.dunning-check-state span{display:block;font-size:12px;color:#718093;margin-top:4px;line-height:1.4}
+.dunning-check-state.is-confirmed{color:#187248}
+.dunning-check-panel .rate-actions{margin:0;gap:8px;justify-content:flex-end}
+.dunning-check-panel .rate-actions :is(button,a){font-size:12px;min-height:38px}
+.dunning-next{margin:0;padding:20px;border:1px solid #dde3eb;border-radius:14px;background:#fff}
+.dunning-panel-title{display:flex;align-items:center;gap:11px;margin:0 0 18px;min-width:0}
+.dunning-panel-icon{width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#f2f4f7;display:grid;place-items:center;color:#697587}
+.dunning-panel-title h3{font-size:16px;font-weight:750;line-height:1.35;margin:0;color:#2b313a}
+.dunning-panel-title p{font-size:12px;line-height:1.4;margin:4px 0 0;color:#778494}
+.dunning-detail .rate-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0;gap:18px}
+.dunning-detail .field-label{font-size:12px;font-weight:700;min-width:0}
+.dunning-detail .form-control{font-size:14px;min-width:0;width:100%;max-width:100%;min-height:42px}
+.dunning-prepare-footer{display:flex;justify-content:space-between;align-items:center;gap:18px;border-top:1px solid #e8ebf0;padding-top:18px;margin-top:20px}
+.dunning-prepare-footer>div{display:grid;gap:4px}
+.dunning-prepare-footer span{font-size:12px;color:#738093}
+.dunning-prepare-footer strong{font-size:22px;font-weight:800;color:#29313b;font-variant-numeric:tabular-nums}
+.dunning-prepare-footer small{font-size:11px;color:#7a8795}
+.dunning-prepare-footer button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px}
+.dunning-prepare-footer button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.dunning-prepare-hint{font-size:12px!important;color:#778391!important;line-height:1.5;margin:12px 0 0!important}
+.dunning-support-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start;margin-top:18px}
+.dunning-support-grid .dunning-pause{border:1px solid #e0e6ed;border-radius:12px;padding:18px;margin:0;background:#fafbfc}
+.dunning-pause summary{display:flex;align-items:flex-start;gap:9px;line-height:1.4;font-size:13px;margin:0;list-style:none}
+.dunning-pause summary::-webkit-details-marker{display:none}
+.dunning-pause summary>svg{margin-top:1px;flex-shrink:0;color:#718093}
+.dunning-pause summary::after{content:'+';margin-left:auto;color:#748092;font-size:18px;line-height:1}
+.dunning-pause[open] summary::after{content:'−'}
+.dunning-history-panel{border:1px solid #e0e6ed;border-radius:12px;padding:18px;background:#fafbfc;min-width:0}
+.dunning-history-panel .dunning-panel-title{margin-bottom:14px}
+.dunning-history-panel .dunning-panel-title h3{font-size:14px}
+.dunning-history-empty{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px dashed #dce2ea;border-radius:10px;background:white;color:#8491a2}
+.dunning-history-empty svg{flex-shrink:0;margin-top:2px}
+.dunning-history-empty strong{font-size:12px;font-weight:650;color:#657385}
+.dunning-history-empty p{font-size:12px;line-height:1.5;color:#8792a1;margin:5px 0 0}
+.dunning-history{background:white;margin-bottom:0}
+@media(max-width:1100px){.dunning-check-panel{align-items:flex-start;flex-direction:column}.dunning-check-panel .rate-actions{justify-content:flex-start}.dunning-workflow{gap:8px}.dunning-workflow li{padding:10px;align-items:flex-start}.dunning-workflow small{font-size:10px}}
+@media(max-width:700px){.dunning-detail.core-card{padding:18px}.dunning-detail-header h2{font-size:18px}.dunning-detail-header{gap:12px}.dunning-balance-grid{gap:8px}.dunning-balance-grid>div{padding:12px 10px}.dunning-balance-grid span{font-size:10px}.dunning-balance-grid strong{font-size:18px}.dunning-workflow{grid-template-columns:1fr;gap:6px}.dunning-workflow li{align-items:center;padding:9px 12px}.dunning-workflow strong{font-size:12px}.dunning-workflow small{font-size:11px}.dunning-check-panel .rate-actions{width:100%;align-items:stretch;flex-direction:column}.dunning-check-panel .rate-actions :is(a,button){justify-content:center;width:100%}.dunning-next{padding:16px}.dunning-detail .rate-form-grid{grid-template-columns:1fr;gap:14px}.dunning-prepare-footer{align-items:stretch;flex-direction:column;gap:14px}.dunning-prepare-footer button{width:100%}.dunning-support-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.dunning-balance-grid{grid-template-columns:1fr 1fr}.dunning-balance-grid .dunning-balance-open{grid-column:1/-1}.dunning-detail-header{flex-wrap:wrap}.dunning-detail-header .dunning-close{margin-left:auto}}

@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+const base = process.env.TEST_URL || 'http://localhost:5173';
+if (!['localhost', '127.0.0.1'].includes(new URL(base).hostname)) throw new Error('Local test database only');
+async function req(path, method = 'GET', body, status) {
+  const r = await fetch(base + path, { method, ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) });
+  const j = await r.json(); assert.equal(r.status, status ?? (method === 'POST' ? 201 : 200), `${method} ${path}: ${JSON.stringify(j)}`); return j;
+}
+const stamp = Date.now().toString().slice(-7);
+const a = await req('/api/staff', 'POST', { firstName: 'Test', lastName: `LehrerA${stamp}`, role: 'Fahrlehrer' });
+const b = await req('/api/staff', 'POST', { firstName: 'Test', lastName: `LehrerB${stamp}`, role: 'Fahrlehrer' });
+const student = await req('/api/students', 'POST', { firstName: 'Test', lastName: `Kartei${stamp}`, licenseClass: 'B197', data: { paymentModel: 'einzelrechnung' } });
+const id = student.id, path = `/api/students/${id}`;
+for (const staffId of [a.id, b.id, a.id]) await req('/api/student-instructors', 'POST', { studentId: id, staffId }, 200);
+assert.equal((await req(path)).student.assignedInstructorIds.length, 2);
+await req('/api/student-instructors', 'DELETE', { studentId: id, staffId: b.id });
+assert.deepEqual((await req(path)).student.assignedInstructorIds, [a.id]);
+await req(path + '/training', 'PUT', { trainingType: 'Ersterwerb', trainingStart: '2026-09-01', requiredBasic: '12' });
+assert.equal((await req(path)).student.data.requiredBasic, '12');
+await req(path + '/training', 'PUT', { trainingEnd: '2026-08-01' }, 400);
+const lesson = await req(path + '/events', 'POST', { kind: 'uebungsfahrt', eventDate: '2026-09-18', quantity: 2, durationMinutes: 90, instructor: `Test LehrerA${stamp}`, vehicle: 'TEST', startOdometer: '0', endOdometer: '30' });
+let services = (await req(path + '/services')).services;
+assert.equal(services.find((s) => s.appointmentId === lesson.id).quantity, 2);
+assert.equal(services.find((s) => s.appointmentId === lesson.id).endOdometer, 30);
+assert.ok(services.find((s) => s.appointmentId === lesson.id).unitPriceCents > 0, 'B197 uses B prices');
+await req(path + '/events', 'POST', { kind: 'uebungsfahrt', eventDate: '2026-09-18', vehicle: 'TEST', startOdometer: '30', endOdometer: '0' }, 400);
+await req(path + '/events', 'POST', { kind: 'uebungsfahrt', eventDate: '2026-09-18', vehicle: 'TEST', startOdometer: '30', endOdometer: '' }, 400);
+for (const kind of ['pruefung_theorie', 'pruefung_praxis']) for (const result of ['', 'bestanden', 'nicht bestanden']) {
+  const e = await req(path + '/events', 'POST', { kind, result, eventDate: '2026-09-18', quantity: 9, durationMinutes: 45, instructor: 'Must be cleared for theory', vehicle: 'TEST', startOdometer: '0', endOdometer: '30' });
+  const record = (await req(path + '/events')).events.find((r) => r.id === e.id);
+  if (kind === 'pruefung_theorie') { assert.equal(record.durationMinutes, 0); assert.equal(record.instructor, ''); assert.equal(record.vehicle, ''); }
+  const before = (await req(path + '/services')).services;
+  assert.equal(before.filter((s) => s.appointmentId === e.id).length, 1);
+  assert.equal(before.find((s) => s.appointmentId === e.id).quantity, 1);
+  await req(path + '/events', 'PUT', { eventId: e.id, result: 'bestanden' });
+  assert.equal((await req(path + '/services')).services.filter((s) => s.appointmentId === e.id).length, 1);
+}
+const chosen = services.find((s) => s.appointmentId === lesson.id);
+const invoice = await req('/api/invoices', 'POST', { studentId: id, recipient: 'Test', serviceEntryIds: [chosen.id], items: [{ description: chosen.description, quantity: 2, unitPriceCents: chosen.unitPriceCents, taxRate: chosen.taxRate }] });
+await req(path + `/events?eventId=${lesson.id}`, 'DELETE', undefined, 409);
+await req(`/api/invoices/${invoice.id}`, 'PUT', { status: 'offen' });
+const bank = await req('/api/bankbook', 'POST', { bookingDate: '2026-09-18', amountCents: 2000 });
+await req('/api/bankbook', 'PUT', { id: bank.entry.id, invoiceId: invoice.id, amountCents: 2000 });
+const account = await req(path + '/payments');
+assert.equal(account.invoices[0].paidCents, 2000); assert.equal(account.balanceCents, account.invoices[0].grossAmountCents - 2000);
+const group = await req('/api/appointments', 'POST', { type: 'theorie', title: '1 · Persönliche Voraussetzungen', appointmentDate: '2026-09-19', startTime: '10:00', endTime: '11:30', instructor: `Test LehrerA${stamp}`, licenseClass: 'B', theoryKind: 'grundstoff' });
+await req('/api/mobile/attendance', 'PUT', { appointmentId: group.id, studentIds: [id] });
+await req('/api/mobile/attendance', 'POST', { appointmentId: group.id, studentId: id, action: 'complete' }, 200);
+assert.ok((await req(path + '/events')).events.some((e) => e.kind === 'theorie_grundstoff'));
+await req('/api/mobile/attendance', 'POST', { appointmentId: group.id, studentId: id, action: 'complete' }, 409);
+await req('/api/mobile/attendance', 'POST', { appointmentId: group.id, studentId: id, action: 'sign', studentSignature: '', instructorSignature: '' }, 400);
+const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=';
+await req('/api/mobile/attendance', 'POST', { appointmentId: group.id, studentId: id, action: 'sign', studentSignature: png, instructorSignature: png }, 200);
+await req(`/api/appointments/${group.id}`, 'DELETE', undefined, 409);
+await req(`/api/appointments/${group.id}`, 'PUT', { status: 'abgesagt' }, 409);
+assert.ok((await req(`/api/mobile/attendance?appointmentId=${group.id}`)).attendance[0].snapshot.includes(student.id));
+const current = (await req(path)).student;
+await req(path, 'PUT', { ...current, status: 'archiviert' });
+assert.equal((await req(path)).student.assignedInstructorIds.length, 0);
+await req('/api/student-instructors', 'POST', { studentId: id, staffId: a.id }, 409);
+console.log('PASS: assignments, archive, training, mileage, 6 exam outcomes, billing idempotence, partial payments, attendance and signature locks');
+console.log(JSON.stringify({ studentId: id, instructorId: a.id, groupId: group.id }));

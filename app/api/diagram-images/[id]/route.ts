@@ -1,0 +1,2 @@
+import {env} from 'cloudflare:workers';
+export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){const {id}=await params;if(!/^[a-f0-9-]{36}$/.test(id))return new Response(null,{status:404});const bucket=(env as unknown as {DOCUMENTS?:R2Bucket}).DOCUMENTS;const object=await bucket?.get('diagram-images/'+id);if(!object)return new Response(null,{status:404});return new Response(object.body,{headers:{'content-type':'image/jpeg','cache-control':'public,max-age=86400','x-content-type-options':'nosniff'}});}

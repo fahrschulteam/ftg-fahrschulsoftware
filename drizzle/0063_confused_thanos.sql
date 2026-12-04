@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `idx_dunning_one_open_letter` ON `dunning_letters` (`invoice_id`) WHERE "dunning_letters"."status" IN ('prepared','sending','unclear');

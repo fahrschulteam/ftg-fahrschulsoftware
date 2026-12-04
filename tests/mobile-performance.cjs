@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{webcrypto}=require('node:crypto'),{performance}=require('node:perf_hooks');
+async function offlineReadBenchmark(file){
+ const records=new Map();for(let i=0;i<2000;i++)records.set('base:teacher:/api/students/s'+i+'/diagram',{key:'base:teacher:/api/students/s'+i+'/diagram',kind:'base',device:'teacher',path:'/api/students/s'+i+'/diagram',savedAt:'2026-10-25',value:{note:'x'.repeat(4096)}});
+ records.set('base:teacher:/api/appointments',{key:'base:teacher:/api/appointments',kind:'base',device:'teacher',path:'/api/appointments',value:{appointments:[]},savedAt:'2026-10-25'});
+ let fullReads=0,selectedRows=0;const clone=x=>JSON.parse(JSON.stringify(x));
+ const context=vm.createContext({Response,Request,URL,TextEncoder,AbortController,crypto:webcrypto,setTimeout,clearTimeout,navigator:{onLine:false},self:{addEventListener(){},location:{origin:'https://test'}},fetch(){throw Error('No network in benchmark');}});
+ vm.runInContext(fs.readFileSync(file,'utf8'),context);context.mockAll=async()=>{fullReads++;selectedRows+=records.size;return[...records.values()].map(clone)};context.mockRead=async key=>{const r=records.get(key);if(r)selectedRows++;return r?clone(r):undefined};context.mockPrefix=async prefix=>{const rows=[...records.values()].filter(r=>r.key.startsWith(prefix));selectedRows+=rows.length;return rows.map(clone)};
+ vm.runInContext('allRecords=mockAll;readRecord=mockRead;if(typeof prefixRecords!=="undefined")prefixRecords=mockPrefix;',context);
+ const start=performance.now();for(let i=0;i<20;i++)await context.cachedView('teacher','/api/appointments');const ms=performance.now()-start;return{reads:20,cachedRecords:records.size,milliseconds:+ms.toFixed(2),fullReads,rowsRead:selectedRows};
+}
+(async()=>{const before=fs.existsSync('.wrangler/perf-before-sw.js')?await offlineReadBenchmark('.wrangler/perf-before-sw.js'):null,after=await offlineReadBenchmark('public/fahrlehrer-sw.js');console.log(JSON.stringify({before,after},null,2));if(process.argv.includes('--assert')){assert.equal(after.fullReads,0);assert.equal(after.rowsRead,20);}fs.writeFileSync('.wrangler/perf-offline-result.json',JSON.stringify({before,after},null,2));})().catch(e=>{console.error(e);process.exit(1)});

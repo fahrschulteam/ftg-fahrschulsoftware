@@ -1,0 +1,4 @@
+Buchungstag;Valuta;Name der Bank;Name Zahlungsbeteiligter;Buchungstext;Verwendungszweck;Betrag;Soll/Haben
+22.10.2026;22.10.2026;Musterbank;Max Muster;Überweisungsgutschrift;MUSTER Rechnung RE-2026-TEST;219,33;H
+22.10.2026;22.10.2026;Musterbank;Anna Beispiel;Überweisungsgutschrift;MUSTER Rate November;304,00;H
+22.10.2026;22.10.2026;Musterbank;Vermieter;Überweisungsauftrag;MUSTER Ausgang;1496,00;S

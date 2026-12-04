@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FTG Fahrlehrer">
+<defs><linearGradient id="bg" x2=".85" y2="1"><stop stop-color="#285c9c"/><stop offset="1" stop-color="#101e42"/></linearGradient><radialGradient id="glow" cx=".15" cy="0" r="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/><rect width="512" height="512" rx="112" fill="url(#glow)"/>
+<rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="2"/>
+<g transform="translate(185 111) skewX(-12)" fill="#fff"><path d="M0 0h28v24H0zm56 0h28v24H56zm56 0h28v24h-28zM28 24h28v24H28zm56 24h28v24H84zM0 48h28v24H0zm56 0h28v24H56zm56 0h28v24h-28z"/><path d="M28 0h28v24H28zm56 0h28v24H84zM0 24h28v24H0zm56 0h28v24H56zm56 0h28v24h-28zM28 48h28v24H28zm56 0h28v24H84z" opacity=".24"/></g>
+<g fill="#fff" transform="translate(96 220)">
+<path d="M0 0h92v25H29v22h56v25H29v40H0z"/>
+<path d="M105 0h101v27h-36v85h-29V27h-36z"/>
+<path d="M321 10l-14 23c-10-7-19-10-30-10-22 0-36 14-36 34s13 34 35 34c8 0 15-2 21-5V70h-25V47h51v54c-13 9-30 14-49 14-39 0-64-24-64-58s26-60 66-60c18 0 33 4 45 13z"/>
+</g><g fill="#fff"><g fill="none" stroke="white" stroke-width="7" stroke-linecap="round"><circle cx="256" cy="370" r="27"/><circle cx="256" cy="370" r="7"/><path d="M230 363l19 5m14 0 19-5m-26 15v19"/></g></g></svg>

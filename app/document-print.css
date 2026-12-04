@@ -1,0 +1,61 @@
+/* A4 print profile. Browser decorations use the page margin; document spacing
+   lives inside the fragmented sheet instead. clone repeats it on every page.
+   Keep the original paged margins as the fallback for older print engines. */
+@page { size: A4 portrait; }
+@supports (box-decoration-break: clone) {
+  @page { margin: 0 !important; }
+  @page ftg-din { size: A4 portrait; margin: 0 !important; @bottom-right { content: none !important; } }
+  @page ftg-din-letter { size: A4 portrait; margin: 0 !important; @bottom-right { content: none !important; } }
+  @page ftg-din-table { size: A4 landscape; margin: 0 !important; @bottom-right { content: none !important; } }
+  @page training-contract { size: A4 portrait; margin: 0 !important; }
+  @page installment-din { size: A4 portrait; margin: 0 !important; @bottom-right { content: none !important; } }
+  @page dunning-letter { size: A4 portrait; margin: 0 !important; @bottom-right { content: none !important; } }
+  @page instructor-report { size: A4 landscape; margin: 0 !important; }
+  @page office-report { size: A4 landscape; margin: 0 !important; @bottom-left { content: none !important; } @bottom-right { content: none !important; } }
+  @page exam-plan { size: A4 landscape; margin: 0 !important; }
+  @page ftgPrice { size: A4 landscape; margin: 0 !important; }
+
+  @media print {
+    html, body { width: auto !important; margin: 0 !important; padding: 0 !important; }
+    .print-sheet-wrap { width: auto !important; margin: 0 !important; }
+    :is(.print-sheet:not(.official-form-hub), .din-letter, .receipt-paper,
+        .agreement-din-document .agreement-din-sheet, .dunning-letter-paper,
+        .office-report-document, .report-print-sheet, .price-print-sheet,
+        .exam-plan-workspace, .journal-table-wrap, .pflichtenheft-page) {
+      display: block !important;
+      box-sizing: border-box !important;
+      width: 210mm !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      height: auto !important;
+      padding: 20mm 20mm 20mm 25mm !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    :is(.office-report-document, .report-print-sheet, .exam-plan-workspace, .journal-table-wrap):not(.official-form-hub) {
+      width: 297mm !important;
+    }
+    body:has(.price-print) .price-print { width: 297mm !important; padding: 0 !important; }
+    .price-print-sheet:not(.official-form-hub) { width: 297mm !important; padding: 10mm !important; }
+    /* Contracts are compact forms rather than DIN business letters. Keep their
+       signature blocks together and allow longer edited text to continue. */
+    .contract-document-page.print-sheet {
+      padding: 12mm 14mm !important;
+      font-size: 9.5pt;
+      line-height: 1.3;
+    }
+    .contract-form-page.print-sheet { font-size: 9pt; line-height: 1.25; }
+    .contract-document-page:not(.contract-form-page) p { margin-bottom: 1.5mm; }
+    .contract-document-page .contract-clause { margin-top: 2mm; }
+    .contract-document-page .tuev-consent .print-table { font-size: 8pt; }
+    .contract-document-page .contract-page-footer { break-before: avoid; }
+    .cf-declaration, .cf-signatures, .tuev-signatures { break-inside: avoid; }
+    .agreement-din-document { width: auto !important; padding: 0 !important; }
+    .print-toolbar, .print-no-print, .no-print { display: none !important; }
+  }
+}

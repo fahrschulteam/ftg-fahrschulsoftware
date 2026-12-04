@@ -1,0 +1,1 @@
+ALTER TABLE `installment_agreements` ADD `recipient_role` text DEFAULT '' NOT NULL;

@@ -1,0 +1,371 @@
+{
+  "importedAt": "2026-09-19T14:02:57.671Z",
+  "plan": {
+    "topics": {
+      "1": "Persönliche Voraussetzungen",
+      "2": "Risikofaktor Mensch",
+      "3": "Rechtliche Rahmenbedingungen",
+      "4": "Straßenverkehrssystem und seine Nutzung",
+      "5": "Vorfahrt und Verkehrsregelungen",
+      "6": "Verkehrszeichen, Verkehrseinrichtungen, Bahnübergänge",
+      "7": "Andere Teilnehmer im Straßenverkehr",
+      "8": "Geschwindigkeit, Abstand und umweltschonende Fahrweise",
+      "9": "Verkehrsverhalten bei Fahrmanövern, Verkehrsbeobachtung",
+      "10": "Ruhender Verkehr",
+      "11": "Verhalten in besonderen Situationen, Folgen von Verstößen",
+      "12": "Lebenslanges Lernen",
+      "B1": "Technische Bedingungen, Personen- und Güterbeförderung, umweltbewusster Umgang",
+      "B2": "Fahren mit Solokraftfahrzeugen und Zügen",
+      "A1": "Fahrer, Beifahrer, Fahrzeug",
+      "A2": "Besonderes Verhalten beim Motorradfahren",
+      "A3": "Besondere Schwierigkeiten und Gefahren",
+      "A4": "Fahrtechnik und Fahrphysik",
+      "C1": "Persönliche Voraussetzungen, Arbeitsplatz und Sicherheitsbestimmungen",
+      "C2": "Wirkung von Kräften beim Fahren",
+      "C3": "Besondere Vorschriften aus der Straßenverkehrs-Ordnung",
+      "C4": "Fahrwerk und elektrische Anlage",
+      "C5": "Kraftstrang",
+      "C6": "LKW-Bremsen I",
+      "C7": "LKW-Bremsen II",
+      "C8": "Bremsen, Fahrzeuguntersuchungen, Geschwindigkeitsregler",
+      "C9": "Transportvorschriften und Ladungssicherung",
+      "C10": "Wirtschaftliches Fahren, Streckenplanung, Abfahrtkontrolle",
+      "CE1": "Anhängerbetrieb und Zusammenstellen von Zügen",
+      "CE2": "Lastzugbremsen I",
+      "CE3": "Lastzugbremsen II",
+      "CE4": "Fahren mit Zügen"
+    },
+    "cycles": {
+      "b": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        "B1",
+        "B1",
+        "B2"
+      ],
+      "a": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "c": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "CE1",
+        "CE2",
+        "CE3",
+        "CE4"
+      ]
+    },
+    "holidays": [
+      [
+        "2026-02-02",
+        "2026-02-03"
+      ],
+      [
+        "2026-03-23",
+        "2026-04-07"
+      ],
+      [
+        "2026-05-15",
+        "2026-05-15"
+      ],
+      [
+        "2026-05-26",
+        "2026-05-26"
+      ],
+      [
+        "2026-07-02",
+        "2026-08-12"
+      ],
+      [
+        "2026-10-12",
+        "2026-10-24"
+      ],
+      [
+        "2026-12-23",
+        "2027-01-09"
+      ],
+      [
+        "2027-02-01",
+        "2027-02-02"
+      ],
+      [
+        "2027-03-22",
+        "2027-04-03"
+      ],
+      [
+        "2027-05-07",
+        "2027-05-07"
+      ],
+      [
+        "2027-05-18",
+        "2027-05-18"
+      ],
+      [
+        "2027-07-08",
+        "2027-08-18"
+      ],
+      [
+        "2027-10-16",
+        "2027-10-30"
+      ],
+      [
+        "2027-12-23",
+        "2028-01-08"
+      ],
+      [
+        "2028-01-31",
+        "2028-02-01"
+      ],
+      [
+        "2028-04-10",
+        "2028-04-22"
+      ],
+      [
+        "2028-05-26",
+        "2028-05-26"
+      ],
+      [
+        "2028-06-06",
+        "2028-06-06"
+      ],
+      [
+        "2028-07-20",
+        "2028-08-30"
+      ],
+      [
+        "2028-10-02",
+        "2028-10-02"
+      ],
+      [
+        "2028-10-23",
+        "2028-11-04"
+      ],
+      [
+        "2028-12-27",
+        "2029-01-06"
+      ],
+      [
+        "2029-02-01",
+        "2029-02-02"
+      ],
+      [
+        "2029-03-19",
+        "2029-04-03"
+      ],
+      [
+        "2029-04-30",
+        "2029-04-30"
+      ],
+      [
+        "2029-05-11",
+        "2029-05-11"
+      ],
+      [
+        "2029-05-22",
+        "2029-05-22"
+      ],
+      [
+        "2029-07-19",
+        "2029-08-29"
+      ],
+      [
+        "2029-10-04",
+        "2029-10-05"
+      ],
+      [
+        "2029-10-22",
+        "2029-11-02"
+      ],
+      [
+        "2029-12-21",
+        "2030-01-05"
+      ],
+      [
+        "2030-01-31",
+        "2030-02-01"
+      ],
+      [
+        "2030-04-08",
+        "2030-04-23"
+      ],
+      [
+        "2030-05-31",
+        "2030-05-31"
+      ],
+      [
+        "2030-06-11",
+        "2030-06-11"
+      ],
+      [
+        "2030-07-11",
+        "2030-08-21"
+      ]
+    ],
+    "locations": [
+      {
+        "id": "darme",
+        "name": "Darme (Hauptstelle)",
+        "adr": "Rheiner Str. 158, 49809 Lingen",
+        "arten": [
+          {
+            "id": "b",
+            "label": "Grundunterricht (Klasse B)",
+            "zeit": "19:00",
+            "tage": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "ferienTage": [
+              1,
+              3
+            ],
+            "anker": "2026-01-06",
+            "ankerIdx": 0,
+            "geprueft": true
+          },
+          {
+            "id": "a",
+            "label": "Motorrad (A1–A4)",
+            "zeit": "20:30",
+            "tage": [
+              1
+            ],
+            "ferienTage": [
+              1
+            ],
+            "anker": "2026-01-05",
+            "ankerIdx": 0,
+            "geprueft": false
+          },
+          {
+            "id": "c",
+            "label": "LKW (C1–C10, CE1–CE4)",
+            "zeit": "20:30",
+            "tage": [
+              2,
+              3
+            ],
+            "ferienTage": [
+              2
+            ],
+            "anker": "2026-01-06",
+            "ankerIdx": 0,
+            "geprueft": false
+          }
+        ]
+      },
+      {
+        "id": "bramsche",
+        "name": "Bramsche (Lingen)",
+        "adr": "Bramscher Str. 24, 49811 Lingen",
+        "arten": [
+          {
+            "id": "b",
+            "label": "Grundunterricht (Klasse B)",
+            "zeit": "19:00",
+            "tage": [
+              2,
+              4
+            ],
+            "ferienTage": [
+              2
+            ],
+            "anker": "2026-01-06",
+            "ankerIdx": 9,
+            "geprueft": true
+          }
+        ]
+      },
+      {
+        "id": "emsbueren",
+        "name": "Emsbüren",
+        "adr": "Lange Str. 14, 48488 Emsbüren",
+        "arten": [
+          {
+            "id": "b",
+            "label": "Grundunterricht (Klasse B)",
+            "zeit": "19:00",
+            "tage": [
+              2,
+              4
+            ],
+            "ferienTage": [
+              2
+            ],
+            "anker": "2026-01-06",
+            "ankerIdx": 0,
+            "geprueft": false
+          }
+        ]
+      },
+      {
+        "id": "dalum",
+        "name": "Dalum",
+        "adr": "Dalum",
+        "arten": [
+          {
+            "id": "b",
+            "label": "Grundunterricht (Klasse B)",
+            "zeit": "19:30",
+            "tage": [
+              1,
+              3
+            ],
+            "ferienTage": [
+              1
+            ],
+            "anker": "2026-01-06",
+            "ankerIdx": 0,
+            "geprueft": false
+          }
+        ]
+      },
+      {
+        "id": "city",
+        "name": "Lingen-City",
+        "adr": "In den Sandbergen 20, 49808 Lingen",
+        "arten": [
+          {
+            "id": "b",
+            "label": "Grundunterricht (Klasse B)",
+            "zeit": "19:00",
+            "tage": [
+              1,
+              3
+            ],
+            "ferienTage": [
+              1
+            ],
+            "anker": "2026-01-06",
+            "ankerIdx": 0,
+            "geprueft": false
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),Module=require('node:module'),ts=require('typescript');
+const m=new Module(__filename,module);m._compile(ts.transpileModule(fs.readFileSync('lib/rate-office.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,__filename);
+const {rateOfficeWorkflow:flow,officeKey}=m.exports;
+const rate={id:'r',revision:0,sequenceNo:1,dueDate:'2026-11-10',amountCents:10000,paidCents:0},plan={status:'aktiv'};
+const records=new Map();const get=(day='2026-12-02',r=rate,p=plan)=>flow(r,p,day,records);
+const reminder=(status='versendet')=>records.set('rate-reminder:r:email',{key:'rate-reminder:r:email',value:JSON.stringify({status}),updatedAt:'2026-11-15T12:00:00Z'});
+const events=(list)=>records.set(officeKey(rate),{key:officeKey(rate),value:JSON.stringify({events:list}),updatedAt:'2026-12-02'});
+assert.equal(get().stage,'overdue');reminder('unklar');assert.equal(get().stage,'overdue');reminder();
+assert.equal(get('2026-11-14').stage,'overdue');assert.equal(get('2026-11-21').stage,'reminded');assert.equal(get('2026-11-22').stage,'office');
+assert.equal(get(undefined,{...rate,paidCents:4000}).amountCents,6000);assert.equal(get(undefined,{...rate,paidCents:10000}).stage,'paid');
+assert.equal(get(undefined,{...rate,revision:1}).stage,'overdue');assert.equal(get(undefined,{...rate,dueDate:'2026-12-10'}).stage,'scheduled');
+assert.equal(get(undefined,rate,{status:'pausiert'}).stage,'paused');assert.equal(get(undefined,rate,{status:'aktiv',pausedUntil:'2026-12-02'}).stage,'paused');
+const draft={at:'2026-11-23T12:00:00Z',actor:'Office',action:'draft',note:'',deadline:'2026-12-01',letter:{text:'Test',deadline:'2026-12-01',amountCents:10000,dueDate:rate.dueDate,recipient:'Test',preparedOn:'2026-11-23'}};
+events([draft]);assert.equal(get().stage,'draft');assert.equal(get('2026-11-22').stage,'office');
+const sent={...draft,action:'sent',at:'2026-11-24T12:00:00Z'};events([draft,sent]);assert.equal(get('2026-12-01').stage,'deadline');assert.equal(get().stage,'decision');
+events([draft,sent,{at:'2026-12-02',actor:'Office',action:'hold',note:'Telefonat',deadline:'2026-12-04'}]);assert.equal(get().stage,'hold');assert.equal(get('2026-12-05').stage,'decision');
+events([{at:'2026-12-02',actor:'Office',action:'handoff',note:'Anwalt prüft'}]);assert.equal(get().stage,'handoff');assert.equal(get(undefined,{...rate,paidCents:10000}).stage,'paid');
+console.log('PASS rate office: waiting period, partial/full payment, revisions, deferrals, pause, draft versus dispatch, deadlines, follow-up, handoff and historical dates');

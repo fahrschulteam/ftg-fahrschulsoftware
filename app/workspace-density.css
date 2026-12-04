@@ -1,0 +1,228 @@
+/* Final screen density layer: one spacing rhythm, independent of printed documents. */
+@media screen {
+ body[data-ftg-density=compact] { --workspace-gap:6px; --workspace-inset:8px; --workspace-control:32px; }
+ body[data-ftg-density=compact] .core-content { gap:var(--workspace-gap); }
+ body[data-ftg-density=compact] :is(.student-overview-grid,.documents-layout,.exam-grid,.settings-workspace,.settings-cards,.finance-overview,.payment-stack,.journal-page,.exam-planner,.exam-plan-workspace,.class-training-overview) { gap:var(--workspace-gap); }
+ body[data-ftg-density=compact] :is(.student-detail-page,.core-app) .detail-card { padding:var(--workspace-inset); min-height:0; border-radius:8px; }
+ body[data-ftg-density=compact] :is(.card-head,.detail-card-title,.billing-tool-head,.training-toolbar) { gap:8px; }
+ body[data-ftg-density=compact] :is(.core-content,.student-tab-content) :is(.card-head,.detail-card-title) { min-height:38px; padding:8px 12px; }
+ body[data-ftg-density=compact] :is(.core-content,.student-tab-content) :is(.card-head,.detail-card-title) h2 { font-size:16px; line-height:1.3; margin:0; }
+ body[data-ftg-density=compact] .student-tab-content .student-overview-grid > .detail-card > h2 { min-height:0; padding:0 0 8px; margin:0 0 8px; font-size:16px; line-height:1.3; }
+ body[data-ftg-density=compact] .student-tab-content .student-overview-grid > .detail-card > .form-grid { padding:0; margin:8px 0; }
+ body[data-ftg-density=compact] .student-tab-content .student-overview-grid > .detail-card > :is(.primary-button,.secondary-button) { margin:0 0 8px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) :is(.form-grid,.simple-form,.finance-form) { gap:8px 12px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) .settings-disclosure { padding:0; border-radius:8px; box-shadow:none; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) .settings-disclosure > summary { min-height:36px; padding:8px 12px; font-size:14px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) .settings-disclosure > .simple-form { padding:10px 12px; }
+ body[data-ftg-density=compact] .training-agreement-grid { align-items:start; }
+ body[data-ftg-density=compact] .training-agreement-grid .info-row { min-height:0; padding:6px 0; }
+ body[data-ftg-density=compact] .training-agreement-grid .student-price-list { margin:6px 0 10px; border:0; border-block:1px solid #d7d7d7; border-radius:0; background:transparent; }
+ body[data-ftg-density=compact] .training-agreement-grid .student-price-list > summary { padding:8px 0; }
+ body[data-ftg-density=compact] .training-acquisition-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
+ body[data-ftg-density=compact] .training-acquisition-row .field-label { min-width:0; }
+ body[data-ftg-density=compact] .training-acquisition-row > button { margin:0; }
+ body[data-ftg-density=compact] .instructor-assignment-card .assigned-instructor-row { padding:6px 0; gap:8px; grid-template-columns:minmax(0,1fr) auto; }
+ body[data-ftg-density=compact] .instructor-assignment-card .instructor-assignment-form { padding:8px 0 0; gap:6px; }
+ body[data-ftg-density=compact] .student-tab-content .training-toolbar { margin:0 0 8px; gap:8px; min-height:0; flex-wrap:wrap; }
+ body[data-ftg-density=compact] .student-tab-content .training-toolbar h2 { font-size:16px; margin:0; }
+ body[data-ftg-density=compact] .student-tab-content .mt-card { margin-top:10px; }
+ body[data-ftg-density=compact] .student-record-section-head { padding:4px 0; min-height:30px; margin-bottom:6px; border:0; border-bottom:1px solid #aaa; border-radius:0; background:transparent; }
+ body[data-ftg-density=compact] .student-record-section:is(.student-record-theory,.student-record-exams) > .student-record-section-head { background:transparent; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) .info-row { padding-block:7px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) :is(.core-table,.record-table) :is(th,td) { padding:7px 9px; }
+ body[data-ftg-density=compact] :is(.billing-tool,.invoice-candidates,.installment-create,.rate-create,.import-center,.click-learn-connection,.click-learn-student-form,.click-learn-student-summary) { padding:12px; }
+ body[data-ftg-density=compact] :is(.click-learn-settings,.click-learn-student-layout,.click-learn-form-grid) { gap:10px; }
+ body[data-ftg-density=compact] .click-learn-brand { margin-bottom:10px; }
+ body[data-ftg-density=compact] .click-learn-form-actions { margin-top:10px; }
+ body[data-ftg-density=compact] .student-app-card > header { min-height:40px; padding:8px 12px; }
+ body[data-ftg-density=compact] .student-app-card > div { padding:10px 12px; }
+ body[data-ftg-density=compact] .instructor-mobile-app .mobile-student-detail-body[data-ftg-density=compact] .detail-card { padding:12px; }
+}
+/* Dense working view: remove decoration and duplicate spacing, retain readable controls. */
+@media screen {
+ body[data-ftg-density=compact] .core-content { padding:8px 12px 12px; }
+ body[data-ftg-density=compact] .student-record-section { margin-bottom:8px; }
+ body[data-ftg-density=compact] .student-detail-page .student-tab-content { padding-top:4px; gap:6px; }
+ body[data-ftg-density=compact] .student-record-workspace { margin-top:8px; gap:10px; }
+ body[data-ftg-density=compact] .student-record-summary { gap:6px 8px; }
+ body[data-ftg-density=compact] .student-record-section-head h2 { font-size:16px; }
+ body[data-ftg-density=compact] :is(.core-content,.student-tab-content) :is(.card-head,.detail-card-title) { min-height:32px; padding:6px 8px; }
+ body[data-ftg-density=compact] .student-tab-content .student-overview-grid > .detail-card > h2 { margin-bottom:4px; padding-bottom:6px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) :is(.primary-button,.secondary-button) { min-height:32px; padding:5px 9px; font-size:14px; line-height:1.4; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) .form-control:not(textarea):not([type=checkbox]):not([type=radio]) { min-height:32px; height:32px; padding:5px 9px; font-size:14px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) .field-label { font-size:14px; gap:3px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) :is(.form-grid,.simple-form,.finance-form) { gap:6px 10px; }
+ body[data-ftg-density=compact] .training-agreement-grid .student-price-list { margin:2px 0 6px; }
+ body[data-ftg-density=compact] .training-agreement-grid .student-price-list > summary { min-height:30px; padding:5px 0; }
+ body[data-ftg-density=compact] .training-acquisition-row .field-label { display:grid; grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr); align-items:center; gap:8px; }
+ body[data-ftg-density=compact] .training-acquisition-row { align-items:center; }
+ body[data-ftg-density=compact] .instructor-assignment-card .assigned-instructor-row { padding:4px 0; }
+ body[data-ftg-density=compact] .instructor-assignment-card .instructor-assignment-form { padding-top:6px; }
+ body[data-ftg-density=compact] .instructor-assignment-form .field-label { display:grid; grid-template-columns:minmax(110px,.7fr) minmax(0,1fr); align-items:center; gap:8px; }
+ body[data-ftg-density=compact] .training-agreement-grid .info-row { padding-block:4px; }
+ body[data-ftg-density=compact] .student-record-page .record-facts { gap:4px 12px; }
+ body[data-ftg-density=compact] .student-record-page .record-facts > div { gap:6px; }
+ body[data-ftg-density=compact] .student-record-page .record-appointments-card { padding:8px; }
+ body[data-ftg-density=compact] .student-record-page .record-appointments-card p { margin-block:6px 0; }
+ body[data-ftg-density=compact] .record-invitation-panel { padding:8px; }
+ body[data-ftg-density=compact] :is(.billing-tool,.invoice-candidates,.installment-create,.rate-create,.import-center,.rate-control-head,.rate-filters,.settings-section-heading,.office-report-controls) { padding:8px; }
+ body[data-ftg-density=compact] .rate-actions { margin:6px 0; gap:6px; }
+ body[data-ftg-density=compact] .rate-form-grid { margin:8px 0; gap:6px 10px; }
+ body[data-ftg-density=compact] .core-app .core-stat { min-height:56px; padding:8px; gap:8px; }
+ body[data-ftg-density=compact] .core-app .core-stats { gap:6px; }
+ body[data-ftg-density=compact] .owner-weekly-metrics { padding:8px; gap:6px; }
+ body[data-ftg-density=compact] .owner-weekly-metrics > div { padding:8px; }
+ body[data-ftg-density=compact] .exam-plan-list > header,body[data-ftg-density=compact] .exam-assignment > header,body[data-ftg-density=compact] .exam-candidate-card > header { min-height:36px; padding:6px 8px; }
+ body[data-ftg-density=compact] .student-directory-view .student-directory-card .student-quick-row,body[data-ftg-density=compact] .student-directory-view .student-row-main { min-height:56px; }
+ body[data-ftg-density=compact] .student-directory-view .student-row-main { padding-block:6px; }
+ body[data-ftg-density=compact] .student-app-card > header { min-height:34px; padding:6px 8px; }
+ body[data-ftg-density=compact] .student-app-card > div { padding:8px; }
+ /* Task feedback stays readable and cannot depend on color alone. */
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) :is(input,textarea)::placeholder { color:#60656d; opacity:1; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page,.student-app-shell,.instructor-mobile-app) :is(button,a,input,select,textarea,summary):focus-visible { outline:3px solid #1f5f9a; outline-offset:2px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) [aria-invalid=true] { border:2px solid #a21d22; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) :is(button,input,select,textarea):disabled { cursor:not-allowed; }
+ body[data-ftg-density=compact] .ftg-search-error { color:#a21d22; font-size:14px; }
+ body[data-ftg-density=compact] .ftg-search-option { min-height:32px; font-size:14px; padding:6px 10px; }
+ body[data-ftg-density=compact] .ftg-search-option[data-active=true] { outline:2px solid #1f5f9a; outline-offset:-2px; }
+}
+@media screen and (min-width:851px) {
+ body[data-ftg-density=compact] .student-record-summary .student-contact-card-head > div:last-child { display:grid; grid-template-columns:64px minmax(0,1fr); align-items:baseline; gap:8px; }
+ body[data-ftg-density=compact] .student-record-summary .student-contact-card-head strong { margin:0; }
+ body[data-ftg-density=compact] .student-record-summary .student-contact-card { padding:5px 8px; }
+ body[data-ftg-density=compact] .student-record-summary .record-appointments-card { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+ body[data-ftg-density=compact] .student-record-summary .record-appointments-card p { margin:0; }
+ body[data-ftg-density=compact] .student-record-summary .record-appointments-card h3 { margin:0; }
+}
+/* Compact rows and content-sized panels across every workspace. */
+@media screen {
+ body[data-ftg-density=compact] .training-settings-panel { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0; border:1px solid #b9bec2; border-radius:4px; background:#fff; font-size:14px; }
+ body[data-ftg-density=compact] .training-payment-row { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; padding:6px 10px; }
+ body[data-ftg-density=compact] .training-payment-row > span { width:110px; color:#525b62; }
+ body[data-ftg-density=compact] .training-price-disclosure { display:contents; }
+ body[data-ftg-density=compact] .training-price-disclosure > summary { grid-column:2; grid-row:1; padding:6px 10px; min-height:32px; cursor:pointer; font-size:14px; color:#9c201d; text-decoration:underline; text-underline-offset:3px; margin:0; }
+ body[data-ftg-density=compact] .training-price-disclosure > .simple-form { grid-column:1/-1; padding:10px; border-block:1px solid #c5c9cc; background:#f3f4f5; }
+ body[data-ftg-density=compact] .training-settings-panel > .training-acquisition-row { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; padding:5px 10px; border-top:1px solid #d6d9dc; background:#f2f3f4; }
+ body[data-ftg-density=compact] .training-settings-panel .training-acquisition-row .field-label { display:grid; grid-template-columns:110px minmax(160px,230px); gap:16px; align-items:center; font-weight:500; }
+ body[data-ftg-density=compact] .training-staff-row { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; padding:5px 10px; border-top:1px solid #d6d9dc; }
+ body[data-ftg-density=compact] .training-row-label { flex:0 0 110px; color:#525b62; }
+ body[data-ftg-density=compact] .training-settings-panel .assigned-instructor-list { display:flex; flex-wrap:wrap; gap:6px; }
+ body[data-ftg-density=compact] .training-settings-panel .assigned-instructor-row { display:flex; align-items:center; gap:8px; padding:0; border:0; }
+ body[data-ftg-density=compact] .training-settings-panel .assigned-instructor-row .secondary-button { border:0; background:transparent; color:#9c201d; box-shadow:none; text-decoration:underline; }
+ body[data-ftg-density=compact] .training-settings-panel .instructor-assignment-form { padding:0; min-width:0; margin-left:auto; }
+ body[data-ftg-density=compact] .training-settings-panel .instructor-assignment-form .field-label { display:grid; grid-template-columns:auto minmax(150px,220px); align-items:center; gap:8px; font-weight:500; }
+ body[data-ftg-density=compact] .training-settings-panel .timeline-empty { padding:0; margin:0; font-size:14px; }
+ body[data-ftg-density=compact] .training-settings-message { grid-column:1/-1; margin:0; padding:5px 10px; border-top:1px solid #d6d9dc; }
+}
+@media screen and (max-width:720px) {
+ body[data-ftg-density=compact] .training-settings-panel { grid-template-columns:1fr; }
+ body[data-ftg-density=compact] .training-price-disclosure > summary { grid-column:1; grid-row:auto; min-height:44px; }
+ body[data-ftg-density=compact] .training-settings-panel .training-acquisition-row .field-label { grid-template-columns:80px minmax(0,1fr); flex:1 1 100%; gap:8px; }
+ body[data-ftg-density=compact] .training-settings-panel .instructor-assignment-form { flex:1 1 100%; margin:0; }
+ body[data-ftg-density=compact] .training-settings-panel .instructor-assignment-form .field-label { grid-template-columns:80px minmax(0,1fr); }
+ body[data-ftg-density=compact] .training-row-label { flex-basis:80px; }
+}
+@media screen {
+ body[data-ftg-density=compact] .student-record-page { padding:0 12px 20px; }
+ body[data-ftg-density=compact] .student-record-page .student-detail-top { padding:4px 0; }
+ body[data-ftg-density=compact] .student-record-page .student-profile-head { padding:6px 0; gap:8px; }
+ body[data-ftg-density=compact] .student-record-page .student-profile-avatar { width:40px; height:40px; border-radius:6px; font-size:18px; }
+ body[data-ftg-density=compact] .student-record-page .student-profile-title h1 { font-size:22px; }
+ body[data-ftg-density=compact] .student-record-page .student-profile-title :is(p,span) { margin-block:2px; }
+ body[data-ftg-density=compact] .student-record-page .student-record-workspace { margin-top:6px; gap:10px; }
+ body[data-ftg-density=compact] .student-record-nav { padding:6px; gap:2px; }
+ body[data-ftg-density=compact] .student-record-nav > a { padding:6px 8px; }
+ body[data-ftg-density=compact] .student-record-nav-label { padding:2px 8px 6px; }
+ body[data-ftg-density=compact] .student-record-page .student-record-section { margin-bottom:6px; }
+ body[data-ftg-density=compact] .student-record-page .student-record-section-head { padding:2px 0; margin-bottom:3px; }
+ body[data-ftg-density=compact] .student-record-page .student-tab-content { padding-top:0; gap:6px; }
+ body[data-ftg-density=compact] .student-record-page .detail-card { padding:6px 8px; border-radius:6px; }
+ body[data-ftg-density=compact] .student-record-page .detail-card :is(h2,h3) { margin-bottom:4px; }
+ body[data-ftg-density=compact] .student-record-page .student-record-summary { gap:4px 8px; }
+ body[data-ftg-density=compact] .student-record-page .student-record-summary .student-contact-card { padding:4px 8px; gap:6px; }
+ body[data-ftg-density=compact] .student-record-page .record-card-heading { margin-bottom:0; gap:8px; }
+ body[data-ftg-density=compact] .student-record-page .record-appointments { margin:4px 0 0; }
+ body[data-ftg-density=compact] .student-record-page .record-appointments li { padding:4px 0; }
+ body[data-ftg-density=compact] .student-record-page .portal-invitation-panel { padding:6px 8px; }
+ body[data-ftg-density=compact] .student-record-page .record-invitation-controls { gap:4px 6px; }
+ body[data-ftg-density=compact] .student-record-page .record-access-details { margin-top:3px; }
+ body[data-ftg-density=compact] .student-record-page .record-table :is(th,td) { padding:4px 8px; font-size:14px; line-height:1.35; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) .info-row { min-height:28px; padding:4px 8px; }
+ body[data-ftg-density=compact] .core-topbar { min-height:44px; padding:4px 12px; }
+ body[data-ftg-density=compact] .core-topbar h1 { font-size:20px; }
+ body[data-ftg-density=compact] :is(.core-content,.student-tab-content) .card-head { min-height:30px; padding:5px 8px; }
+ body[data-ftg-density=compact] :is(.journal-row,.journal-table-head) { padding:6px 8px; gap:8px; }
+ body[data-ftg-density=compact] .journal-filters { padding:6px 8px; gap:6px 8px; }
+ body[data-ftg-density=compact] .journal-summary { padding:5px 8px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) :is(.core-table,.rate-table) :is(th,td) { padding:4px 8px; font-size:14px; line-height:1.35; }
+ body[data-ftg-density=compact] .student-directory-view .student-directory-card .student-quick-row { min-height:44px; padding-inline:8px; }
+ body[data-ftg-density=compact] .student-directory-view .student-row-main { min-height:44px; padding:4px 0; }
+ body[data-ftg-density=compact] .student-directory-controls .view-toolbar { padding:6px 8px; gap:6px; }
+ body[data-ftg-density=compact] .student-directory-controls .student-filter-bar { min-height:34px; padding:4px 8px; }
+ body[data-ftg-density=compact] .finance-workspace-head { min-height:36px; padding:5px 8px; }
+ body[data-ftg-density=compact] .finance-main-nav button { min-height:32px; padding:4px 8px; }
+ body[data-ftg-density=compact] .finance-sub-nav button { min-height:28px; padding:4px 8px; }
+ body[data-ftg-density=compact] .finance-overview .finance-action-card { min-height:56px; padding:6px 8px; gap:8px; }
+ body[data-ftg-density=compact] .settings-section-heading { min-height:38px; padding:6px 8px; }
+ body[data-ftg-density=compact] .settings-cards > button { min-height:46px; padding:6px 8px; }
+ body[data-ftg-density=compact] .exam-plan-header { padding:8px; }
+ body[data-ftg-density=compact] .exam-plan-title { padding-bottom:6px; gap:8px; }
+ body[data-ftg-density=compact] .exam-plan-fields { padding:6px 0; gap:6px 8px; }
+ body[data-ftg-density=compact] .exam-slot-row { padding:6px 8px; gap:8px; }
+ body[data-ftg-density=compact] .exam-slots > :is(header,footer) { padding:6px 8px; }
+ body[data-ftg-density=compact] .student-app-shell { padding-top:8px; }
+ body[data-ftg-density=compact] .student-app-welcome { padding:8px 12px; margin-bottom:8px; }
+ body[data-ftg-density=compact] .student-app-progress-card { min-height:56px; padding:8px; }
+ body[data-ftg-density=compact] .student-app-grid { gap:8px; }
+ body[data-ftg-density=compact] .student-app-list-row { padding:6px 0; }
+ body[data-ftg-density=compact] .instructor-mobile-app .mobile-student-summary { padding:8px; }
+ body[data-ftg-density=compact] .instructor-mobile-app .mobile-student-detail-body .detail-card { padding:8px; }
+}
+@media screen and (min-width:1101px) {
+ body[data-ftg-density=compact] .training-settings-panel { grid-template-columns:auto minmax(0,1fr) auto; align-items:center; }
+ body[data-ftg-density=compact] .training-payment-row > span { width:auto; }
+ body[data-ftg-density=compact] .training-settings-panel > .training-acquisition-row { grid-column:2; grid-row:1; border:0; border-left:1px solid #d6d9dc; background:transparent; }
+ body[data-ftg-density=compact] .training-settings-panel .training-acquisition-row .field-label { grid-template-columns:auto minmax(150px,200px); gap:8px; }
+ body[data-ftg-density=compact] .training-price-disclosure > summary { grid-column:3; }
+ body[data-ftg-density=compact] .student-record-workspace { grid-template-columns:170px minmax(0,1fr); }
+ body[data-ftg-density=compact] .student-record-page .record-facts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px; }
+ body[data-ftg-density=compact] .student-record-page .record-facts > div { grid-template-columns:1fr; gap:0; }
+ body[data-ftg-density=compact] .student-record-page .student-record-summary .student-contact-card-head > div:last-child { display:grid; grid-template-columns:64px minmax(0,1fr); gap:6px; }
+ body[data-ftg-density=compact] .student-record-summary .student-contact-view { grid-row:1; }
+ body[data-ftg-density=compact] .student-record-summary .record-appointments-card { grid-column:1/-1; grid-row:2; display:flex; align-items:center; gap:8px 16px; }
+ body[data-ftg-density=compact] .student-record-summary .record-card-heading { flex:0 0 auto; }
+ body[data-ftg-density=compact] .student-record-summary .record-appointments { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0; }
+ body[data-ftg-density=compact] .student-record-summary .record-empty { margin:0; padding:0; }
+ body[data-ftg-density=compact] .exam-slot-row > label { display:flex; align-items:center; gap:6px; }
+ body[data-ftg-density=compact] .exam-slot-row > label > :is(input,output,.ftg-search-select) { min-width:0; flex:1; }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page,.student-app-shell,.instructor-mobile-app) *,body[data-ftg-density=compact] .ftg-search-menu { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
+@media screen and (max-width:1050px) {
+ body[data-ftg-density=compact] .training-acquisition-row .field-label { grid-template-columns:minmax(0,1fr); }
+}
+@media screen and (max-width:720px),screen and (pointer:coarse) {
+ body[data-ftg-density=compact] { --workspace-control:44px; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) :is(.primary-button,.secondary-button,.form-control:not(textarea):not([type=checkbox]):not([type=radio])) { min-height:44px; }
+ body[data-ftg-density=compact] .training-acquisition-row { grid-template-columns:minmax(0,1fr); }
+ body[data-ftg-density=compact] .training-acquisition-row > button { justify-self:start; }
+ body[data-ftg-density=compact] .instructor-assignment-card .assigned-instructor-row .secondary-button { width:auto; }
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page) .settings-disclosure > summary { min-height:44px; }
+ body[data-ftg-density=compact] .ftg-search-option { min-height:44px; }
+ body[data-ftg-density=compact] .instructor-assignment-form .field-label { grid-template-columns:minmax(0,1fr); }
+}
+
+@media screen {
+ body[data-ftg-density=compact] .account-empty {margin:0;padding:10px 12px;background:#fff;border:1px solid #cdd1d5;border-radius:6px;color:#59636d;}
+ body[data-ftg-density=compact] .service-action-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px;}
+ body[data-ftg-density=compact] .service-action-bar>button:last-child {margin-left:auto;}
+ body[data-ftg-density=compact] .service-status-strip {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 8px;background:#fff;border:1px solid #cdd1d5;border-radius:6px;overflow:hidden;}
+ body[data-ftg-density=compact] .service-status-strip>div {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-right:1px solid #dce0e3;}
+ body[data-ftg-density=compact] .service-status-strip>div:last-child {border-right:0;}
+ .service-status-strip dt {font-size:14px;color:#505a64;}.service-status-strip dd {margin:0;font-weight:700;white-space:nowrap;}.service-status-strip .needs-price {background:#fff1df;}
+ .app-preview-banner {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#303438;color:white;flex-wrap:wrap;}.app-preview-banner a {color:white;text-decoration:underline;}
+ body[data-ftg-density=compact] .app-preview-picker {max-width:640px;margin:24px auto;padding:20px;display:grid;gap:14px;background:white;border-radius:8px;}.app-preview-picker nav {display:flex;gap:8px;}.app-preview-picker nav a {padding:8px 12px;border:1px solid #b8bec4;border-radius:4px;}.app-preview-picker nav a[aria-current=page] {background:#303438;color:white;}
+ @media(max-width:900px){body[data-ftg-density=compact] .service-status-strip {grid-template-columns:repeat(2,minmax(0,1fr));}body[data-ftg-density=compact] .service-status-strip>div {border-bottom:1px solid #dce0e3;}}
+ @media(max-width:500px){body[data-ftg-density=compact] .service-status-strip>div {align-items:flex-start;flex-direction:column;gap:3px;}body[data-ftg-density=compact] .service-action-bar>button:last-child {margin-left:0;}}
+}

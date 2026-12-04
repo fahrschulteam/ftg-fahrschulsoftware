@@ -1,0 +1,21 @@
+const fs=require('node:fs'),Module=require('node:module'),path=require('node:path'),ts=require('typescript'),assert=require('node:assert/strict');
+const file=path.resolve('lib/datev-invoice-xml.ts'),m=new Module(file,module);m.filename=file;m.paths=module.paths;m._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {invoiceXml,documentXml,datevDocumentGuid}=m.exports;
+const dir='.sites-runtime/xml-validation';fs.mkdirSync(dir,{recursive:true});
+const issuer={name:'Fahrschulteam Test',street:'Testweg 1',city:'49809 Lingen',taxId:'123/456/78901'};
+const base={id:'test-legacy-invoice',invoiceNo:'RE-2026-0000001',recipient:'Müller & Söhne',recipientAddress:'Teststraße 2\n49809 Lingen',issueDate:'2026-10-22',serviceDate:'2026-10-21',dueDate:'2026-11-05',items:JSON.stringify([{description:'Fahrstunde <Test> & lange Leistungsbeschreibung für die originalgetreue strukturierte Übergabe',quantity:2,unitPriceCents:10000,taxRate:19},{description:'Befreite Leistung',quantity:1,unitPriceCents:1000,taxRate:0}]),netAmountCents:21000,taxAmountCents:3800,grossAmountCents:24800,status:'offen'};
+(async()=>{
+const guid=await datevDocumentGuid(base.id);assert.equal(guid,await datevDocumentGuid(base.id));assert.notEqual(guid,await datevDocumentGuid('other'));
+const normal=invoiceXml(base,issuer);assert.ok(normal.includes('Müller &amp; Söhne'));assert.ok(!normal.includes('account_no'));assert.ok(!normal.includes('bu_code'));assert.ok(normal.includes('net_total_amount="210.00"'));
+fs.writeFileSync(dir+'/normal.xml',normal);fs.writeFileSync(dir+'/document.xml',documentXml([{id:guid,xmlFile:'normal.xml',pdfFile:'normal.pdf'}],'2026-10-22T09:00:00Z',{consultantNo:'123456',clientNo:'12345'}));
+const credit={...base,id:'credit',invoiceNo:'ST-2026-0000001',documentType:'storno',relatedInvoiceId:base.id,netAmountCents:-21000,taxAmountCents:-3800,grossAmountCents:-24800,items:JSON.stringify(JSON.parse(base.items).map(l=>({...l,quantity:-l.quantity})))};
+fs.writeFileSync(dir+'/credit.xml',invoiceXml(credit,issuer,base.invoiceNo));assert.ok(invoiceXml(credit,issuer,base.invoiceNo).includes('drawee_no="RE-2026-0000001"'));
+assert.throws(()=>invoiceXml({...base,recipientAddress:''},issuer));assert.throws(()=>invoiceXml({...base,taxAmountCents:3799},issuer));assert.throws(()=>invoiceXml({...base,serviceDate:''},issuer));assert.throws(()=>invoiceXml(credit,issuer));
+const zero={...base,items:JSON.stringify([{description:'Kostenlos',quantity:1,unitPriceCents:0,taxRate:0}]),netAmountCents:0,taxAmountCents:0,grossAmountCents:0};fs.writeFileSync(dir+'/zero.xml',invoiceXml(zero,issuer));
+const decimal={...base,items:JSON.stringify([7226.890756302521,6386.55462184874,12184.873949579833].map((p,index)=>({description:'Brutto-basierte Leistung '+(index+1),quantity:1,unitPriceCents:p,taxRate:19}))),netAmountCents:25799,taxAmountCents:4901,grossAmountCents:30700};
+const snapshot=JSON.stringify(decimal),decimalXml=invoiceXml(decimal,issuer);assert.equal(JSON.stringify(decimal),snapshot);assert(decimalXml.includes('net_product_price="72.269"'));assert(decimalXml.includes('net_total_amount="257.99"'));assert(decimalXml.includes('total_gross_amount_excluding_third-party_collection="307.00"'));assert(decimalXml.includes('tax_amount="49.01"'));fs.writeFileSync(dir+'/decimal.xml',decimalXml);
+const decimalCredit={...decimal,documentType:'storno',netAmountCents:-25799,taxAmountCents:-4901,grossAmountCents:-30700,items:JSON.stringify(JSON.parse(decimal.items).map(l=>({...l,quantity:-l.quantity})))};fs.writeFileSync(dir+'/decimal-credit.xml',invoiceXml(decimalCredit,issuer,decimal.invoiceNo));
+for(const invalid of [-1,NaN,Infinity,1000000000000,'7226.89'])assert.throws(()=>invoiceXml({...decimal,items:JSON.stringify([{description:'Invalid',quantity:1,unitPriceCents:invalid,taxRate:19}])},issuer));
+assert.throws(()=>invoiceXml({...decimal,netAmountCents:25800},issuer),/Positionssummen/);
+console.log('PASS XML fixtures: mixed VAT, correction/original reference, XML escaping, stable GUIDs, zero amount, missing fields and inconsistent totals rejected. Run tests/validate-datev-xml.py for official XSD validation.');
+})().catch(e=>{console.error(e);process.exit(1)});

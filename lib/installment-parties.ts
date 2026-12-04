@@ -1,0 +1,1 @@
+export const installmentParties:Record<string,string>={schueler:'Fahrschüler',eltern:'Eltern',grosseltern:'Großeltern',arbeitgeber:'Arbeitgeber',partner:'Lebensgefährte / Lebensgefährtin',sonstige:'Sonstiger Zahlungspflichtiger'};

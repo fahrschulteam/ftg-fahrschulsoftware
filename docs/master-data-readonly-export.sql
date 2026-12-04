@@ -1,0 +1,11 @@
+-- Phase 1: SELECT only. Exports a labelled business comparison view, not a full backup.
+-- Source: Supabase project Fahrschulverwaltung; no writes or schema changes.
+SELECT jsonb_build_object('format','ftg-master-preview','version',1,'sourceId','verwaltung','capturedAt',now(),'scope','Geschäftliche Vergleichsansicht für Personal, Fahrzeuge und Standorttypen. Alle zusätzlichen Personal-, Finanz- und Dokumentenfelder bleiben vollständig in der produktiven Verwaltungsapp; diese Datei ist kein vollständiges Backup.','domains',jsonb_build_object(
+'staff',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id::text,'vorname',vorname,'nachname',nachname,'email',email,'telefon',telefon,'rolle',rolle,'bereich',bereich,'status',status,'klassen',klassen,'standort',standort,'qual_ausb',qual_ausb,'qual_asf',qual_asf,'qual_fes',qual_fes,'qual_bkf',qual_bkf,'qual_adr',qual_adr,'updated_at',updated_at) ORDER BY id) FROM public.mitarbeiter),'[]'::jsonb),
+'vehicles',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id::text,'kennzeichen',kennzeichen,'marke',marke,'modell',modell,'typ',typ,'fahrzeugklasse',fahrzeugklasse,'status',status,'hu_faellig',hu_faellig,'sp_faellig',sp_faellig,'kmstand',kmstand,'bestand_seit',bestand_seit,'bestand_bis',bestand_bis,'updated_at',updated_at) ORDER BY id) FROM public.fahrzeuge),'[]'::jsonb),
+'locations',COALESCE((SELECT jsonb_agg(entry ORDER BY entry->>'id') FROM (
+SELECT jsonb_build_object('id','recognised:'||id::text,'sourceRecordId',id::text,'name',name,'locationType','recognisedTrainingLocation','strasse',strasse,'plz',plz,'ort',ort,'status',status,'updated_at',updated_at) AS entry FROM public.bkrfqg_standorte
+UNION ALL SELECT jsonb_build_object('id','customer:'||id::text,'sourceRecordId',id::text,'name',name,'locationType','customerSite','company_id',company_id,'addr',addr) FROM public.schulung_standorte
+UNION ALL SELECT jsonb_build_object('id','branch:'||branch.ordinality::text,'name',branch.item->>'anschrift','locationType','schoolBranch','original',branch.item) FROM public.firma f CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(f.grundlagen->'ueberwachung'->'zweigstellen')='array' THEN f.grundlagen->'ueberwachung'->'zweigstellen' ELSE '[]'::jsonb END) WITH ORDINALITY AS branch(item,ordinality)
+) locations),'[]'::jsonb)
+)) AS snapshot;

@@ -1,0 +1,14 @@
+.phone-preview-stage { min-height:100dvh; padding:16px; background:#e5e7eb; color:#252a31; }
+.phone-preview-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:860px; margin:0 auto 16px; }
+.phone-preview-toolbar > div { text-align:center; }
+.phone-preview-toolbar h1 { margin:0; font-size:18px; font-weight:700; }
+.phone-preview-toolbar span { font-size:13px; color:#58616d; }
+.phone-preview-toolbar a { font-size:14px; text-decoration:underline; text-underline-offset:3px; padding:10px 0; }
+.phone-preview-device { box-sizing:content-box; width:390px; max-width:calc(100% - 16px); margin:0 auto; border:8px solid #252a31; border-radius:30px; overflow:hidden; background:white; box-shadow:0 12px 36px #161b2226; }
+.phone-preview-screen { display:block; width:100%; height:844px; max-height:calc(100dvh - 112px); min-height:360px; border:0; background:white; }
+@media(max-width:480px) {
+  .phone-preview-stage { padding:8px; }
+  .phone-preview-toolbar { gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .phone-preview-toolbar > div { order:-1; width:100%; }
+  .phone-preview-screen { max-height:calc(100dvh - 144px); }
+}

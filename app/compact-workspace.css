@@ -1,0 +1,358 @@
+/* Shared FTG workspace density. Screen only: document/print geometry stays independent. */
+@media screen {
+ body[data-ftg-density=compact] :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page){
+  --ftg-control-height:36px;--ftg-space-sm:6px;--ftg-space-md:10px;--ftg-space-lg:12px;--ftg-space-xl:16px;
+  --ftg-radius-sm:7px;--ftg-radius-md:10px;--ftg-radius-lg:12px;font-family:var(--ftg-font);font-size:14px;
+ }
+ body .core-topbar{min-height:54px;padding:6px 16px;gap:10px}
+ body .core-topbar h1{font-size:21px;line-height:1.2;margin:1px 0 0}
+ body .core-topbar .core-eyebrow{font-size:10px;line-height:1.2}
+ body .core-top-actions{gap:6px}
+ body .core-top-actions :is(.icon-button,.notification-button,.core-header-link,.user-chip){width:34px;height:34px;min-height:34px;border-radius:8px}
+ body .core-content{gap:12px;padding:12px 16px 20px}
+ body .core-card{border-radius:12px;box-shadow:0 1px 4px #202b4006}
+ body .core-content :is(.card-head,.detail-card-title){min-height:42px;padding:9px 12px;gap:10px}
+ body :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) :is(.primary-button,.secondary-button){
+  min-height:36px;padding:7px 12px;border-radius:8px;font-size:13px;line-height:1.35;gap:7px;
+ }
+ body :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) .primary-button{box-shadow:0 2px 6px #9d142316}
+ body :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) .form-control:not(textarea):not([type=checkbox]):not([type=radio]){
+  height:36px;min-height:36px;padding:7px 10px;font-size:14px;line-height:20px;border-radius:8px;
+ }
+ body :is(.core-app,.student-detail-page,.issuer-settings-page) textarea.form-control{min-height:64px;padding:8px 10px;font-size:14px;line-height:1.45;border-radius:8px}
+ body :is(.core-app,.student-detail-page,.issuer-settings-page) .field-label{font-size:12px;line-height:1.4;gap:4px;font-weight:650}
+ body :is(.core-app,.student-detail-page) :is(.form-grid,.finance-form,.rate-form-grid){gap:10px 14px}
+ body :is(.core-app,.student-detail-page) :is(.simple-form,.payment-stack,.journal-page,.finance-overview){gap:10px}
+ body .core-app :is(.core-stat,.installment-stats .core-stat){min-height:70px;padding:12px;gap:10px;border-radius:12px}
+ body .core-app .core-stat>div{width:32px;height:32px;border-radius:8px}
+ body .core-app .core-stat>div>svg{width:19px;height:19px}
+ body .core-app .core-stat strong{font-size:22px;line-height:1.15}
+ body .core-app .core-stat span{font-size:12px;line-height:1.35;margin-top:3px}
+ body .core-app .core-stats{gap:10px}
+ body .core-app .compact-list>button,body .core-app .compact-static{padding:9px 12px}
+ body .core-app .owner-followups{padding:12px}
+ body .core-app .owner-followups>a{padding:7px 0}
+ body .core-app .owner-weekly-metrics{padding:0 12px 12px;gap:8px}
+ body .core-app .owner-weekly-metrics>div{padding:10px}
+ /* The shared heading and navigation leave room for actual work. */
+ body .finance-workspace-head{grid-template-columns:28px minmax(0,1fr) auto auto;padding:8px 12px;gap:10px;min-height:48px;border-radius:12px}
+ body .finance-workspace-head h2{font-size:16px;line-height:1.3;margin:0}
+ body .finance-workspace-icon{width:28px;height:28px;border-radius:8px}
+ body .finance-workspace-icon svg{width:18px;height:18px}
+ body .finance-workspace-head>.secondary-button{grid-row:auto;grid-column:auto;justify-self:end}
+ body .finance-workspace-status{grid-row:auto;grid-column:auto;font-size:11px;padding:5px 8px;color:#637080;background:#f2f4f7}
+ body .finance-main-nav{padding:3px;gap:3px;border-radius:10px}
+ body .finance-main-nav button{min-height:36px;padding:6px 10px;font-size:13px;border-radius:8px}
+ body .finance-sub-nav{padding:3px;gap:3px}
+ body .finance-sub-nav button{min-height:32px;padding:6px 10px;font-size:12px}
+ body .finance-overview .finance-action-card{min-height:76px;padding:10px 12px;gap:10px}
+ body .finance-overview .finance-action-card b{font-size:12px}
+ body .finance-overview .finance-action-card strong{font-size:21px}
+ body .finance-overview .finance-action-card small{font-size:11px;line-height:1.35}
+ body .finance-overview .invoice-request-heading{padding:12px}
+ body :is(.billing-tool,.invoice-candidates,.installment-create,.rate-create,.import-center){padding:14px;gap:12px}
+ body .billing-tool-head{gap:12px;margin-bottom:12px}
+ body .billing-tool-head h2{font-size:17px;margin:0}
+ body .billing-tool-head p{font-size:12px;line-height:1.45;margin-top:3px}
+ body .rate-control{gap:12px}
+ body .rate-control-head{padding:12px 14px;gap:12px}
+ body .rate-control-head h2{font-size:17px;margin:0 0 3px}
+ body .rate-control-head p{font-size:12px;line-height:1.4;margin:0}
+ body .rate-eyebrow{margin-bottom:4px;font-size:10px}
+ body .rate-help>summary{padding:11px 14px;font-size:12px}
+ body .rate-help-body{padding:8px 14px 12px;line-height:1.6}
+ body .rate-filters{padding:14px;gap:10px;grid-template-columns:150px minmax(180px,1fr) 180px auto}
+ body .rate-form-grid{margin:12px 0}
+ body .rate-actions{gap:8px;margin:12px 0}
+ body .rate-info{padding:10px 12px;line-height:1.5}
+ body .rate-table th{padding:9px 10px}
+ body .rate-table td{padding:10px}
+ body .rate-control .installment-plan summary{padding:12px 14px;gap:12px}
+ body .rate-control .installment-plan-body{padding:14px}
+ body .rate-control .rate-balance-note{padding:0 14px 12px}
+ body .rate-shift-form{padding:14px}
+ body .dunning-detail.core-card{padding:16px}
+ body .dunning-detail-header{padding-bottom:12px;gap:12px}
+ body .dunning-detail-header h2{font-size:19px}
+ body .dunning-check-panel{padding:12px;margin-bottom:12px}
+ body .dunning-workflow{gap:8px;margin:12px 0}
+ body .dunning-workflow li{padding:10px}
+ body .dunning-detail .rate-form-grid{margin:12px 0;gap:12px}
+ /* Settings use the same form rhythm and heading sizes. */
+ body .settings-shell{padding:12px 16px 20px;gap:12px}
+ body .settings-workspace{gap:12px}
+ body .settings-section-heading{min-height:56px;padding:12px;gap:10px}
+ body .settings-section-heading h2{font-size:17px;line-height:1.3;margin:0 0 3px}
+ body .settings-section-heading p{font-size:12px;line-height:1.4;margin:0}
+ body .settings-section-heading .settings-section-copy>span{font-size:10px;margin-bottom:3px}
+ body .settings-cards{gap:10px}
+ body .settings-cards>button{min-height:62px;padding:12px}
+ body .datev-light-settings{padding:14px;margin:0}
+ body .datev-light-settings h2{font-size:17px;margin:0 0 5px}
+ body .datev-light-settings>p{font-size:12px;line-height:1.45;color:#687585;margin:0 0 12px}
+ body .datev-light-settings .simple-form{gap:10px}
+ body .datev-light-settings .check-label{font-size:12px;line-height:1.5;margin:4px 0;gap:8px}
+ body .datev-light-settings .primary-button{justify-self:start;width:auto;min-width:170px}
+ body .datev-base-settings{margin:12px 0 0;border:1px solid #e1e6ec;border-radius:10px}
+ body .datev-base-settings>summary{display:block;padding:12px;cursor:pointer}
+ body .datev-base-settings>.simple-form{padding:12px}
+ body .datev-base-settings .simple-form>p{font-size:12px;line-height:1.5;margin:0 0 8px}
+ body .datev-light-overview{padding:14px}
+ body .datev-light-overview-head{padding:0 0 10px;gap:10px}
+ body .datev-light-overview-head h2{font-size:17px}
+ body .datev-light-overview-head p{font-size:12px;margin:3px 0 0}
+ body .datev-light-overview-actions{padding:10px 0 0;gap:8px}
+ body .datev-light-overview-grid{padding:10px 0;gap:12px}
+ body .datev-light-overview-note{padding:10px;font-size:12px}
+ /* Student lists/files: retain all information, reduce decorative space. */
+ body .student-directory-view{gap:12px}
+ body .student-directory-controls .view-toolbar{padding:12px 14px;gap:10px}
+ body .student-directory-controls .core-search{min-height:36px;border-radius:8px}
+ body .student-directory-controls .view-toolbar>.primary-button{min-height:36px}
+ body .student-directory-controls .price-offer-bulk{padding:7px 14px;min-height:36px}
+ body .student-directory-controls .student-filter-bar{padding:10px 14px;gap:8px;min-height:48px}
+ body .student-directory-controls .student-filter-bar>label .ftg-search-select{width:80px}
+ body .student-directory-controls .student-filter-bar>strong{font-size:19px}
+ body .student-directory-view .student-directory-card .table-head{padding:11px 14px}
+ body .student-directory-view .student-directory-card .student-quick-row{padding:0 14px;min-height:72px}
+ body .student-directory-view .student-row-main{padding:10px 0;min-height:72px}
+ body .student-directory-view .student-directory-card .avatar-box{width:32px;height:32px;border-radius:8px}
+ body .student-directory-view .student-row-main .person-cell{grid-template-columns:32px minmax(0,1fr);gap:10px}
+ body .student-detail-page .student-profile-head{padding:10px 0}
+ body .student-detail-page .student-tab-content{padding-top:10px;gap:12px}
+ body .student-detail-page .student-summary-card{min-height:68px;padding:12px;gap:10px}
+ body .student-detail-page :is(.student-contact-card,.student-contact-address){padding:12px;min-height:0}
+ body .student-detail-page .record-table :is(th,td){padding:7px 9px}
+ body .student-detail-page .detail-card-title{padding:10px 12px;min-height:42px}
+ /* One compact, accessible disclosure pattern instead of long introductory text. */
+ .ftg-context-help{font-size:12px;line-height:1.5;color:#657283;margin:8px 0}
+ .ftg-context-help>summary{display:flex;align-items:center;gap:6px;cursor:pointer;width:fit-content;list-style:none;font-weight:650;color:#536273;min-height:28px}
+ .ftg-context-help>summary::-webkit-details-marker{display:none}
+ .ftg-context-help>summary::after{content:'⌄';margin-left:2px}
+ .ftg-context-help[open]>summary::after{transform:rotate(180deg)}
+ .ftg-context-help>summary:focus-visible{outline:2px solid #c51d2a;outline-offset:3px;border-radius:4px}
+ .ftg-context-help-body{padding:8px 12px;background:#f7f8fa;border-radius:8px;margin-top:5px;max-width:100%}
+ .ftg-context-help-body p{margin:0;font-size:12px;line-height:1.5}
+ /* Reports: filters, optional explanation and actions form a short work area. */
+ body .office-reports-page{max-width:1600px;padding:16px;font-size:14px}
+ body .office-reports-top{margin-bottom:14px;gap:16px}
+ body .office-reports-top h1{font-size:22px;line-height:1.25}
+ body .office-reports-top p{font-size:10px;margin-bottom:3px}
+ body .office-report-controls{padding:14px;margin-bottom:14px;border-radius:12px;box-shadow:0 1px 4px #202b4006}
+ body .office-report-switch{gap:6px;margin-bottom:12px}
+ body .office-report-switch :is(button){min-height:34px;font-size:13px;padding:7px 12px}
+ body .office-report-filters{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+ body .office-report-controls[data-report-kind=debts] .office-report-filters{grid-template-columns:minmax(180px,1fr) minmax(150px,.7fr) minmax(220px,1fr)}
+ body .office-report-filters label{font-size:12px;gap:4px;line-height:1.4}
+ body .office-report-filters :is(input:not([type=checkbox]),select){height:36px;min-height:36px;border-radius:8px;font-size:14px;padding:7px 10px}
+ body .office-report-filters .office-report-checkbox{align-self:end;padding:0;min-height:36px;gap:8px;font-size:12px;line-height:1.4}
+ body .office-report-checkbox input{width:17px;min-height:17px;height:17px}
+ body .office-report-controls .ftg-context-help{margin:7px 0 0}
+ body .office-report-actions{gap:8px;margin-top:8px}
+ body .office-report-actions span{font-size:12px;line-height:1.4}
+ body .office-report-document{padding:16px;border-radius:12px;margin-bottom:14px;box-shadow:none}
+ body .office-report-brand{gap:16px;padding-bottom:12px;margin-bottom:12px}
+ body .office-report-brand img{width:100px}
+ body .office-report-brand h2{font-size:19px;margin:0 0 3px}
+ body .office-report-brand p{font-size:11px;margin-bottom:4px}
+ body .office-report-document>p{font-size:12px;line-height:1.45;margin:7px 0}
+ body .office-report-summary{margin:12px 0;gap:10px}
+ body .office-report-summary>div{padding:10px 12px;min-width:140px;border-top-width:2px}
+ body .office-report-summary strong{font-size:21px;margin-top:3px}
+ body .office-report-note{font-size:11px;line-height:1.45;margin:10px 0}
+ body .office-report-group{margin-top:16px}
+ body .office-report-group h3{font-size:15px;margin-bottom:8px;padding-bottom:6px}
+ body .office-report-document :is(th,td){padding:7px 8px;font-size:12px}
+ body .report-catalog-head{padding:14px;margin-bottom:16px;border-radius:12px;gap:14px}
+ body .report-catalog-head h1{font-size:22px;margin:3px 0 6px}
+ body .report-catalog-head p,body .report-catalog-group>header p{font-size:12px;line-height:1.45}
+ body .report-catalog-group{margin:18px 0}
+ body .report-catalog-grid{gap:12px}
+ body .report-catalog-card{min-height:82px;padding:12px 14px;gap:12px;border-radius:12px}
+ body .report-catalog-card strong{font-size:14px}
+ body .report-catalog-card small{font-size:12px;line-height:1.4;margin-top:4px}
+ body .report-catalog-icon{width:34px;height:34px;flex-basis:34px;border-radius:9px}
+ body .reports-view .report-toolbar{padding:14px;border-radius:12px}
+ body .report-catalog-divider{margin:20px 0}
+ body .exam-plan-list>header,body .exam-assignment>header,body .exam-candidate-card>header{min-height:48px;padding:10px 12px;gap:10px}
+ body .exam-planner{gap:12px}
+ body .student-profile-head h1{font-size:22px;line-height:1.25}
+ body .student-tabs-list [data-slot=tabs-trigger]{min-height:36px;padding:7px 10px;font-size:13px}
+
+}
+@media screen and (max-width:1050px){
+ body .rate-filters{grid-template-columns:150px minmax(0,1fr)}
+ body .office-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .office-report-controls[data-report-kind=debts] .office-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .office-report-controls[data-report-kind=debts] .office-report-checkbox{grid-column:1/-1}
+ body .finance-workspace-head{grid-template-columns:28px minmax(0,1fr) auto}
+ body .finance-workspace-head>.finance-workspace-status{display:none}
+}
+@media screen and (max-width:720px){
+ body .core-topbar{padding:7px 12px;min-height:52px;flex-wrap:nowrap}
+ body .core-topbar h1{font-size:19px}
+ body .core-top-actions{gap:5px}
+ body .core-content{padding:10px 12px 16px;gap:10px}
+ body .core-sidebar{padding:4px 10px;min-height:48px}
+ body .core-brand img{height:34px}
+ body .core-nav-button{min-height:40px;width:40px;padding:8px;flex-shrink:0}
+ body .core-app :is(.core-stat,.installment-stats .core-stat){min-height:68px;padding:10px;gap:8px}
+ body .core-app .core-stats.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .core-app .core-stats.three>.core-stat:last-child:nth-child(3){grid-column:1/-1}
+
+ body :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) :is(.primary-button,.secondary-button){min-height:42px;padding:9px 12px}
+ body :is(.core-app,.student-detail-page,.office-reports-page,.issuer-settings-page) .form-control:not(textarea):not([type=checkbox]):not([type=radio]){min-height:42px;height:42px;font-size:14px;padding:10px}
+ body .settings-shell{padding:10px 12px 16px}
+ body .settings-section-heading{padding:12px}
+ body .finance-main-nav button{min-height:40px}
+ body .finance-sub-nav button{min-height:38px;font-size:12px}
+ body .finance-workspace-head{padding:8px 10px;gap:8px}
+ body .finance-workspace-head>.secondary-button{min-height:36px;padding:7px 9px;font-size:12px}
+ body .finance-workspace-head h2{font-size:15px}
+ body .rate-control-head{padding:12px;flex-direction:row;align-items:center}
+ body .rate-control-head p{font-size:11px}
+ body .rate-control-head>.primary-button{min-width:0;white-space:normal;font-size:12px;padding:8px}
+ body .rate-filters{grid-template-columns:1fr 1fr;padding:12px;gap:10px}
+ body .rate-filters>label:nth-child(2){grid-column:1/-1;grid-row:1}
+ body .rate-filters>.secondary-button{grid-column:1/-1;min-height:36px}
+ body .rate-help>summary{padding:10px 12px}
+ body .rate-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ body .rate-actions{flex-direction:row;align-items:center;gap:8px}
+ body .rate-actions :is(a,button){flex:1 1 auto;min-height:40px;justify-content:center}
+ body .rate-control .installment-plan summary>.rate-plan-balances{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ body .rate-plan-balances>div{display:grid;gap:4px}
+ body .rate-plan-balances span{font-size:10px!important;line-height:1.4}
+ body .rate-plan-balances strong{font-size:13px}
+ body .student-directory-controls .view-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'search search' 'sort create';align-items:end;padding:12px;gap:8px 12px}
+ body .student-directory-controls .core-search{grid-area:search;width:100%;max-width:none;min-height:42px}
+ body .student-directory-controls .student-sort-mobile{grid-area:sort;display:grid;width:auto;font-size:11px;gap:4px;min-width:0}
+ body .student-directory-controls .view-toolbar>.primary-button{grid-area:create;width:auto;min-height:42px;font-size:12px;margin:0;white-space:normal}
+ body .student-directory-controls .student-filter-bar{padding:10px 12px;min-height:0}
+ body .student-directory-controls .student-filter-bar>strong{width:auto;margin-right:auto}
+ body .student-directory-controls .student-filter-bar>label{margin:0}
+ body .student-directory-controls .student-filter-bar>label .ftg-search-select{width:64px}
+ body .student-directory-controls .price-offer-bulk{padding:7px 12px}
+ body .student-directory-controls .price-offer-filter{font-size:11px}
+ body .student-directory-view .student-directory-card .student-quick-row{padding:12px;gap:10px}
+ body .student-directory-view .student-row-main{padding:0;min-height:0}
+ body .student-directory-view .student-quick-actions :is(a,button){min-height:38px;height:38px;width:38px}
+ body .office-reports-page{padding:12px}
+ body .office-reports-top{gap:10px;margin-bottom:12px;flex-direction:row;align-items:center}
+ body .office-reports-top h1{font-size:19px}
+ body .office-reports-top>.secondary-button{font-size:12px;min-height:38px;padding:8px 10px}
+ body .office-report-controls{padding:12px}
+ body .office-report-switch{gap:6px;margin-bottom:10px}
+ body .office-report-switch button{font-size:12px;min-height:38px;padding:8px 10px}
+ body .office-report-filters :is(input:not([type=checkbox]),select){min-height:42px;height:42px;padding:10px}
+ body .office-report-filters .office-report-checkbox{min-height:36px}
+ body .office-report-actions{flex-wrap:wrap;gap:8px}
+ body .office-report-actions>*{width:auto;flex:1 1 auto}
+ body .office-report-document{padding:12px}
+ body .office-report-brand{flex-direction:row;align-items:center;gap:12px}
+ body .office-report-brand img{width:72px}
+ body .office-report-brand h2{font-size:16px}
+}
+@media screen and (max-width:420px){
+ body .core-top-actions :is(.icon-button,.notification-button,.core-header-link,.user-chip){width:30px;height:32px;min-height:32px}
+ body .core-topbar h1{font-size:17px}
+ body .rate-form-grid,body .rate-filters{grid-template-columns:1fr}
+ body .rate-filters>label:nth-child(2){grid-column:auto;grid-row:auto}
+ body .rate-filters>.secondary-button{grid-column:auto}
+ body .rate-control-head{flex-wrap:wrap}
+ body .student-directory-controls .view-toolbar{grid-template-columns:1fr;grid-template-areas:'search' 'sort' 'create'}
+ body .student-directory-controls .view-toolbar>.primary-button{width:100%}
+ body .office-report-filters,body .office-report-controls[data-report-kind=debts] .office-report-filters{grid-template-columns:1fr}
+ body .office-reports-top{flex-wrap:wrap}
+ body .office-report-controls[data-report-kind=debts] .office-report-checkbox{grid-column:auto}
+}
+
+@media screen and (max-width:540px){
+ body .finance-overview .finance-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .finance-overview .finance-action-card{min-height:90px;align-items:start;padding:10px;gap:0}
+ body .finance-overview .finance-action-card>.finance-action-icon{display:none}
+ body .finance-overview .finance-action-card b{font-size:11px;line-height:1.35}
+ body .finance-overview .finance-action-card strong{font-size:20px;overflow-wrap:anywhere}
+ body .finance-overview .finance-action-card small{font-size:10px}
+ body .finance-overview .finance-action-card:nth-child(n){border-right:1px solid #e8ebef;border-bottom:1px solid #e8ebef}
+ body .finance-overview .finance-action-card:nth-child(2n){border-right:0}
+ body .finance-overview .finance-action-card:nth-last-child(-n+2){border-bottom:0}
+}
+
+/* Finish legacy high-specificity layouts using the same shared compact rhythm. */
+@media screen{
+ body .finance-workspace-head>.finance-workspace-status{grid-column:4;grid-row:1;align-self:center;font-size:11px}
+ body .finance-workspace-head>.secondary-button{grid-column:3;grid-row:1}
+ body .core-app .datev-light-overview .datev-light-overview-head{padding:0 0 10px;min-height:0;gap:10px}
+ body .core-app .datev-light-overview-icon{width:32px;height:32px;flex-basis:32px;border-radius:8px}
+ body .core-app .datev-light-overview-icon svg{width:20px;height:20px}
+ body .core-app .datev-light-settings>.simple-form{padding:0;gap:6px}
+ body .core-app .datev-light-settings>.simple-form .check-label{margin:2px 0;min-height:24px}
+ body .core-app .datev-light-overview-badge{margin-left:0}
+ body .student-detail-page .dashboard-overview-layout{gap:12px;align-items:start}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauges{gap:10px}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauge{min-height:0;padding:10px;gap:0;border-radius:12px}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauge-dial{width:min(116px,100%);height:66px}
+ body .student-detail-page .dashboard-gauge-reading{min-height:34px;margin:2px 0 5px;gap:1px}
+ body .student-detail-page .dashboard-gauge-reading strong{font-size:20px;line-height:1.15}
+ body .student-detail-page .dashboard-gauge-reading span{font-size:11px}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauge h3{font-size:13px;line-height:1.3}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauge p{font-size:11px;line-height:1.35;margin-top:3px}
+ body .student-detail-page .dashboard-open-balance{padding:12px;border-radius:12px;min-height:0}
+ body .student-detail-page .dashboard-open-balance-head{gap:7px}
+ body .student-detail-page .dashboard-open-balance-head>span{width:26px;height:26px;border-radius:8px}
+ body .student-detail-page .dashboard-open-balance-head>strong{font-size:13px}
+ body .student-detail-page .dashboard-open-balance>b{margin-top:7px;font-size:24px}
+ body .student-detail-page .dashboard-open-balance>p{font-size:11px;margin:3px 0 8px}
+ body .student-detail-page .dashboard-open-balance dl{margin:0 0 10px}
+ body .student-detail-page .dashboard-open-balance dl>div{padding:5px 0}
+ body .student-detail-page .dashboard-open-balance button{min-height:34px;padding:7px 10px}
+}
+@media screen and (max-width:1050px){
+ body .finance-workspace-head>.finance-workspace-status{display:none}
+}
+@media screen and (max-width:720px){
+ body .ftg-context-help>summary{min-height:36px}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauges{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauge{padding:10px 7px}
+ body .student-detail-page .dashboard-overview-layout .dashboard-gauge-dial{width:min(108px,100%);height:60px}
+ body .student-detail-page .dashboard-open-balance{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center}
+ body .student-detail-page .dashboard-open-balance-head{grid-column:1;grid-row:1}
+ body .student-detail-page .dashboard-open-balance>b{grid-column:2;grid-row:1;margin:0;font-size:23px}
+ body .student-detail-page .dashboard-open-balance>p{grid-column:1/-1;grid-row:2;margin:0}
+ body .student-detail-page .dashboard-open-balance dl{grid-column:1;grid-row:3;margin:0;width:100%}
+ body .student-detail-page .dashboard-open-balance button{grid-column:2;grid-row:3;max-width:150px;width:auto;min-height:40px}
+}
+
+@media screen{
+ body .student-email-dialog{width:min(600px,calc(100vw - 24px));max-width:600px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:20px;gap:16px;background:#fff;border-radius:12px;font-family:var(--ftg-font)}
+ body .student-email-dialog [data-slot=dialog-title]{display:flex;align-items:center;gap:8px;font-size:17px;padding-right:24px}
+ body .student-email-fields{display:grid;gap:12px}
+ body .student-email-dialog .field-label{display:grid;gap:5px;font-size:12px;font-weight:650}
+ body .student-email-dialog .form-control{width:100%;min-height:36px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45}
+ body .student-email-dialog textarea.form-control{min-height:140px;resize:vertical}
+ body .student-email-dialog .check-label{display:flex;align-items:center;gap:8px;font-size:12px;margin:14px 0}
+ body .student-email-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px}
+ body .student-email-actions :is(button){display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:8px 12px;font-size:13px;border-radius:8px}
+ body .student-email-status{font-size:12px;line-height:1.5;border-radius:8px;padding:10px 12px;margin:12px 0}
+ body .student-email-status.is-sent{background:#f0f3f6;color:#536170}
+ body .student-email-status.is-warning{background:#fff8e9;color:#855a13}
+}
+@media screen and (max-width:600px){body .student-email-dialog{padding:16px;max-height:calc(100dvh - 20px)}body .student-email-actions button{min-height:42px}body .student-email-dialog .form-control{min-height:42px}}
+
+@media screen and (min-width:821px){body .student-directory-view .student-directory-card .student-quick-row,body .student-directory-view .student-row-main{min-height:64px}}
+@media screen {
+ .receipt-access-settings{padding:20px!important}
+ .receipt-access-settings h3{display:flex;align-items:center;gap:8px}
+ .receipt-access-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}
+ .receipt-access-controls>label{min-width:240px;flex:1}
+ .receipt-access-state{display:flex;align-items:center;gap:6px;padding:10px 0;font-size:14px}
+ .receipt-access-settings details{font-size:14px;margin-top:12px}
+ .receipt-access-settings summary{cursor:pointer;font-weight:700}
+ .receipt-access-settings .device-qr-result button{margin:4px 8px 4px 0}
+ @media(max-width:650px){.receipt-access-settings .connected-devices-head{align-items:stretch;flex-direction:column}.receipt-access-controls>label{min-width:100%}}
+}
+@media screen{.scan-settings{margin-top:16px;padding:20px!important}.scan-settings h3{font-weight:700;font-size:17px;margin:0 0 6px}.scan-settings .connected-devices-head p{display:flex;align-items:center;gap:6px;font-size:13px;color:#647084}.scan-settings details{margin-top:14px}.scan-settings summary{cursor:pointer;font-weight:700;font-size:14px}.scan-settings form{margin-top:16px}.scan-settings textarea{min-height:80px}@media(max-width:650px){.scan-settings .connected-devices-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}}}
+
+@media screen{.student-email-attachments{display:grid;gap:8px;margin-top:12px;font-size:12px}.student-email-attachments>label{display:inline-flex;align-items:center;gap:7px;width:fit-content;cursor:pointer}.student-email-attachments ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}.student-email-attachments li{display:flex;align-items:center;gap:8px;background:#f4f6f8;border-radius:8px;padding:6px 8px}.student-email-attachments li span{flex:1;overflow-wrap:anywhere;min-width:0}.student-email-attachments li button{padding:4px;min-height:28px}.student-email-attachments small{color:#687586}}
+
+@media screen{body .custom-service-catalog{padding:16px;display:grid;gap:12px}body .custom-service-catalog header h3{font-size:16px;font-weight:750;margin:0 0 5px}body .custom-service-catalog header p{margin:0;font-size:12px;color:#6c7888}body .custom-service-catalog .mobile-actions{display:flex;flex-wrap:wrap;gap:8px}body .custom-service-catalog .mobile-actions button{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:8px 12px;border-radius:8px}body .custom-service-catalog .field-label{display:grid;gap:5px;font-size:12px;font-weight:650}body .custom-service-catalog .table-scroll{overflow:auto;border:1px solid #e1e6ed;border-radius:8px}body .custom-service-catalog table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}body .custom-service-catalog th{padding:9px 12px;background:#f5f7f9;color:#657282;font-size:11px;font-weight:700;white-space:nowrap}body .custom-service-catalog td{padding:10px 12px;border-top:1px solid #e6ebf0;vertical-align:middle}body .custom-service-catalog td:first-child{min-width:190px;font-weight:650}body .custom-service-catalog td:not(:first-child){white-space:nowrap}body .custom-service-catalog td button{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 9px}body .custom-service-catalog details{font-size:12px;color:#687586}body .custom-service-catalog details summary{cursor:pointer;font-weight:650}body .custom-service-catalog details p{line-height:1.6;max-width:1000px}}
