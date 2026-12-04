@@ -13,7 +13,7 @@ const managedLinux = readExecutionProfile() === "managed-linux";
 
 // Eigenes Cloudflare-Konto (Fahrschulteam). Die Kennungen sind nicht geheim.
 // Datenbank und Dateiablage liegen mit EU-Gerichtsbarkeit (DSGVO) ausschließlich in der EU.
-const FTG_WORKER_NAME = "ftg-verwaltung";
+const FTG_WORKER_NAME = "ftg-fahrschulsoftware";
 const FTG_D1_DATABASE_ID = "9996a507-3b94-46c6-a0aa-77e7c890286d";
 const FTG_D1_DATABASE_NAME = "ftg-verwaltung-db";
 const FTG_R2_BUCKET_NAME = "ftg-verwaltung-dateien";
