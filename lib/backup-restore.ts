@@ -148,15 +148,16 @@ export async function restoreFinish(db: RestoreDb, body: { sha: string; expected
   const cols = await targetColumns(db);
   const present = names.filter(n => cols.has(n));
   const counts: Record<string, number> = {};
-  for (let i = 0; i < present.length; i += 40) {
-    const part = present.slice(i, i + 40);
-    const { results } = await db.prepare(part.map(n => `SELECT '${n}' AS name, count(*) AS n FROM ${q(n)}`).join(' UNION ALL ')).all<{ name: string; n: number }>();
-    for (const r of results) counts[r.name] = Number(r.n);
+  // Cloudflare erlaubt nur wenige UNION-Teile, daher Unterabfragen in einer Zeile.
+  for (let i = 0; i < present.length; i += 20) {
+    const part = present.slice(i, i + 20);
+    const row = await db.prepare('SELECT ' + part.map((n, k) => `(SELECT count(*) FROM ${q(n)}) AS c${k}`).join(',')).first<Record<string, number>>();
+    part.forEach((n, k) => { counts[n] = Number(row?.[`c${k}`] ?? 0); });
   }
   // Mehr Zeilen als erwartet ist bei mitgelieferten Grunddaten möglich (z. B. Vorlagen); weniger ist ein Fehler.
   const missing = present.filter(n => (counts[n] ?? 0) < body.expected[n]).map(n => ({ name: n, expected: body.expected[n], found: counts[n] ?? 0 }));
   let fk: unknown[] = [];
-  try { fk = (await db.prepare('SELECT * FROM pragma_foreign_key_check LIMIT 50').all()).results; } catch { fk = []; }
+  try { fk = (await db.prepare('PRAGMA foreign_key_check').all()).results; } catch { fk = []; }
   await db.batch([
     ...s.triggers.map(t => db.prepare(t.sql)),
     ...s.extraTriggers.map(t => db.prepare(t.sql.replace(/^CREATE TRIGGER\s+(IF NOT EXISTS\s+)?/i, 'CREATE TRIGGER IF NOT EXISTS '))),
