@@ -12,6 +12,18 @@ Cloudflare-Konto des Fahrschulteams.
 3. Geht etwas schief, kann man in Cloudflare unter *Deployments* mit einem
    Klick auf die vorige Version zurückspringen.
 
+## Zwei Adressen, ein Programm
+
+Dasselbe Programm läuft unter zwei Adressen:
+
+| Adresse | Für wen | Schutz |
+|---|---|---|
+| `ftg-fahrschulsoftware.lingen-7bc.workers.dev` | Büro / Verwaltung | komplett hinter Cloudflare Access |
+| `ftg-portal.lingen-7bc.workers.dev` | Fahrschüler, Fahrlehrer-App, Online-Anmeldung, Belege-App | öffentlich; Büro-Seiten sind dort gesperrt |
+
+Einladungslinks und QR-Codes zeigen immer auf die Portal-Adresse
+(`STUDENT_PORTAL_ORIGIN`). `pnpm run deploy` veröffentlicht beide.
+
 ## Wo liegt was?
 
 | Teil | Ort |

@@ -20,6 +20,8 @@ const FTG_R2_BUCKET_NAME = "ftg-verwaltung-dateien";
 
 const localBindingConfig = {
   name: FTG_WORKER_NAME,
+  // Variablen aus dem Cloudflare-Dashboard bei jeder Veröffentlichung behalten.
+  keep_vars: true,
   main: "vinext/server/fetch-handler",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1

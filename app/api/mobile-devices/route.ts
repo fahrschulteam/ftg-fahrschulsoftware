@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { mobileDevicePairings, mobileDevices, staffMembers } from "../../../db/schema";
 import { hashSecret, randomSecret } from "../../../lib/mobile-device-auth";
+import { portalOrigin } from "../../../lib/portal-auth";
 
 export async function GET() {
   try {
@@ -34,7 +35,8 @@ export async function POST(request: Request) {
       db.delete(mobileDevicePairings).where(and(eq(mobileDevicePairings.staffId, staffId), eq(mobileDevicePairings.usedAt, ""))),
       db.insert(mobileDevicePairings).values({ id: pairingId, staffId, codeHash: await hashSecret(code), expiresAt }),
     ]);
-    const origin = new URL(request.url).origin;
+    // Öffentliche Adresse (Fahrlehrer-Handys haben keinen Zugang zur Büro-Adresse).
+    const origin = portalOrigin();
     const connectUrl = `${origin}/fahrlehrer?code=${encodeURIComponent(code)}`;
     const qrCode = await QRCode.toDataURL(connectUrl, { width: 360, margin: 2, color: { dark: "#20242a", light: "#ffffff" } });
     return Response.json({ pairingId, connectUrl, qrCode, expiresAt, instructorName: `${staff.firstName} ${staff.lastName}`.trim() });

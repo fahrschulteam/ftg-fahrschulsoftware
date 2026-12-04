@@ -7,7 +7,7 @@ export const SESSION_SECONDS = 180 * 86400;
 export function portalDb() { if (!env.DB) throw new Error('Database unavailable'); return env.DB; }
 export function officeRequest(request: Request) { return isOfficeIdentity(request.headers, env.FTG_ADMIN_EMAILS || ''); }
 export function portalOrigin() {
-  const url = new URL(env.STUDENT_PORTAL_ORIGIN || 'https://ftg-projektpruefung.thorsten-gels.chatgpt.site');
+  const url = new URL(env.STUDENT_PORTAL_ORIGIN || 'https://ftg-portal.lingen-7bc.workers.dev');
   if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname)) throw new Error('Invalid portal origin');
   return url.origin;
 }

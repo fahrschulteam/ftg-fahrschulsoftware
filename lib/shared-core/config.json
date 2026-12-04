@@ -2,7 +2,7 @@
   "supabaseUrl": "https://ejuhpgcwskyqwheinlub.supabase.co",
   "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqdWhwZ2N3c2t5cXdoZWlubHViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NTk1ODcsImV4cCI6MjA5ODEzNTU4N30.jeN17CztS9Ld5FtJGrL_BCwk2DObIIigwJZSJGbE7tA",
   "verwaltungOrigin": "https://fahrschulverwaltung.netlify.app",
-  "ftgOrigin": "https://ftg-projektpruefung.thorsten-gels.chatgpt.site",
+  "ftgOrigin": "https://ftg-fahrschulsoftware.lingen-7bc.workers.dev",
   "schemaVersion": 1,
   "seedHash": "feef3d70775efbb5809ba1ec054576c0821be5cd43f6ec7332fcc14b0a9ebbb5"
 }
