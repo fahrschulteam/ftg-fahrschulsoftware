@@ -19,6 +19,7 @@ const ROWID = /^(_rowid_|rowid|oid)$/;
 export class RestoreError extends Error { constructor(message: string, public status = 400) { super(message); } }
 const q = (name: string) => '"' + name.replace(/"/g, '""') + '"';
 
+// Hinweis: Cloudflare sperrt den Zugriff auf interne Tabellen (_cf_…), daher werden sie oben ausgeschlossen.
 // Eigene Tabelle, weil app_settings selbst aus der Sicherung überschrieben wird.
 const STATE_TABLE = 'CREATE TABLE IF NOT EXISTS ftg_restore_state(key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)';
 async function loadState(db: RestoreDb): Promise<State | null> {
@@ -30,7 +31,7 @@ async function loadState(db: RestoreDb): Promise<State | null> {
 const saveState = (db: RestoreDb, s: State) => db.prepare('INSERT OR REPLACE INTO ftg_restore_state(key,value,updated_at) VALUES (?,?,?)').bind(STATE_KEY, JSON.stringify(s), new Date().toISOString());
 
 async function targetColumns(db: RestoreDb): Promise<Map<string, string[]>> {
-  const { results } = await db.prepare("SELECT m.name AS t, p.name AS c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' ORDER BY m.name, p.cid").all<{ t: string; c: string }>();
+  const { results } = await db.prepare("SELECT m.name AS t, p.name AS c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' AND m.name NOT LIKE '\\_cf\\_%' ESCAPE '\\' AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY m.name, p.cid").all<{ t: string; c: string }>();
   const map = new Map<string, string[]>();
   for (const r of results) { if (!map.has(r.t)) map.set(r.t, []); map.get(r.t)!.push(r.c); }
   return map;
