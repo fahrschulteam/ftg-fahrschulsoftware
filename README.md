@@ -18,8 +18,8 @@ Cloudflare-Konto des Fahrschulteams.
 |---|---|
 | Programmcode | dieses GitHub-Projekt |
 | Programm (Worker) | Cloudflare → Workers → `ftg-verwaltung` |
-| Datenbank | Cloudflare → D1 → `ftg-verwaltung-db` (Region Westeuropa) |
-| Dateien (Belege, Fotos, Dokumente) | Cloudflare → R2 → `ftg-verwaltung-dateien` |
+| Datenbank | Cloudflare → D1 → `ftg-verwaltung-db` (Gerichtsbarkeit EU) |
+| Dateien (Belege, Fotos, Dokumente) | Cloudflare → R2 → `ftg-verwaltung-dateien` (Gerichtsbarkeit EU) |
 | Geheimnisse (API-Schlüssel) | Cloudflare → Worker → Einstellungen → Variablen und Geheimnisse |
 | Anmeldung Büro | Cloudflare Zero Trust → Access → Anwendung „FTG Verwaltung“ |
 
