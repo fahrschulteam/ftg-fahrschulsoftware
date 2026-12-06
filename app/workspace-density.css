@@ -226,3 +226,9 @@
  @media(max-width:900px){body[data-ftg-density=compact] .service-status-strip {grid-template-columns:repeat(2,minmax(0,1fr));}body[data-ftg-density=compact] .service-status-strip>div {border-bottom:1px solid #dce0e3;}}
  @media(max-width:500px){body[data-ftg-density=compact] .service-status-strip>div {align-items:flex-start;flex-direction:column;gap:3px;}body[data-ftg-density=compact] .service-action-bar>button:last-child {margin-left:0;}}
 }
+/* Prüfungsplätze: alle Zeilen gleich ausgerichtet, auch wenn „Automatisch“ angezeigt wird. */
+body .exam-slot-row { align-items:center; }
+body .exam-slot-row > label, body .exam-slot-row output { white-space:nowrap; }
+body .exam-slot-tools { flex-wrap:nowrap; justify-content:flex-end; }
+body .exam-slot-tools > span { min-width:3.6em; }
+body .exam-slot-tools .secondary-button { min-height:32px; padding:4px 10px; font-size:13px; }
