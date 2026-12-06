@@ -1,3 +1,4 @@
+import InvoicePdfFrame from "@/components/invoice-pdf-frame";
 import BookingContractNotice from "@/components/booking-contract-notice";
 import SharedCoreSettings from '@/components/shared-core-settings';
 import CustomServiceCatalog from '@/components/custom-service-catalog';
@@ -8987,7 +8988,9 @@ function InvoiceSheet({
         </SheetHeader>
         {item ? (
           <div className="invoice-detail">
-            <div className="invoice-detail-head">
+            {item.studentId ? (
+              <InvoicePdfFrame invoiceId={item.id} studentId={item.studentId} invoiceNo={item.invoiceNo} draft={item.status === "entwurf"} version={`${item.status}-${item.grossAmountCents}`} />
+            ) : (<><div className="invoice-detail-head">
               <div>
                 <span>Empfänger</span>
                 <strong>{item.recipient}</strong>
@@ -9066,6 +9069,10 @@ function InvoiceSheet({
             <div className="invoice-totals">
               <span>{item.status === 'entwurf' ? 'Voraussichtliche Guthabenverrechnung' : 'Verrechnetes Kundenguthaben'}<strong>{(-Number(item.status==='entwurf'?item.projectedCreditCents||0:item.creditAppliedCents||0)/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}</strong></span>
               <span>Weitere Zahlungen<strong>{(-Math.max(0,(item.paidCents||0)-(item.creditAppliedCents||0))/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}</strong></span>
+              <span className="invoice-total">Noch zu zahlen<strong>{(Math.max(0,item.grossAmountCents-(item.paidCents||0)-(item.status==='entwurf'?item.projectedCreditCents||0:0))/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}</strong></span>
+            </div></>)}
+            <div className="invoice-totals invoice-totals-compact">
+              <span>Bezahlt / verrechnet<strong>{((item.paidCents||0)/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}</strong></span>
               <span className="invoice-total">Noch zu zahlen<strong>{(Math.max(0,item.grossAmountCents-(item.paidCents||0)-(item.status==='entwurf'?item.projectedCreditCents||0:0))/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}</strong></span>
             </div>
             {item.status==='entwurf'&&<></>}
