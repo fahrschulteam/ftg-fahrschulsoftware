@@ -259,3 +259,5 @@ body .exam-transfer-select{height:36px;max-width:150px;font-size:13px;border:1px
  body .exam-plan-actions{flex-wrap:nowrap;flex:0 0 auto}
  body .exam-plan-actions > *{flex:0 0 auto;white-space:nowrap}
 }
+body .exam-plan-actions .exam-day-print { color:#1f2937; border-color:#d6dae1; }
+body .exam-plan-actions .exam-day-print:hover:enabled { background:#f3f4f6; }
