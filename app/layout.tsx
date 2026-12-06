@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { appIcons } from "@/lib/app-icons";
+import ButtonIcons from "@/components/button-icons";
 import "./globals.css";
 import "./din-5008.css";
 import "./dunning-detail.css";
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
   icons: appIcons('verwaltung'),
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="de"><body className="antialiased" data-ftg-density="compact">{children}</body></html>;
+  return <html lang="de"><body className="antialiased" data-ftg-density="compact">{children}<ButtonIcons /></body></html>;
 }

@@ -376,3 +376,7 @@ body .ftg-search-select[data-value=bestanden] .ftg-search-input,body select:has(
 body .ftg-search-select[data-value=nicht_bestanden] .ftg-search-input,body select:has(option[value=bestanden]):has(option[value=nicht_bestanden]:checked){color:#b91c1c!important;background-color:#fef2f2!important;border-color:#fca5a5!important;font-weight:700}
 body .ftg-search-select[data-value=ausstehend] .ftg-search-input,body select:has(option[value=bestanden]):has(option[value=ausstehend]:checked){color:#6b7280!important;background-color:#f3f4f6!important;border-color:#d1d5db!important;font-weight:600}
 body .ftg-search-select:is([data-value=bestanden],[data-value=nicht_bestanden],[data-value=ausstehend]) .ftg-search-chevron{color:currentColor}
+/* Automatische Symbole in eindeutigen Knöpfen */
+body .ftg-auto-icon{flex:0 0 auto;display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+body :is(.primary-button,.secondary-button,.danger-button):has(> .ftg-auto-icon){display:inline-flex;align-items:center;justify-content:center;gap:0}
+@media print{body .ftg-auto-icon{display:none}}
