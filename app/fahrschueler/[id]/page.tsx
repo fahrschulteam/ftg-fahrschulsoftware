@@ -225,6 +225,26 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
     try { await task(); void success; return true; } catch { setFormMessage("Die Originalvorlage konnte nicht vorausgefüllt werden. Bitte erneut versuchen."); return false; }
     finally { setPreparingForm(null); }
   }
+  // Prüft über Gemeindeverzeichnis bzw. OpenStreetMap, ob der Geburtsort eine Stadt/Gemeinde in Deutschland ist (nur der Ortsname wird gesendet).
+  async function birthPlaceInGermany(place: string) {
+    const name = place.trim(); if (!name) return false;
+    const cacheKey = `ftg-birthplace-de:${name.toLocaleLowerCase("de-DE")}`;
+    try { const cached = window.sessionStorage.getItem(cacheKey); if (cached) return cached === "1"; } catch { /* ohne Zwischenspeicher */ }
+    // 1. Amtliches Gemeindeverzeichnis (alle Städte/Gemeinden in Deutschland, liegt in der App)
+    try {
+      const norm = (v: string) => v.toLocaleLowerCase("de-DE").replaceAll("ä", "ae").replaceAll("ö", "oe").replaceAll("ü", "ue").replaceAll("ß", "ss").replace(/\s+/g, " ").trim();
+      const list = new Set(await (await fetch("/gemeinden-de.json")).json() as string[]);
+      const full = norm(name.split(",")[0]); const base = full.split(/\s*\(|\//)[0].trim();
+      if (list.has(full) || list.has(base)) { try { window.sessionStorage.setItem(cacheKey, "1"); } catch { /* ohne Zwischenspeicher */ } return true; }
+    } catch { /* Liste nicht verfügbar */ }
+    // 2. Ortsteile (z. B. Darme) über OpenStreetMap prüfen
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de&featureType=settlement&accept-language=de&q=${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) return false; const result = await response.json() as unknown[]; const found = Array.isArray(result) && result.length > 0;
+      try { window.sessionStorage.setItem(cacheKey, found ? "1" : "0"); } catch { /* ohne Zwischenspeicher */ }
+      return found;
+    } catch { return false; }
+  }
   async function downloadApplication() {
     return prepareForm("fahrerlaubnisantrag", async () => {
       const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib"); const pdf = await PDFDocument.load(await loadPdfTemplate("/forms/fahrerlaubnisantrag-landkreis-emsland-2019.pdf")); const font = await pdf.embedFont(StandardFonts.Helvetica); const [page1, page2] = pdf.getPages(); const white = rgb(1, 1, 1); const black = rgb(0, 0, 0);
@@ -235,7 +255,8 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
       const addText = (name: string, page: typeof page1, x: number, y: number, width: number, height: number, value = "", fontSize = 8, multiline = false) => {
         const field = form.createTextField(name); if (multiline) field.enableMultiline(); field.addToPage(page, { ...rectFromPixels(x, y, width, height), font, backgroundColor: undefined, borderColor: undefined, borderWidth: 0, textColor: black }); field.setFontSize(fontSize); if (value) field.setText(value);
       };
-      const selected = new Set<string>(); selected.add(hasExistingLicense(data.existingLicense) ? "application_extension" : "application_first_issue"); if (hasExistingLicense(data.existingLicense)) selected.add("has_license"); selected.add("exam_lingen"); // Prüfort ist beim Fahrschulteam immer Lingen if (String(data.birthCountry || "").trim() === "Deutschland") selected.add("residence_since_birth"); // Geburtsort in Deutschland → Wohnsitz seit Geburt
+      const bornInGermany = await birthPlaceInGermany(String(data.birthPlace || ""));
+      const selected = new Set<string>(); selected.add(hasExistingLicense(data.existingLicense) ? "application_extension" : "application_first_issue"); if (hasExistingLicense(data.existingLicense)) selected.add("has_license"); selected.add("exam_lingen"); // Prüfort ist beim Fahrschulteam immer Lingen if (bornInGermany) selected.add("residence_since_birth"); selected.add("eu_license_none"); // Geburtsort in Deutschland → Wohnsitz seit Geburt; EU-Antrag standardmäßig „keine“
       { const languageBoxes: Record<string, string> = { englisch: "language_english", "französisch": "language_french", italienisch: "language_italian", polnisch: "language_polish", russisch: "language_russian", "türkisch": "language_turkish", griechisch: "language_greek", "rumänisch": "language_romanian", kroatisch: "language_croatian", spanisch: "language_spanish", portugiesisch: "language_portuguese", hocharabisch: "language_arabic", arabisch: "language_arabic" }; const box = languageBoxes[String(data.examLanguage || "").trim().toLocaleLowerCase("de-DE")]; if (box) selected.add(box); }
       if (/automatik/i.test(String(data.transmission || ""))) selected.add("exam_automatic");
       if (Array.isArray(data.startCharges) && (data.startCharges as { description?: string; selected?: boolean }[]).some((c) => c.selected !== false && /zusendung\s+f(ü|ue)hrerschein|direktversand/i.test(String(c.description || "")))) selected.add("delivery_direct");
