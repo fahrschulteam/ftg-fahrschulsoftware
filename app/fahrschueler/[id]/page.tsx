@@ -218,7 +218,7 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
   async function loadPdfTemplate(path: string) { const response = await fetch(path); if (!response.ok) throw new Error("Vorlage fehlt"); return response.arrayBuffer(); }
   async function fillPdfForm(path: string, values: Record<string, string>, filename: string, checks: string[] = []) {
     const { PDFDocument } = await import("pdf-lib"); const pdf = await PDFDocument.load(await loadPdfTemplate(path)); const form = pdf.getForm();
-    Object.entries(values).forEach(([name, value]) => form.getTextField(name).setText(value)); checks.forEach((name) => form.getCheckBox(name).check()); form.updateFieldAppearances(); downloadPdf(await pdf.save(), filename);
+    form.getFields().forEach((field) => { try { if ("setFontSize" in field) (field as unknown as { setFontSize: (size: number) => void }).setFontSize(10); } catch { /* Feld ohne Schriftgröße */ } }); Object.entries(values).forEach(([name, value]) => form.getTextField(name).setText(value)); checks.forEach((name) => form.getCheckBox(name).check()); form.updateFieldAppearances(); downloadPdf(await pdf.save(), filename);
   }
   async function prepareForm(key: string, task: () => Promise<void>, success: string) {
     setPreparingForm(key); setFormMessage("");
@@ -377,7 +377,7 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
   }
 
   async function downloadBf17Three() {
-    return prepareForm("bf17-anlage-3", () => fillPdfForm("/forms/bf17-anlage-3-landkreis-emsland.pdf", { text01: `${student.lastName}, ${student.firstName}`, text02: formDate(student.birthDate), text03: student.licenseClass, text04: String(data.city || "") }, `BF17-Anlage-3-${student.lastName}-${student.firstName}.pdf`), "BF17 Anlage 3 wurde vorausgefüllt. Die gewünschte Versandoption wird vor der Unterschrift direkt im PDF ausgewählt.");
+    return prepareForm("bf17-anlage-3", () => fillPdfForm("/forms/bf17-anlage-3-landkreis-emsland.pdf", { text01: `${student.lastName}, ${student.firstName}`, text02: formDate(student.birthDate), text03: student.licenseClass, text04: `${String(data.city || "Lingen (Ems)")}, ${new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}` }, `BF17-Anlage-3-${student.lastName}-${student.firstName}.pdf`), "BF17 Anlage 3 wurde vorausgefüllt. Die gewünschte Versandoption wird vor der Unterschrift direkt im PDF ausgewählt.");
   }
   const documents: Array<{ type: string; title: string; text: string; ready: boolean; href?: string; disabled?: boolean; action?: () => Promise<boolean>; buttonLabel?: string }> = [
     { type: "leistungen", title: "Leistungs- und Zahlungsübersicht", text: `${services.length} Leistungen mit Rechnungen, Zahlungseingängen und offenem Saldo`, ready: true },
