@@ -88,6 +88,10 @@ export async function portalInvoicePdf(invoice: Invoice, issuer: InvoiceIssuer, 
   infoRows.forEach(([label,value],index)=>{const baseline=H-mm(53)-index*19;write(label,mm(125),baseline,9,regular,gray);right(value,R,baseline,9.5,index===0?bold:regular);});
   y=Math.min(H-mm(DIN5008.subjectTop)-14,addressTop-recipientLines.length*12.5-24);
   write(`${invoice.invoiceNo.startsWith('ST-')?'Stornorechnung':'Rechnung'} ${invoice.invoiceNo}`,L,y,14,bold);y-=28;
+  if (invoice.status === 'entwurf') {
+    page.drawRectangle({ x: L, y: y - 27, width: R - L, height: 27, color: rgb(1, .96, .85) });
+    write('ENTWURF – NOCH NICHT FREIGEGEBEN, NICHT VERSENDEN', L + 10, y - 18, 9, bold, red); y -= 43;
+  }
   if (invoice.status === 'storniert') {
     page.drawRectangle({ x: L, y: y - 27, width: R - L, height: 27, color: rgb(.99, .91, .92) });
     write('DIESE RECHNUNG WURDE STORNIERT', L + 10, y - 18, 9, bold, red); y -= 43;

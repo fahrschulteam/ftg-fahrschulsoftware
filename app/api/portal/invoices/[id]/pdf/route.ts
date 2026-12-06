@@ -13,11 +13,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     const db = getDb();
     const [student] = await db.select({ id: students.id }).from(students).where(and(eq(students.id, studentId), ne(students.status, 'archiviert'))).limit(1);
     if (!student) return Response.json({ error: 'Dieser Zugang ist nicht mehr aktiv.' }, { status: 403, headers: privateHeaders });
-    const [invoice] = await db.select().from(invoices).where(and(eq(invoices.id, id), eq(invoices.studentId, studentId), ne(invoices.status, 'entwurf'))).limit(1);
+    // Entwürfe sieht nur das Büro (Vorschau), nie der Fahrschüler.
+    const office = !!previewId && officeRequest(request);
+    const [invoice] = await db.select().from(invoices).where(office ? and(eq(invoices.id, id), eq(invoices.studentId, studentId)) : and(eq(invoices.id, id), eq(invoices.studentId, studentId), ne(invoices.status, 'entwurf'))).limit(1);
     if (!invoice) return Response.json({ error: 'Rechnung nicht gefunden.' }, { status: 404, headers: privateHeaders });
     const bytes = await invoiceDocument(invoice, request.url);
     const safeNo = invoice.invoiceNo.replace(/[^A-Za-z0-9_-]/g, '_');
-    return new Response(bytes as BodyInit, { headers: { ...privateHeaders, 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="Rechnung-${safeNo}.pdf"`, 'X-Content-Type-Options': 'nosniff' } });
+    return new Response(bytes as BodyInit, { headers: { ...privateHeaders, 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${invoice.status === 'entwurf' ? 'Entwurf' : 'Rechnung'}-${safeNo}.pdf"`, 'X-Content-Type-Options': 'nosniff' } });
   } catch {
     return Response.json({ error: 'Die Rechnung konnte gerade nicht geöffnet werden.' }, { status: 503, headers: privateHeaders });
   }
