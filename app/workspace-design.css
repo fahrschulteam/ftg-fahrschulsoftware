@@ -146,7 +146,7 @@ body .student-record-page .student-tab-content > :is(.detail-card,section,detail
 body .student-record-page .student-tab-content :is(.exam-grid,.theory-detail-list,.legacy-transition-layout) > :is(.detail-card,section,details,article){border:1px solid #e6e9ed!important;border-radius:10px!important;box-shadow:none!important;background:#fff;margin:0!important}
 body .student-record-page .student-tab-content > .service-status-strip{background:#f8f9fb!important}
 body .student-record-page .student-tab-content :is(h2,h3):not(.sr-only){font-size:15px!important;font-weight:700!important;line-height:1.3!important;color:#1f2937!important;letter-spacing:0!important}
-body .student-record-page .student-tab-content table thead th{background:#f6f7f9!important;color:#4b5563!important;font-size:12.5px!important;font-weight:650!important;border-bottom:1px solid #e5e7eb!important;text-transform:none!important}
+body .student-record-page .student-tab-content table thead th{background:#f6f7f9!important;color:#4b5563!important;font-size:12.5px!important;font-weight:600!important;border-bottom:1px solid #e5e7eb!important;text-transform:none!important}
 body .student-record-page .student-tab-content table tbody td{border-color:#eef0f3!important}
 body .student-record-page .student-tab-content :is(.primary-button,.secondary-button,.danger-button){border-radius:8px}
 body .student-record-page .student-tab-content > p,body .student-record-page .student-tab-content > .record-note{margin:0;color:#5b6573;font-size:13.5px}
@@ -161,3 +161,35 @@ body .student-record-page .record-phase-divider:first-child{margin-top:4px!impor
 body .student-record-page .student-tab-content > .print-documents-card{border:0!important;padding:0!important;background:transparent!important}
 /* Einzelne Knöpfe im Abschnitt nicht über die volle Breite ziehen */
 body .student-record-page .student-tab-content > :is(a,button):is(.primary-button,.secondary-button){justify-self:start}
+
+/* ===== Schülerakte: einheitliche Schriftgrößen und -stärken =====
+   Schriftart überall Arial. Feste Stufen statt 20 verschiedener Größen:
+   12 px Hinweise/Meta · 13 px Tabelleninhalt · 14 px Text · 15 px Zwischenüberschrift · 18 px Abschnittstitel · 20 px Kennzahlen.
+   Stärken: 400 normal · 600 betont · 700 fett. */
+body .student-record-page .student-record-section{font-size:14px;font-weight:400}
+body .student-record-page .student-record-section :is(small,.record-note small,time,.exam-empty,.timeline-empty,.student-record-back){font-size:12px!important}
+body .student-record-page .student-record-section :is(strong,b){font-weight:700!important}
+body .student-record-page .student-record-section :is(summary,label,.field-label){font-weight:600!important}
+body .student-record-page .student-record-section dt{font-size:13px!important;font-weight:400!important;color:#5b6573}
+body .student-record-page .student-record-section dd{font-size:14px!important;font-weight:600!important}
+body .student-record-page .student-record-section summary{font-size:14px!important}
+body .student-record-page .student-record-section table td{font-size:13px!important}
+body .student-record-page .student-record-section table td :is(strong,b,span,time,small):not(.service-status):not(.core-status){font-size:inherit!important}
+body .student-record-page .student-record-section table td small{font-size:12px!important;font-weight:400!important}
+body .student-record-page .student-record-section table th{font-size:12.5px!important;font-weight:600!important}
+body .student-record-page .student-record-section :is(.service-status,.core-status,.doc-ready,.doc-incomplete){font-size:11.5px!important;font-weight:700!important}
+body .student-record-page .student-record-section .service-status-strip dd{font-size:16px!important;font-weight:700!important}
+body .student-record-page .student-record-section .agreements-panel strong{font-size:14px!important}
+body .student-record-page .student-record-section :is(.legacy-transition-layout,.adk-root,.record-adk) strong{font-size:inherit}
+body .student-record-page .student-record-section .legacy-transition-layout > .detail-card > strong{font-size:16px!important}
+body .student-record-page .student-record-section :is(.adk-progress strong,.adk-summary strong,.adk-total strong){font-size:20px!important}
+body .student-record-page .student-record-section .record-adk strong{font-weight:700!important}
+body .student-record-page .student-record-section .service-list{font-size:13px!important}
+body .student-record-page .student-record-section .service-list :is(strong,time,.service-line-total,.service-price){font-size:13px!important}
+body .student-record-page .student-record-section .service-list .service-main span{font-size:12px!important}
+body .student-record-page .student-record-section .training-record-workflow :is(span,small){font-size:12px!important}
+body .student-record-page .student-record-section .training-record-workflow strong{font-size:14px!important}
+body .student-record-page .student-record-section :is(.secondary-button,.primary-button) span{font-weight:inherit!important}
+body .student-record-page .student-record-section > .student-tab-content > p{font-size:14px!important}
+body .student-record-page .student-record-section .service-table-head,body .student-record-page .student-record-section .service-table-head *{font-size:12.5px!important;font-weight:600!important;color:#4b5563!important}
+body .student-record-page .student-record-section .service-table-head{background:#f6f7f9!important;border-bottom:1px solid #e5e7eb!important}
