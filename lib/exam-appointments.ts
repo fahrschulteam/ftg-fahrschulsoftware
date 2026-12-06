@@ -35,3 +35,19 @@ export async function examAppointmentWrites(plan: Plan, candidate: Candidate, fa
   writes.push(db.update(examPlanCandidates).set({ appointmentId, updatedAt: now }).where(eq(examPlanCandidates.id, candidate.id)));
   return writes;
 }
+
+/** Trägt alle praktischen Prüfungen mit Fahrlehrer, die noch nicht im Kalender stehen, zeitgenau ein. Gibt Konflikte zurück. */
+export async function syncPracticalAppointments(planId: string) {
+  const db = getDb();
+  const [plan] = await db.select().from(examPlans).where(eq(examPlans.id, planId));
+  if (!plan || plan.examType !== "praktisch") return { created: 0, conflicts: [] as string[] };
+  const pending = (await db.select().from(examPlanCandidates).where(eq(examPlanCandidates.planId, planId))).filter((c) => !c.appointmentId && c.instructor && c.startTime && c.durationMinutes);
+  const conflicts: string[] = []; let created = 0;
+  for (const candidate of pending) {
+    const conflict = await examConflict(plan.examDate, candidate.startTime, addMinutes(candidate.startTime, candidate.durationMinutes), candidate.instructor, candidate.vehicle);
+    if (conflict) { conflicts.push(conflict); continue; }
+    await db.batch([...(await examAppointmentWrites(plan, candidate, candidate.licenseClass)), db.update(examPlans).set({ status: plan.status === "abgeschlossen" ? "abgeschlossen" : "geplant", updatedAt: new Date().toISOString() }).where(eq(examPlans.id, planId))] as unknown as [any, ...any[]]);
+    created++;
+  }
+  return { created, conflicts };
+}

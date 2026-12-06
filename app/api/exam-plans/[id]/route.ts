@@ -4,6 +4,7 @@ import { eq, inArray } from "drizzle-orm";
 import { getDb } from "../../../../db";
 import { appointments, examPlanCandidates, examPlans, invoices, students, lessonQrSessions, lessonQrTokens, mobileAttendance, serviceEntries, studentEvents, vehicleTrips } from "../../../../db/schema";
 import {syncTrainingCompletion} from '@/lib/training-completion';
+import {syncPracticalAppointments} from '@/lib/exam-appointments';
 
 const examTypes = new Set(["praktisch", "theoretisch"]); const statuses = new Set(["entwurf", "geplant", "abgeschlossen"]);
 function clean(value: unknown, max = 500) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
@@ -48,6 +49,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     for(const c of revised.sort((a,b)=>a.durationMinutes-b.durationMinutes))writes.push(db.update(examPlanCandidates).set({startTime:c.startTime,durationMinutes:c.durationMinutes,position:c.position,updatedAt:now}).where(eq(examPlanCandidates.id,c.id)));
     writes.push(db.update(examPlans).set({slots:JSON.stringify(slots),examType,title:clean(payload.title,180)||'Praktische Prüfung',examDate,startTime,location:clean(payload.location,120),capacity:slots.length,capacityMinutes,published:payload.published===true,licenseClass:'alle',status:linked.length&&linked.every(c=>c.examResult!=='ausstehend')?'abgeschlossen':linked.some(c=>c.appointmentId)?'geplant':status,note:clean(payload.note,2000),updatedAt:now}).where(eq(examPlans.id,id)));
     await db.batch(writes as [any,...any[]]);
+    // Prüfungen mit Fahrlehrer stehen immer auch im Kalender (auch nachträglich).
+    const sync = await syncPracticalAppointments(id);
+    if (sync.conflicts.length) return Response.json({ ok: true, warning: `Gespeichert, aber nicht im Kalender eingetragen: ${sync.conflicts.join(" ")}` });
     return Response.json({ ok: true });
   } catch(e) { return examFailure(e); }
 }
