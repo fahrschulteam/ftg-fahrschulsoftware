@@ -1,4 +1,5 @@
 import {syncTrainingCompletion} from '@/lib/training-completion';
+import {displayName} from '@/lib/display-labels';
 import { legacyEvents } from "@/lib/legacy-events";
 import {studentClasses} from '@/lib/class-training';
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -62,7 +63,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const category = serviceCategory(kind);
     if (category) {
       const price = await resolvePrice(selectedClass, category, studentId, eventDate, vehicle);
-      const description = kind === "pruefung_theorie" ? "Vorstellung Theorieprüfung" : kind === "pruefung_praxis" ? "Vorstellung praktische Prüfung" : kind.replaceAll("_", " ");
+      const description = kind === "pruefung_theorie" ? "Vorstellung Theorieprüfung" : kind === "pruefung_praxis" ? "Vorstellung praktische Prüfung" : displayName(kind);
       await db.batch([insertEvent, classUpdate, db.insert(serviceEntries).values({ id: crypto.randomUUID(), studentId, appointmentId: appointmentId || id, kind: category === "theoriepruefung" || category === "praxispruefung" ? category : kind, description, serviceDate: eventDate, quantity: serviceQuantity({ kind, quantity, durationMinutes }), unitPriceCents: price.unitPriceCents, taxRate: price.taxRate, status: "offen", source: kind.startsWith("pruefung_") ? "Prüfungstermin" : "Fahrstunde", note: price.note, createdAt: now, updatedAt: now }).onConflictDoNothing()]);
     } else await db.batch([insertEvent,classUpdate]);
     if (appointmentId) await db.update(appointments).set({ status: "durchgeführt", updatedAt: now }).where(and(eq(appointments.id, appointmentId), eq(appointments.studentId, studentId)));
