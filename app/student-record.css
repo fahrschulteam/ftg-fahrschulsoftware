@@ -386,3 +386,7 @@ body .agreement-form .record-note,body .discount-row small{color:#4b5563}
 body .student-record-page .student-record-section > .student-record-section-head .section-head-action{height:36px;min-height:36px;padding:0 14px;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 body .student-record-page :is(.student-record-theory,.student-record-practice) .student-tab-content > .training-toolbar,body .student-record-page :is(.student-record-theory,.student-record-practice) .student-tab-content > .theory-toolbar{display:none!important}
 body .service-unit-warning{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:12px;font-weight:700}
+/* Leistungen: Bearbeiten/Löschen in der oberen Zeile rechts statt in einer eigenen Zeile */
+body .student-record-page .service-row .service-main{position:relative;padding-right:92px;min-width:0}
+body .student-record-page .service-row .service-main > .service-row-actions{position:absolute;top:-2px;right:0;flex-wrap:nowrap;gap:6px;margin:0}
+body .student-record-page .service-row .service-main > .service-row-actions .service-icon-button{width:36px;height:36px}
