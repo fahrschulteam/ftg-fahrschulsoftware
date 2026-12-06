@@ -380,3 +380,12 @@ body .ftg-search-select:is([data-value=bestanden],[data-value=nicht_bestanden],[
 body .ftg-auto-icon{flex:0 0 auto;display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 body :is(.primary-button,.secondary-button,.danger-button):has(> .ftg-auto-icon){display:inline-flex;align-items:center;justify-content:center;gap:0}
 @media print{body .ftg-auto-icon{display:none}}
+/* Info-Symbol mit Hinweis (z. B. Ausbildungsbeginn) */
+body .field-label-text{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+body .field-info{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#b51c30;color:#fff;font:italic 700 13px/1 Georgia,serif;cursor:help;flex:0 0 auto}
+body .field-info:focus{outline:2px solid #1f2937;outline-offset:2px}
+body .field-info-text{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:280px;padding:10px 12px;border-radius:10px;background:#1f2937;color:#fff;font:400 13px/1.45 Arial,Helvetica,sans-serif;font-style:normal;box-shadow:0 10px 24px rgba(0,0,0,.2);opacity:0;visibility:hidden;transition:opacity .15s;z-index:50;pointer-events:none;white-space:normal}
+body .field-info-text::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1f2937}
+body .field-info:hover .field-info-text,body .field-info:focus .field-info-text{opacity:1;visibility:visible}
+@media(max-width:600px){body .field-info-text{left:auto;right:-10px;transform:none}body .field-info-text::after{left:auto;right:14px;transform:none}}
+body .license-class-picker label{position:relative}body .license-class-picker label .field-info{width:18px;height:18px;font-size:12px;margin-left:6px}

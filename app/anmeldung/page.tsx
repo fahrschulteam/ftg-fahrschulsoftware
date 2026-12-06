@@ -8,6 +8,13 @@ import { ArrowLeft, CheckCircle2, LockKeyhole, Send } from "lucide-react";
 
 const branches = ["Darme · Hauptstelle", "Bramsche (Lingen)", "Emsbüren", "Dalum", "Lingen-City"];
 const classes = ["B", "B197", "B78", "B196", "BE", "B96", "AM", "A1", "A2", "A", "C1", "C1E", "C", "CE", "D1", "D1E", "D", "DE", "L", "T"];
+// Erklärungen der Schlüsselzahlen (SZ) für das Info-Symbol in der Klassenauswahl.
+const classHints: Record<string, string> = {
+  B197: "Schlüsselzahl 197: Du machst die Prüfung auf einem Automatik-Fahrzeug und darfst danach trotzdem auch Schaltwagen fahren. Dafür sind mindestens 10 Fahrstunden auf einem Schaltwagen und eine 15-minütige Testfahrt in der Fahrschule nötig.",
+  B78: "Schlüsselzahl 78: Ausbildung und Prüfung nur mit Automatik. Du darfst danach nur Fahrzeuge ohne Kupplungspedal fahren.",
+  B196: "Schlüsselzahl 196: Mit Klasse B zusätzlich Leichtkrafträder bis 125 cm³ und 11 kW fahren. Voraussetzung: mindestens 25 Jahre alt und Klasse B seit mindestens 5 Jahren. Schulung mit 4 Theorie- und 5 Praxisdoppelstunden, keine Prüfung.",
+  B96: "Schlüsselzahl 96: Mit Klasse B Anhänger-Gespanne bis 4.250 kg Gesamtmasse fahren. Nur Schulung (2,5 Stunden Theorie, 3,5 Stunden Praxis), keine Prüfung.",
+};
 
 export default function RegistrationPage() {
   const [form, setForm] = useState({ firstName: "", lastName: "", birthDate: "", email: "", phone: "", street: "", houseNo: "", postalCode: "", city: "", branch: branches[0], licenseClasses: ["B"], preferredContact: "Telefon", guardianName: "", note: "", bindingConsent: false, privacyConsent: false, contactConsent: false });
@@ -45,5 +52,5 @@ function LicenseClassPicker({ values, set }: { values: string[]; set: (values: s
   function toggle(value: string) {
     set(values.includes(value) ? values.filter((item) => item !== value) : [...values, value]);
   }
-  return <fieldset className="license-class-picker field-wide"><legend>Fahrerlaubnisklassen *</legend><p>Eine oder mehrere Klassen auswählen.</p><div>{classes.map((item) => <label key={item} className={values.includes(item) ? "selected" : ""}><input type="checkbox" checked={values.includes(item)} onChange={() => toggle(item)} /><span>{item}</span></label>)}</div></fieldset>;
+  return <fieldset className="license-class-picker field-wide"><legend>Fahrerlaubnisklassen *</legend><p>Eine oder mehrere Klassen auswählen.</p><div>{classes.map((item) => <label key={item} className={values.includes(item) ? "selected" : ""}><input type="checkbox" checked={values.includes(item)} onChange={() => toggle(item)} /><span>{item}</span>{classHints[item]&&<span className="field-info" tabIndex={0} role="note" aria-label={classHints[item]} onClick={e=>{e.preventDefault();e.stopPropagation();}}>i<span className="field-info-text">{classHints[item]}</span></span>}</label>)}</div></fieldset>;
 }
