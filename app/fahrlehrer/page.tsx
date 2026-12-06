@@ -65,7 +65,8 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
   const [bkfState, setBkfState] = useState(initialBkfState);
   const [studentSearch, setStudentSearch] = useState("");
   const [staff, setStaff] = useState<Staff[]>([]);
-  const [instructorId, setInstructorId] = useState("");
+  const [instructorId, setInstructorId] = useState(""); const [receiptsEnabled, setReceiptsEnabled] = useState(false);
+  useEffect(() => { if (workspace === "receipts" && instructorId && !receiptsEnabled) setWorkspace("plan"); }, [workspace, instructorId, receiptsEnabled]); // Belegbüro nur mit Freigabe
   const [students, setStudents] = useState<Student[]>([]);
   const [results, setResults] = useState<Student[]>([]);
   const [query, setQuery] = useState("");
@@ -122,7 +123,7 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
 
   useVisibleRefresh(async signal=>{
     const token=window.localStorage.getItem('ftg-mobile-device-token')||'';if(!token&&!previewStaffId){setDeviceReady(true);setLoading(false);return;}
-    try{const response=await driverOfflineFetch('/api/mobile-device-session',{headers:{authorization:'Bearer '+token},signal});const payload=await response.json() as {instructor?:Staff;error?:string};if(signal.aborted)return;
+    try{const response=await driverOfflineFetch('/api/mobile-device-session',{headers:{authorization:'Bearer '+token},signal});const payload=await response.json() as {instructor?:Staff;error?:string;receiptsEnabled?:boolean};if(response.ok)setReceiptsEnabled(payload.receiptsEnabled===true);if(signal.aborted)return;
       if(!response.ok||!payload.instructor){if(!previewStaffId&&(response.status===401||response.status===403)){localStorage.removeItem('ftg-mobile-device-token');setStaff([]);setInstructorId('');setStudents([]);}setMessage(payload.error||'Dieses Gerät ist nicht mehr zugeordnet.');setLoading(false);}
       else{setStaff(previous=>JSON.stringify(previous[0])===JSON.stringify(payload.instructor)?previous:[payload.instructor!]);setInstructorId(payload.instructor.id);}
     }catch(error){if(!signal.aborted){setMessage((error as Error).message);setLoading(false);}}finally{if(!signal.aborted)setDeviceReady(true);}
@@ -199,7 +200,7 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
     <section className="instructor-mobile-control instructor-mobile-identity"><div><strong>{instructor.firstName} {instructor.lastName}</strong></div><p>{instructor.branches.join(" · ") || "Alle Standorte"}</p></section>
     {!previewStaffId&&<OfflineStatus />}
     {!previewStaffId&&<div className="student-access-shortcut"><StudentAppAccess /></div>}
-    <MobileAppNavigation active={workspace} primary={["plan","students","exams","activities"]} items={mobileNavigation.filter(item=>!previewStaffId||item.key!=="receipts").map(({key,title,icon:Icon})=>({key,label:key === "plan" ? "Kalender" : key === "activities" ? "Arbeitszeit" : title,icon:<Icon aria-hidden="true"/>}))} onChange={key=>setWorkspace(key as typeof workspace)}/>
+    <MobileAppNavigation active={workspace} primary={["plan","students","exams","activities"]} items={mobileNavigation.filter(item=>item.key!=="receipts"||(!previewStaffId&&receiptsEnabled)).map(({key,title,icon:Icon})=>({key,label:key === "plan" ? "Kalender" : key === "activities" ? "Arbeitszeit" : title,icon:<Icon aria-hidden="true"/>}))} onChange={key=>setWorkspace(key as typeof workspace)}/>
 
     {message && <div className="instructor-mobile-message" role="status"><CheckCircle2 size={17} /> {message}</div>}
 
