@@ -439,3 +439,6 @@ body .pdf-inline-loading span{position:absolute;top:0;bottom:0;width:35%;backgro
 @media (min-width: 851px) and (pointer: coarse) {
   body .student-record-page .student-record-nav > a { min-height: 36px; }
 }
+body .registration-extra-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+body .registration-extra-summary .record-basics-card h3{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+body .registration-extra-summary .record-basics-card{padding:14px 16px!important}
