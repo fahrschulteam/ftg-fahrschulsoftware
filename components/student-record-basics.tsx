@@ -24,6 +24,11 @@ export default function StudentRecordBasics({student}:{student:Student}){
    <div><dt>Prüfungssprache</dt><dd>{value(d.examLanguage)}</dd></div>
    <div><dt>Vertrag unterschrieben</dt><dd>{date(contractStart(d))}</dd></div>
    <div><dt>Vorhandene Fahrerlaubnis</dt><dd>{value(d.existingLicense||prior)}</dd></div>
+   <div><dt>Antrags-/Prüfnummer</dt><dd>{value(d.applicationNo)}</dd></div>
+   <div><dt>Gesetzliche Vertretung</dt><dd>{value(d.guardianName)}</dd></div>
+   {(typeof d.guardianName==="string"&&d.guardianName.trim()||d.guardianPhone||d.guardianEmail)?<><div><dt>Telefon Vertretung</dt><dd>{value(d.guardianPhone)}</dd></div><div><dt>E-Mail Vertretung</dt><dd>{value(d.guardianEmail)}</dd></div></>:null}
+   <div><dt>Datenschutz</dt><dd>{d.privacyConsent?"Bestätigt":"Noch offen"}</dd></div>
+   <div><dt>Kontaktfreigabe</dt><dd>{d.contactConsent?"Erteilt":"Nicht erteilt"}</dd></div>
   </dl></article>
   <article className="detail-card record-appointments-card"><div className="record-card-heading"><h3><CalendarDays size={18}/>Nächste Termine</h3><a href="/?bereich=kalender">Kalender öffnen ↗</a></div>{error?<p role="alert">{error}</p>:appointments===null?<p className="record-empty">Termine werden geladen …</p>:next.length?<ol className="record-appointments">{next.map(a=><li key={a.id}><strong>{date(a.appointmentDate)}{a.startTime?" · "+a.startTime+(a.endTime?"–"+a.endTime:""):""}</strong><span>{displayName(a.type)}{a.licenseClass?" · Klasse "+a.licenseClass:""}{a.instructor?" · "+a.instructor:""}</span></li>)}</ol>:<p className="record-empty">Keine bevorstehenden Termine eingetragen.</p>}</article>
  </div>;
