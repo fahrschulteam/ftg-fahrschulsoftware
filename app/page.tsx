@@ -8931,12 +8931,25 @@ function InvoiceSheet({
   }
   async function changeStatus(status: string) {
     if (!item) return;
+    let reason = "";
+    if (status === "storniert") {
+      // Der Grund wird an der Rechnung vermerkt (Nachvollziehbarkeit für Steuerberater/Prüfung).
+      const answer = window.prompt(
+        `${item.status === "entwurf" ? "Entwurf" : "Rechnung"} ${item.invoiceNo} stornieren.\n\nBitte den Grund eingeben (z. B. „Falscher Betrag“, „Doppelt erstellt“):`,
+      );
+      if (answer === null) return;
+      reason = answer.trim();
+      if (reason.length < 3) {
+        setError("Bitte einen nachvollziehbaren Stornogrund angeben (mindestens 3 Zeichen).");
+        return;
+      }
+    }
     setSaving(true);
     setError("");
     const response = await fetch(`/api/invoices/${item.id}`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(status === "storniert" ? { status, reason } : { status }),
     });
     const result = (await response.json()) as {
       error?: string;
