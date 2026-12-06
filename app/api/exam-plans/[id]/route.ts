@@ -2,7 +2,8 @@ import {validateSlots,slotCapacity,minute,slotClass} from '@/lib/exam-slots';
 import {examMinute,examFailure,validateExamList} from '@/lib/exam-booking';
 import { eq, inArray } from "drizzle-orm";
 import { getDb } from "../../../../db";
-import { examPlanCandidates, examPlans, serviceEntries, studentEvents } from "../../../../db/schema";
+import { appointments, examPlanCandidates, examPlans, lessonQrSessions, lessonQrTokens, mobileAttendance, serviceEntries, studentEvents, vehicleTrips } from "../../../../db/schema";
+import {syncTrainingCompletion} from '@/lib/training-completion';
 
 const examTypes = new Set(["praktisch"]); const statuses = new Set(["entwurf", "geplant", "abgeschlossen"]);
 function clean(value: unknown, max = 500) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
@@ -32,13 +33,38 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   } catch(e) { return examFailure(e); }
 }
 
-export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+// Löscht einen ganzen Prüfungstag. Mit ?mitTerminen=1 werden auch die bereits in den Kalender
+// übernommenen Prüfungstermine entfernt. Gesperrt, sobald Ergebnisse, Abrechnung oder Fahrtenbuch betroffen sind.
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = await params; const db = getDb(); const candidates = await db.select().from(examPlanCandidates).where(eq(examPlanCandidates.planId, id));
-    if (candidates.some((candidate) => candidate.appointmentId)) return Response.json({ error: "Bereits übernommene Prüfungstermine müssen zuerst im Kalender bearbeitet werden." }, { status: 409 });
-    const feeIds=candidates.map(c=>'exam-fee-'+c.id);const fees=feeIds.length?await db.select().from(serviceEntries).where(inArray(serviceEntries.id,feeIds)):[];
-    if(fees.some(f=>f.status!=='offen'||f.invoiceId))return Response.json({error:'Prüfungsentgelte sind bereits abgerechnet. Bitte zuerst die Abrechnung korrigieren.'},{status:409});
-    await db.batch([db.delete(serviceEntries).where(inArray(serviceEntries.id,feeIds)),db.delete(studentEvents).where(inArray(studentEvents.id,candidates.map(c=>'exam-result-'+c.id))),db.delete(examPlanCandidates).where(eq(examPlanCandidates.planId,id)),db.delete(examPlans).where(eq(examPlans.id,id))]);
-    return Response.json({ ok: true });
-  } catch { return Response.json({ error: "Prüfungsplanung konnte nicht gelöscht werden." }, { status: 500 }); }
+    const { id } = await params; const db = getDb(); const withAppointments = new URL(request.url).searchParams.get("mitTerminen") === "1";
+    const candidates = await db.select().from(examPlanCandidates).where(eq(examPlanCandidates.planId, id));
+    const appointmentIds = candidates.flatMap((c) => c.appointmentId ? [c.appointmentId] : []);
+    if (appointmentIds.length && !withAppointments) return Response.json({ error: "Diese Prüfungstermine stehen schon im Kalender.", needsAppointments: true }, { status: 409 });
+    const withResult = candidates.filter((c) => c.examResult && c.examResult !== "ausstehend");
+    if (withResult.length) return Response.json({ error: `Bei ${withResult.length} Kandidat${withResult.length === 1 ? "" : "en"} ist schon ein Prüfungsergebnis eingetragen. Bitte das Ergebnis zuerst auf „ausstehend“ zurücksetzen.` }, { status: 409 });
+    const feeIds = candidates.map((c) => "exam-fee-" + c.id); const fees = feeIds.length ? await db.select().from(serviceEntries).where(inArray(serviceEntries.id, feeIds)) : [];
+    if (fees.some((f) => f.status !== "offen" || f.invoiceId)) return Response.json({ error: "Prüfungsentgelte sind bereits abgerechnet. Bitte zuerst die Abrechnung korrigieren." }, { status: 409 });
+    if (appointmentIds.length) {
+      const trips = await db.select({ id: vehicleTrips.id }).from(vehicleTrips).where(inArray(vehicleTrips.appointmentId, appointmentIds)).limit(1);
+      if (trips.length) return Response.json({ error: "Zu diesen Prüfungen gibt es schon Fahrtenbuch-Einträge. Bitte die Termine einzeln im Kalender bearbeiten." }, { status: 409 });
+    }
+    const resultIds = candidates.map((c) => "exam-result-" + c.id);
+    const writes = [
+      ...(feeIds.length ? [db.delete(serviceEntries).where(inArray(serviceEntries.id, feeIds))] : []),
+      ...(resultIds.length ? [db.delete(studentEvents).where(inArray(studentEvents.id, resultIds))] : []),
+      ...(appointmentIds.length ? [
+        db.delete(studentEvents).where(inArray(studentEvents.appointmentId, appointmentIds)),
+        db.delete(mobileAttendance).where(inArray(mobileAttendance.appointmentId, appointmentIds)),
+        db.delete(lessonQrTokens).where(inArray(lessonQrTokens.appointmentId, appointmentIds)),
+        db.delete(lessonQrSessions).where(inArray(lessonQrSessions.appointmentId, appointmentIds)),
+        db.delete(appointments).where(inArray(appointments.id, appointmentIds)),
+      ] : []),
+      db.delete(examPlanCandidates).where(eq(examPlanCandidates.planId, id)),
+      db.delete(examPlans).where(eq(examPlans.id, id)),
+    ];
+    await db.batch(writes as [any, ...any[]]);
+    for (const studentId of new Set(candidates.map((c) => c.studentId))) await syncTrainingCompletion(studentId);
+    return Response.json({ ok: true, removedAppointments: appointmentIds.length });
+  } catch { return Response.json({ error: "Prüfungstag konnte nicht gelöscht werden." }, { status: 500 }); }
 }

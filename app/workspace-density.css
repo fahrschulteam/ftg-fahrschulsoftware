@@ -232,3 +232,5 @@ body .exam-slot-row > label, body .exam-slot-row output { white-space:nowrap; }
 body .exam-slot-tools { flex-wrap:nowrap; justify-content:flex-end; }
 body .exam-slot-tools > span { min-width:3.6em; }
 body .exam-slot-tools .secondary-button { min-height:32px; padding:4px 10px; font-size:13px; }
+body .exam-plan-actions .secondary-button.danger { color:#b51c30; border-color:#e3b5bb; }
+body .exam-plan-actions .secondary-button.danger:hover:enabled { background:#fbecee; }
