@@ -186,3 +186,4 @@ body:has(.driver-fixed-viewport) .registration-sheet .mobile-participants span {
 @media(min-width:480px) and (max-width:1099px){.instructor-mobile-app .mobile-main-nav.mobile-main-nav-with-bkf{grid-template-columns:repeat(3,minmax(0,1fr));}}
 
 .instructor-mobile-app .instructor-mobile-header{grid-template-columns:minmax(0,1fr);min-height:52px}
+.device-install-steps{text-align:left;margin:12px 0;padding-left:20px;display:grid;gap:10px;line-height:1.45}

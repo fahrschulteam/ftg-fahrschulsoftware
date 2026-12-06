@@ -8,7 +8,7 @@ export function isPublicPortalPath(path: string, method: string): boolean {
   if (method === 'GET' || method === 'HEAD') {
     return path === '/signin-with-chatgpt' || path === '/signout-with-chatgpt' || path === '/callback'
       || path === '/anmeldung' || path === '/zugang' || path === '/schueler' || path === '/manifest-schueler.webmanifest'
-      || path === '/fahrlehrer' || path === '/fahrlehrer/verbinden' || path === '/manifest-fahrlehrer.webmanifest' || path === '/fahrlehrer-sw.js'
+      || path === '/fahrlehrer' || path === '/fahrlehrer/verbinden' || path === '/fahrlehrer/manifest' || path === '/manifest-fahrlehrer.webmanifest' || path === '/fahrlehrer-sw.js'
       || path === '/mitarbeiter-belege' || path === '/manifest-belege.webmanifest' || path === '/api/receipt-mobile'
       || path === '/api/mobile-device-session' || path === '/api/mobile/driver'
       || path === '/forms/FTG-Anmeldeformular.pdf'
