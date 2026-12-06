@@ -261,3 +261,10 @@ body .exam-transfer-select{height:36px;max-width:150px;font-size:13px;border:1px
 }
 body .exam-plan-actions .exam-day-print { color:#1f2937; border-color:#d6dae1; }
 body .exam-plan-actions .exam-day-print:hover:enabled { background:#f3f4f6; }
+/* Kopfzeile Prüfungstag: Knöpfe passen immer in die Zeile */
+body .exam-plan-summary{min-width:0}
+body .exam-plan-actions{margin-left:auto;gap:.5rem}
+body .exam-plan-actions .icon-button{width:40px;height:40px;padding:0;display:inline-grid;place-items:center}
+body .exam-plan-actions .secondary-button{position:relative}
+body .exam-unsaved-dot{position:absolute;top:-4px;right:-4px;border:2px solid #fff;width:8px;height:8px;border-radius:50%;background:#b51c30}
+body .exam-preselect-hint{margin:0 0 .4rem;color:#6b7280;font-size:13px}
