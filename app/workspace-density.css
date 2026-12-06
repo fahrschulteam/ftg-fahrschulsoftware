@@ -249,3 +249,4 @@ body .exam-type-switch button.active{background:#b92922;color:#fff}
 body .exam-order-ok{color:#137642;font-weight:700}body .exam-order-missing{color:#a51420;font-weight:700}
 body .open-items-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 4px}
 body .open-items-title h3{margin:0;font-size:16px}
+body .exam-transfer-select{height:36px;max-width:150px;font-size:13px;border:1px solid #c4c9cf;border-radius:8px;padding:0 6px;background:#fff}
