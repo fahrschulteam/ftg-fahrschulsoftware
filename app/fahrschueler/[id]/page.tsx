@@ -223,7 +223,7 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
       const addText = (name: string, page: typeof page1, x: number, y: number, width: number, height: number, value = "", fontSize = 8, multiline = false) => {
         const field = form.createTextField(name); if (multiline) field.enableMultiline(); field.addToPage(page, { ...rectFromPixels(x, y, width, height), font, backgroundColor: undefined, borderColor: undefined, borderWidth: 0, textColor: black }); field.setFontSize(fontSize); if (value) field.setText(value);
       };
-      const selected = new Set<string>(); selected.add(data.existingLicense ? "application_extension" : "application_first_issue");
+      const selected = new Set<string>(); selected.add(hasExistingLicense(data.existingLicense) ? "application_extension" : "application_first_issue");
       const requested = new Set(studentClasses(student).map((item) => item.toUpperCase()));
       requested.forEach((item) => { selected.add(`class_${item}`); if (/^B(?:78|96|197|F17)$/.test(item)) selected.add("class_B"); });
       const key = String(data.keyNumber || "").toUpperCase();
@@ -258,7 +258,7 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
         ["attachment_identity",122,770],["attachment_eyesight",423,800],["attachment_service_license",707,800],["attachment_photo",122,804],["attachment_service_certificate",707,820],["attachment_first_aid",423,835],["attachment_health",122,854],["attachment_previous_license",122,873],["attachment_foreign_residence",707,915,12,13],["attachment_bf17_guardian",122,923],["attachment_large_classes_eye",423,931],["attachment_bf17_companion",122,942],["attachment_foreign_license",707,946,12,12],["attachment_large_classes_medical",423,965],["attachment_b96",122,992],["attachment_large_classes_first_aid",423,1015],["attachment_foreign_translation",707,1023,12,12],["attachment_b196",122,1027],["attachment_b197",122,1061],["attachment_large_classes_doctor",423,1080],["delivery_direct",122,1223],["delivery_pickup",122,1293],
       ]; page1Checks.forEach(([name, x, y, width, height]) => addCheck(name, page1, x, y, width, height));
 
-      addText("existing_license_classes", page2, 48, 116, 121, 19, String(data.existingLicense || "")); addText("existing_license_issue_date", page2, 171, 116, 104, 19); addText("existing_license_issuer", page2, 278, 116, 316, 19); addText("existing_license_list_no", page2, 598, 116, 150, 19); addText("existing_license_print_no", page2, 751, 116, 211, 19);
+      addText("existing_license_classes", page2, 48, 116, 121, 19, hasExistingLicense(data.existingLicense) ? String(data.existingLicense) : ""); addText("existing_license_issue_date", page2, 171, 116, 104, 19); addText("existing_license_issuer", page2, 278, 116, 316, 19); addText("existing_license_list_no", page2, 598, 116, 150, 19); addText("existing_license_print_no", page2, 751, 116, 211, 19);
       addText("eu_license_classes", page2, 48, 213, 121, 18); addText("eu_license_authority", page2, 171, 213, 381, 18); addText("eu_license_country", page2, 555, 213, 407, 18);
       clear(page2, 31, 538, 220, 17); addText("applicant_place_date", page2, 53, 482, 365, 35, `${data.city || "Lingen"}, den ${new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}`, 9); addText("applicant_signature", page2, 425, 482, 535, 35);
       addText("fee_amount", page2, 425, 658, 145, 18); addText("fee_date_signature", page2, 510, 684, 260, 18);
@@ -299,7 +299,7 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
       const applicationType = String(data.applicationType || data.applicationKind || "").toLowerCase();
       const isConversion = applicationType.includes("umschreib");
       const isNew = applicationType.includes("neuerteilung");
-      const isExtension = !isConversion && !isNew && Boolean(data.existingLicense);
+      const isExtension = !isConversion && !isNew && hasExistingLicense(data.existingLicense);
       const first = !isConversion && !isNew && !isExtension;
       const street = `${data.street || ""} ${data.houseNo || ""}`.trim();
       const place = `${data.postalCode || ""} ${data.city || ""}`.trim();
@@ -527,3 +527,6 @@ function EventSheet({ draft, setDraft, saving, onSave, staff, vehicles, licenseC
 function Field({ label, value, set, type = "text" }: { label: string; value: string; set: (value: string) => void; type?: string }) { return <label className="field-label">{label}<input className="form-control" type={type} value={value} onChange={(event) => set(event.target.value)} /></label>; }
 
 function DiagramDisclosure({studentId}:{studentId:string}) { const [opened,setOpened]=useState(false); return <details className="detail-card record-disclosure mt-card" onToggle={e=>{if(e.currentTarget.open)setOpened(true);}}><summary>Ausbildungsdiagrammkarte · ADK Lingen</summary>{opened&&<TrainingDiagram key={studentId} studentId={studentId}/>}</details>; }
+
+// „keine“, „nein“, „-“ oder leer bedeutet: noch keine Fahrerlaubnis vorhanden.
+function hasExistingLicense(value: unknown) { const v = String(value ?? "").trim(); return Boolean(v) && !/^(keine?|nein|ohne|-|–|—)\b/i.test(v); }
