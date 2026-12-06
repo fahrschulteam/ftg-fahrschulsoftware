@@ -2,7 +2,7 @@ import {validateSlots,slotCapacity,minute,slotClass} from '@/lib/exam-slots';
 import {examMinute,examFailure,validateExamList} from '@/lib/exam-booking';
 import { eq, inArray } from "drizzle-orm";
 import { getDb } from "../../../../db";
-import { appointments, examPlanCandidates, examPlans, lessonQrSessions, lessonQrTokens, mobileAttendance, serviceEntries, studentEvents, vehicleTrips } from "../../../../db/schema";
+import { appointments, examPlanCandidates, examPlans, invoices, students, lessonQrSessions, lessonQrTokens, mobileAttendance, serviceEntries, studentEvents, vehicleTrips } from "../../../../db/schema";
 import {syncTrainingCompletion} from '@/lib/training-completion';
 
 const examTypes = new Set(["praktisch"]); const statuses = new Set(["entwurf", "geplant", "abgeschlossen"]);
@@ -44,7 +44,14 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     const withResult = candidates.filter((c) => c.examResult && c.examResult !== "ausstehend");
     if (withResult.length) return Response.json({ error: `Bei ${withResult.length} Kandidat${withResult.length === 1 ? "" : "en"} ist schon ein Prüfungsergebnis eingetragen. Bitte das Ergebnis zuerst auf „ausstehend“ zurücksetzen.` }, { status: 409 });
     const feeIds = candidates.map((c) => "exam-fee-" + c.id); const fees = feeIds.length ? await db.select().from(serviceEntries).where(inArray(serviceEntries.id, feeIds)) : [];
-    if (fees.some((f) => f.status !== "offen" || f.invoiceId)) return Response.json({ error: "Prüfungsentgelte sind bereits abgerechnet. Bitte zuerst die Abrechnung korrigieren." }, { status: 409 });
+    const billed = fees.filter((f) => f.status !== "offen" || f.invoiceId);
+    if (billed.length) {
+      // Konkret sagen, wer betroffen ist und auf welcher Rechnung das Entgelt steht.
+      const people = await db.select({ id: students.id, firstName: students.firstName, lastName: students.lastName }).from(students).where(inArray(students.id, billed.map((f) => f.studentId)));
+      const bills = await db.select({ id: invoices.id, invoiceNo: invoices.invoiceNo, status: invoices.status }).from(invoices).where(inArray(invoices.id, billed.flatMap((f) => f.invoiceId ? [f.invoiceId] : [])));
+      const list = billed.map((f) => { const p = people.find((x) => x.id === f.studentId); const b = bills.find((x) => x.id === f.invoiceId); return `${p ? `${p.firstName} ${p.lastName}` : "Fahrschüler"}${b ? ` (Rechnung ${b.invoiceNo}${b.status === "entwurf" ? ", Entwurf" : ""})` : ""}`; });
+      return Response.json({ error: `Prüfungsentgelt bereits abgerechnet bei: ${list.join(", ")}. Bitte zuerst diese Rechnung stornieren (bei einem Entwurf genügt Stornieren des Entwurfs), dann den Prüfungstag löschen.` }, { status: 409 });
+    }
     if (appointmentIds.length) {
       const trips = await db.select({ id: vehicleTrips.id }).from(vehicleTrips).where(inArray(vehicleTrips.appointmentId, appointmentIds)).limit(1);
       if (trips.length) return Response.json({ error: "Zu diesen Prüfungen gibt es schon Fahrtenbuch-Einträge. Bitte die Termine einzeln im Kalender bearbeiten." }, { status: 409 });

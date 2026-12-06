@@ -234,3 +234,11 @@ body .exam-slot-tools > span { min-width:3.6em; }
 body .exam-slot-tools .secondary-button { min-height:32px; padding:4px 10px; font-size:13px; }
 body .exam-plan-actions .exam-day-delete { color:#b51c30; border-color:#e3b5bb; }
 body .exam-plan-actions .exam-day-delete:hover:enabled { background:#fbecee; }
+/* Prüfungsplätze: feste Spaltenbreiten, damit jede Zeile exakt untereinander steht. */
+@media (min-width:1101px){
+ body .exam-slots .exam-slot-row{grid-template-columns:20px minmax(100px,1fr) 106px 136px 110px 188px}
+ body .exam-slots .exam-slot-row > label{min-width:0}
+ body .exam-slots .exam-slot-row > label > input{width:100%;min-width:0}
+ body .exam-slots .exam-slot-tools{justify-self:end;width:188px;gap:6px}
+}
+body .exam-slots .exam-slot-tools .secondary-button{height:30px;min-height:30px;padding:0 8px;font-size:12px}
