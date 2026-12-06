@@ -92,3 +92,4 @@ body[data-ftg-density=compact] .student-theory-action {position:static;width:min
 body[data-ftg-density=compact] .student-app-empty {font-size:14px;padding:20px 12px;color:#59636f;}
 html[data-ftg-driver-theme=dark] body[data-ftg-density=compact] .instructor-mobile-app {--mobile-bg:#181c22;--mobile-surface:#252b33;--mobile-ink:#f2f4f7;--mobile-muted:#bac3cf;--mobile-line:#3c4551;}
 @media(min-width:800px) {body[data-ftg-density=compact] .ftg-mobile-dock {max-width:760px;margin:auto;border-radius:18px 18px 0 0;} body[data-ftg-density=compact] .student-start-priority {grid-template-columns:1fr 1fr;} }
+.student-app-kind{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#fbecee;color:#a51420;font-size:12px;font-weight:700;vertical-align:1px}
