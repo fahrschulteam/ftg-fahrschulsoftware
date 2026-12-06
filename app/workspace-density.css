@@ -274,3 +274,55 @@ body .exam-toast{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;a
 /* „Minuten frei“ / „freie Plätze“ grün */
 body .exam-plan-summary .exam-free-stat, body .exam-plan-summary .exam-free-stat *{color:#15803d}
 body .exam-plan-summary .exam-free-stat svg{stroke:#15803d}
+/* ===== Praktische Prüfung als Onepager ===== */
+body .exam-day{padding:0;overflow:visible}
+body .exam-day-head{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;background:#f3f4f6;border-bottom:1px solid #e5e7eb;border-radius:12px 12px 0 0}
+body .exam-day-head h3{margin:0;font-size:16px}
+body .exam-day-head span{font-weight:700;font-size:14px;color:#1f2937}
+body .exam-day-columns,body .exam-day-row{display:grid;grid-template-columns:24px 118px 80px minmax(190px,1.7fr) minmax(140px,1fr) 128px 34px;gap:.55rem;align-items:center;padding:.55rem 1rem}
+body .exam-day-columns{padding-top:.5rem;padding-bottom:.35rem;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid #e5e7eb}
+body .exam-day-row{border-bottom:1px solid #eef0f3;min-height:64px}
+body .exam-day-row.is-free{background:#fff}
+body .exam-day-row.is-booked{background:#fafbfc}
+body .exam-day-row.is-passed{background:#f0fdf4}
+body .exam-day-row.is-failed{background:#fef2f2}
+body .exam-day-no{color:#b51c30;font-size:15px}
+body .exam-day-time{display:flex;flex-direction:column;gap:2px}
+body .exam-day-time input{height:36px;padding:0 .45rem;font-weight:700;width:100%}
+body .exam-day-time small{font-size:12px;color:#6b7280;white-space:nowrap}
+body .exam-day-time .link-button{background:none;border:0;padding:0 0 0 .3rem;color:#b51c30;font-size:12px;text-decoration:underline;cursor:pointer}
+body .exam-day-class .ftg-search-select,body .exam-day-instructor .ftg-search-select{width:100%}
+body .exam-day-row select,body .exam-day-row input{min-height:36px}
+body .exam-day-result select{width:100%;height:38px;border:1px solid #d6dae1;border-radius:8px;padding:0 .5rem;font-weight:600;background:#fff}
+body .exam-day-row.is-passed .exam-day-result select{color:#15803d;border-color:#86efac}
+body .exam-day-row.is-failed .exam-day-result select{color:#b91c1c;border-color:#fca5a5}
+body .exam-day-result select:disabled,body .exam-day-row.is-free .exam-day-instructor{opacity:.45}
+body .exam-day-person{display:flex;align-items:center;gap:.4rem;min-width:0}
+body .exam-day-person > span{display:flex;flex-direction:column;min-width:0;flex:1}
+body .exam-day-person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .exam-day-person small{font-size:12px;color:#6b7280;display:flex;gap:.5rem}
+body .exam-day-person small i{font-style:normal;color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:2px}
+body .exam-day-person .icon-button{width:32px;height:32px;padding:0;display:inline-grid;place-items:center;flex:0 0 auto}
+body .exam-day-person .exam-transfer-select{max-width:110px;height:32px;font-size:12px}
+body .exam-day-tools .icon-button{width:34px;height:34px;padding:0;display:inline-grid;place-items:center;color:#9ca3af}
+body .exam-day-tools .icon-button:hover:enabled{color:#b51c30}
+body .exam-day-picker{position:relative}
+body .exam-day-picker label{display:flex;align-items:center;gap:.4rem;border:1px dashed #cbd0d8;border-radius:8px;padding:0 .6rem;height:38px;background:#fff;color:#6b7280}
+body .exam-day-picker label:focus-within{border:1px solid #b51c30}
+body .exam-day-picker input{border:0;outline:0;flex:1;min-width:0;background:transparent;font-size:14px;min-height:0;padding:0}
+body .exam-day-picker-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1px solid #d6dae1;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.14);padding:4px;max-height:320px;overflow:auto}
+body .exam-day-picker-menu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:0;background:none;padding:.45rem .6rem;border-radius:7px;cursor:pointer;text-align:left}
+body .exam-day-picker-menu button:hover,body .exam-day-picker-menu button:focus{background:#fbecee}
+body .exam-day-picker-menu small{font-size:12px;color:#6b7280}
+body .exam-day-picker-menu p{margin:.5rem .6rem;color:#6b7280;font-size:13px}
+body .exam-day-empty{padding:1.2rem 1rem;color:#6b7280;margin:0}
+body .exam-day-foot{display:flex;align-items:center;gap:.6rem;padding:.75rem 1rem;flex-wrap:wrap}
+body .exam-day-foot-spacer{flex:1}
+@media (max-width:1250px){
+ body .exam-day-columns{display:none}
+ body .exam-day-row{grid-template-columns:24px 118px 80px 1fr 34px;grid-template-areas:"no time cls student tools" ". inst inst result result"}
+ body .exam-day-no{grid-area:no} body .exam-day-time{grid-area:time} body .exam-day-class{grid-area:cls} body .exam-day-student{grid-area:student} body .exam-day-tools{grid-area:tools}
+ body .exam-day-instructor{grid-area:inst} body .exam-day-result{grid-area:result}
+ body .exam-day-row.is-free{grid-template-areas:"no time cls student tools"}
+ body .exam-day-row.is-free .exam-day-instructor,body .exam-day-row.is-free .exam-day-result{display:none}
+}
