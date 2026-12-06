@@ -11,6 +11,12 @@ const labels:Record<string,string>={
  selbstzahler:'Selbstzahler',einzelabrechnung:'Einzelabrechnung',ratenzahlung:'Ratenzahlung',urlaub:'Urlaub',krankheit:'Krankheit',fortbildung:'Fortbildung',buero:'Bürotätigkeit',fahrzeugpflege:'Fahrzeugpflege',vor_nachbereitung:'Vor- und Nachbereitung',sonstiges:'Sonstige Tätigkeiten'
 };
 export function displayName(value:string):string {
+ if(labels[value])return labels[value];
+ // Technische Leistungsschlüssel lesbar machen, z. B. „B197:grundbetrag“ → „Grundbetrag · Klasse B197“
+ const compound=value.match(/^([^:]+):(.+)$/);
+ if(compound){const [,scope,key]=compound;const name=displayName(key);return scope==='gemeinsam'?name:`${name} · Klasse ${scope}`;}
+ if(/^aufnahme_[0-9a-f]{16,}$/i.test(value))return ''; // Freie Aufnahmeleistung: Bezeichnung steht bereits in der Beschreibung
+ if(/^azav_/i.test(value))return 'AZAV-Maßnahme';
  return labels[value] || value.replaceAll('_',' ').replace(/^./,letter=>letter.toLocaleUpperCase('de-DE'));
 }
 // Free-text descriptions stay intact; only exact technical keys are translated.
