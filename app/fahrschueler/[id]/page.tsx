@@ -194,7 +194,7 @@ function PrintDocuments({ student, services, events, funnelActive, closeFunnel }
   }
   async function prepareForm(key: string, task: () => Promise<void>, success: string) {
     setPreparingForm(key); setFormMessage("");
-    try { await task(); setFormMessage(success); return true; } catch { setFormMessage("Die Originalvorlage konnte nicht vorausgefüllt werden. Bitte erneut versuchen."); return false; }
+    try { await task(); void success; return true; } catch { setFormMessage("Die Originalvorlage konnte nicht vorausgefüllt werden. Bitte erneut versuchen."); return false; }
     finally { setPreparingForm(null); }
   }
   async function downloadApplication() {
