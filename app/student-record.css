@@ -424,3 +424,18 @@ body .pdf-inline-loading span{position:absolute;top:0;bottom:0;width:35%;backgro
   body .student-record-nav::-webkit-scrollbar-thumb { background: #c3c8cf; border-radius: 999px; }
   body .student-record-nav::-webkit-scrollbar-thumb:hover { background: #9aa1ab; }
 }
+
+/* Kompaktere Navigation: alle Abschnitte auf einen Blick, Ziele schneller erreichbar */
+@media (min-width: 851px) {
+  body .student-record-page .student-record-nav,
+  body[data-ftg-density] .student-record-page .student-record-nav { gap: 1px; padding: 8px 6px; }
+  body .student-record-page .student-record-nav > a,
+  body[data-ftg-density] .student-record-page .student-record-nav > a { min-height: 28px; padding: 4px 8px; font-size: 12.5px; line-height: 1.2; gap: 8px; }
+  body .student-record-page .student-record-nav > a svg { width: 15px; height: 15px; }
+  body .student-record-page .student-record-nav .record-nav-group { margin-top: 8px; padding-top: 2px; padding-bottom: 2px; font-size: 10px; }
+  body .student-record-page .student-record-nav-label,
+  body[data-ftg-density] .student-record-page .student-record-nav-label { padding: 2px 8px 4px; }
+}
+@media (min-width: 851px) and (pointer: coarse) {
+  body .student-record-page .student-record-nav > a { min-height: 36px; }
+}
