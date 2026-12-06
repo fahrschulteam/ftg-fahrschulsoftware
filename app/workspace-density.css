@@ -318,7 +318,7 @@ body .exam-day-picker-menu p{margin:.5rem .6rem;color:#6b7280;font-size:13px}
 body .exam-day-empty{padding:1.2rem 1rem;color:#6b7280;margin:0}
 body .exam-day-foot{display:flex;align-items:center;gap:.6rem;padding:.75rem 1rem;flex-wrap:wrap}
 body .exam-day-foot-spacer{flex:1}
-@media (max-width:1250px){
+@container examday (max-width:880px){
  body .exam-day-columns{display:none}
  body .exam-day-row{grid-template-columns:24px 118px 80px 1fr 34px;grid-template-areas:"no time cls student tools" ". inst inst result result"}
  body .exam-day-no{grid-area:no} body .exam-day-time{grid-area:time} body .exam-day-class{grid-area:cls} body .exam-day-student{grid-area:student} body .exam-day-tools{grid-area:tools}
@@ -326,3 +326,14 @@ body .exam-day-foot-spacer{flex:1}
  body .exam-day-row.is-free{grid-template-areas:"no time cls student tools"}
  body .exam-day-row.is-free .exam-day-instructor,body .exam-day-row.is-free .exam-day-result{display:none}
 }
+
+/* Onepager nutzt die ganze Breite: Prüfungstermine als Leiste oben */
+body .exam-day{container:examday/inline-size}
+body .exam-planner-layout:has(.exam-day){grid-template-columns:minmax(0,1fr)}
+body .exam-planner-layout:has(.exam-day) .exam-plan-list{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.5rem;padding:.5rem;align-items:stretch}
+body .exam-planner-layout:has(.exam-day) .exam-plan-list>header{flex:0 0 auto;flex-direction:column;justify-content:center;align-items:flex-start;border:0;background:none;padding:.25rem .5rem;min-height:0}
+body .exam-planner-layout:has(.exam-day) .exam-plan-list>button{display:flex!important;flex:0 0 auto;min-width:220px;width:auto;max-width:300px;border:1px solid #e5e7eb;border-radius:10px;padding:.5rem .7rem}
+body .exam-planner-layout:has(.exam-day) .exam-plan-list>button.active{border-color:#b51c30}
+body .exam-planner-layout:has(.exam-day) .exam-plan-list>button>svg:last-child{display:none}
+body .exam-planner-layout:has(.exam-day) .exam-plan-list .exam-empty-state{display:none}
+body .exam-day-person small{white-space:nowrap}
