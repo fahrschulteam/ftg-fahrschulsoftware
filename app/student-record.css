@@ -372,3 +372,13 @@ body .agreement-form .simple-form > a::before{content:"① ";color:#b51c30;margi
 body .agreement-form .simple-form > a:hover{border-color:#b51c30;color:#b51c30}
 body .agreement-form .simple-form > .primary-button{justify-self:start}
 body .agreement-form .simple-form > .primary-button::before{content:"② "}
+/* Vereinbarungen/Rabatt: etwas mehr Kontrast */
+body .agreement-label{color:#2f3742}
+body .agreement-value > small{color:#5b6470}
+body .agreement-form{background:#f1f3f5;border-color:#d9dde2}
+body .agreement-form :is(.field-label,legend){color:#2f3742!important}
+body .agreement-form .check-label{color:#2f3742}
+body .agreement-form :is(input.form-control,.ftg-search-input.form-control,select){border-color:#aab1ba!important;background-color:#fff}
+body .agreement-form :is(input,textarea)::placeholder{color:#6b7280;opacity:1}
+body .agreement-form input[type=checkbox]{accent-color:#b51c30}
+body .agreement-form .record-note,body .discount-row small{color:#4b5563}
