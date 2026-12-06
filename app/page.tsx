@@ -8046,6 +8046,15 @@ function StudentSheet({
               ? "Fahrschülerakte bearbeiten"
               : "Neuen Fahrschüler erfassen"}
           </SheetTitle>
+          {draft.id && `${draft.firstName} ${draft.lastName}`.trim() && (
+            // Bleibt beim Scrollen oben stehen, damit immer klar ist, wessen Akte offen ist.
+            <p className="sheet-student-name">
+              {draft.firstName} {draft.lastName}
+              {draft.licenseClasses.length > 0 && (
+                <span> · Klassen {draft.licenseClasses.join(", ")}</span>
+              )}
+            </p>
+          )}
           <SheetDescription>
             Alle Angaben können später ergänzt oder korrigiert werden.
             Pflichtfelder sind mit * gekennzeichnet.
