@@ -382,3 +382,6 @@ body .agreement-form :is(input.form-control,.ftg-search-input.form-control,selec
 body .agreement-form :is(input,textarea)::placeholder{color:#6b7280;opacity:1}
 body .agreement-form input[type=checkbox]{accent-color:#b51c30}
 body .agreement-form .record-note,body .discount-row small{color:#4b5563}
+/* „Teilnahme erfassen“ / „Fahrt erfassen“ in der Überschriftzeile */
+body .student-record-page .student-record-section > .student-record-section-head .section-head-action{height:36px;min-height:36px;padding:0 14px;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+body .student-record-page :is(.student-record-theory,.student-record-practice) .student-tab-content > .training-toolbar,body .student-record-page :is(.student-record-theory,.student-record-practice) .student-tab-content > .theory-toolbar{display:none!important}
