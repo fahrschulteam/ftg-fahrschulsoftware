@@ -93,3 +93,8 @@ body[data-ftg-density=compact] .student-app-empty {font-size:14px;padding:20px 1
 html[data-ftg-driver-theme=dark] body[data-ftg-density=compact] .instructor-mobile-app {--mobile-bg:#181c22;--mobile-surface:#252b33;--mobile-ink:#f2f4f7;--mobile-muted:#bac3cf;--mobile-line:#3c4551;}
 @media(min-width:800px) {body[data-ftg-density=compact] .ftg-mobile-dock {max-width:760px;margin:auto;border-radius:18px 18px 0 0;} body[data-ftg-density=compact] .student-start-priority {grid-template-columns:1fr 1fr;} }
 .student-app-kind{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#fbecee;color:#a51420;font-size:12px;font-weight:700;vertical-align:1px}
+/* Namensleiste der Fahrlehrer-App über die ganze Breite */
+body .instructor-mobile-app > .instructor-mobile-identity{width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;align-self:stretch;box-sizing:border-box}
+/* Schüler-App: Kacheln „Nächster Termin“ / „Offene Rechnungen“ linksbündig */
+body .student-start-priority button{justify-content:flex-start!important;text-align:left!important}
+body .student-start-priority button > span{align-items:flex-start;text-align:left}

@@ -12,7 +12,7 @@ import "./mobile.css";
 const DiagramSharedList=lazy(loadDriverShared);
 
 import { Fragment,Suspense,lazy,useEffect,useState } from "react";
-import { BookOpen, Camera, CircleHelp, Calculator, CalendarDays, CheckCircle2, ClipboardList, ListChecks, LoaderCircle, Search, Settings2, Smartphone, UserMinus, UserPlus, UsersRound } from "lucide-react";
+import { BookOpen, Camera, CircleHelp, Calculator, CalendarDays, CheckCircle2, ClipboardList, Clock3, ListChecks, LoaderCircle, Search, Settings2, Smartphone, UserMinus, UserPlus, UsersRound } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const StudentDetails=lazy(loadDriverDetails);
@@ -48,7 +48,7 @@ const mobileNavigation = [
   { key: "exams", title: "Prüfungen", icon: ClipboardList },
   { key: "appointments", title: "Termine", icon: ListChecks },
   { key: "students", title: "Schüler", icon: UsersRound },
-  { key: "activities", title: "Tätigkeiten", icon: ClipboardList },
+  { key: "activities", title: "Tätigkeiten", icon: Clock3 },
   { key: "unterricht", title: "Unterrichtsplan", icon: BookOpen },
   { key: "bkf", title: "BKF-Rechner", icon: Calculator },
   { key: "settings", title: "Einstellungen", icon: Settings2 },
