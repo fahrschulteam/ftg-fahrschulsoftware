@@ -1,4 +1,5 @@
 import { and, eq, ne, inArray, sum } from 'drizzle-orm';
+import { discountLabel, discountScope, normalizeDiscounts, usedDiscounts } from '@/lib/discounts';
 import { getDb } from '@/db';
 import { students, studentEvents, serviceEntries, appointments, invoices, paymentAllocations, communicationMessages } from '@/db/schema';
 import { portalStudentId, officeRequest, privateHeaders } from '@/lib/portal-auth';
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
       db.select({id:studentEvents.id,kind:studentEvents.kind,eventDate:studentEvents.eventDate,quantity:studentEvents.quantity,durationMinutes:studentEvents.durationMinutes,topic:studentEvents.topic,instructor:studentEvents.instructor,vehicle:studentEvents.vehicle,result:studentEvents.result}).from(studentEvents).where(eq(studentEvents.studentId,id)),
       db.select({id:serviceEntries.id,description:serviceEntries.description,serviceDate:serviceEntries.serviceDate,quantity:serviceEntries.quantity,unitPriceCents:serviceEntries.unitPriceCents,taxRate:serviceEntries.taxRate,status:serviceEntries.status}).from(serviceEntries).where(eq(serviceEntries.studentId,id)),
       db.select({id:appointments.id,type:appointments.type,title:appointments.title,appointmentDate:appointments.appointmentDate,startTime:appointments.startTime,endTime:appointments.endTime,instructor:appointments.instructor,vehicle:appointments.vehicle,branch:appointments.branch,status:appointments.status,lessonKind:appointments.lessonKind,examKind:appointments.examKind}).from(appointments).where(eq(appointments.studentId,id)),
-      db.select({id:invoices.id,invoiceNo:invoices.invoiceNo,issueDate:invoices.issueDate,dueDate:invoices.dueDate,grossAmountCents:invoices.grossAmountCents,status:invoices.status}).from(invoices).where(and(eq(invoices.studentId,id),ne(invoices.status,'entwurf'))),
+      db.select({id:invoices.id,invoiceNo:invoices.invoiceNo,issueDate:invoices.issueDate,dueDate:invoices.dueDate,grossAmountCents:invoices.grossAmountCents,status:invoices.status,items:invoices.items}).from(invoices).where(and(eq(invoices.studentId,id),ne(invoices.status,'entwurf'))),
       readInvoiceIssuer()
     ]);
     const paid=bills.length ? await db.select({invoiceId:paymentAllocations.invoiceId,amount:sum(paymentAllocations.amountCents)}).from(paymentAllocations).innerJoin(invoices,eq(paymentAllocations.invoiceId,invoices.id)).where(and(eq(invoices.studentId,id),ne(invoices.status,'entwurf'))).groupBy(paymentAllocations.invoiceId) : [];
@@ -25,6 +26,9 @@ export async function GET(request: Request) {
     const noticeByInvoice=new Map<string,(typeof mailNotices)[number]>();for(const notice of mailNotices){const previous=noticeByInvoice.get(notice.invoiceId);if(!previous||notice.sentAt>previous.sentAt)noticeByInvoice.set(notice.invoiceId,notice);}
     const data=JSON.parse(student.data||'{}');
     const visibleData=Object.fromEntries(['existingLicense','licenseClasses','priorLicenseDuration','jointTraining','trainingException','examLanguage'].map(key=>[key,data[key]]));
-    return Response.json({student:{id:student.id,studentNo:student.studentNo,firstName:student.firstName,lastName:student.lastName,email:student.email,branch:student.branch,licenseClass:student.licenseClass,status:student.status,data:visibleData},events,services,appointments:dates,invoicePdfReady:!!(issuer.taxId&&issuer.iban),invoices:bills.map(b=>{const mail=noticeByInvoice.get(b.id);const paidCents=paidByInvoice.get(b.id)||0;return {...b,emailDeliveredAt:mail?.deliveredAt||null,emailSentAt:mail?.sentAt||null,paidCents,openCents:Math.max(0,b.grossAmountCents-paidCents)};})},{headers:privateHeaders});
+    const used=usedDiscounts(bills.filter(b=>b.status!=='storniert').map(b=>b.items));
+    const discounts=normalizeDiscounts(data.discounts).map(d=>({id:d.id,label:discountLabel(d),scope:discountScope(d),active:d.active,savedCents:used.get(d.id)||0}));
+    const savedCents=[...used.values()].reduce((a,b)=>a+b,0);
+    return Response.json({discounts,discountSavedCents:savedCents,student:{id:student.id,studentNo:student.studentNo,firstName:student.firstName,lastName:student.lastName,email:student.email,branch:student.branch,licenseClass:student.licenseClass,status:student.status,data:visibleData},events,services,appointments:dates,invoicePdfReady:!!(issuer.taxId&&issuer.iban),invoices:bills.map(({items:_items,...b})=>{void _items;const mail=noticeByInvoice.get(b.id);const paidCents=paidByInvoice.get(b.id)||0;return {...b,emailDeliveredAt:mail?.deliveredAt||null,emailSentAt:mail?.sentAt||null,paidCents,openCents:Math.max(0,b.grossAmountCents-paidCents)};})},{headers:privateHeaders});
   } catch { return Response.json({error:'Deine Daten sind gerade nicht verfügbar. Bitte versuche es später erneut.'},{status:503,headers:privateHeaders}); }
 }

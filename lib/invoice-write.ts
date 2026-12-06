@@ -1,6 +1,7 @@
 import { billingCutoffError } from './legacy-transition';
 import { allocateCreditSql, settleReleasedInvoiceSql } from './credit-allocation';
 import { rawDb } from '@/db';
+import { discountItems, invoiceTotals, normalizeDiscounts, usedDiscounts } from './discounts';
 import type { invoices, serviceEntries } from '@/db/schema';
 
 export class InvoiceConflict extends Error {
@@ -22,8 +23,21 @@ export async function createInvoicesAtomically(plans: InvoicePlan[]) {
   for (const plan of plans) {
     const row = await db.prepare('SELECT data FROM students WHERE id=?').bind(plan.invoice.studentId).first<{data:string}>();
     if (!row) throw new InvoiceConflict();
-    const error = billingCutoffError(JSON.parse(row.data||'{}'), plan.entries.length ? plan.entries.map(e=>e.serviceDate) : [plan.invoice.serviceDate||'']);
+    const studentData = JSON.parse(row.data||'{}');
+    const error = billingCutoffError(studentData, plan.entries.length ? plan.entries.map(e=>e.serviceDate) : [plan.invoice.serviceDate||'']);
     if (error) throw new InvoiceConflict(error);
+    // Vereinbarte Rabatte als eigene Rechnungszeilen ergänzen.
+    const discounts = normalizeDiscounts(studentData.discounts);
+    if (discounts.length && plan.entries.length) {
+      const previous = (await db.prepare("SELECT items FROM invoices WHERE student_id=? AND status<>'storniert'").bind(plan.invoice.studentId).all<{items:string}>()).results.map(r => r.items);
+      const extra = discountItems(discounts, plan.entries, usedDiscounts(previous), new Date().toISOString().slice(0,10));
+      if (extra.length) {
+        const base = (JSON.parse(plan.invoice.items || '[]') as Array<{quantity:number;unitPriceCents:number;taxRate:number;discountId?:string}>).filter(i => !i.discountId);
+        const all = [...base, ...extra];
+        plan.invoice.items = JSON.stringify(all);
+        Object.assign(plan.invoice, invoiceTotals(all));
+      }
+    }
   }
   const entries = plans.flatMap(p => p.entries);
   if (new Set(entries.map(e => e.id)).size !== entries.length) throw new InvoiceConflict();
