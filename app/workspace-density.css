@@ -268,3 +268,9 @@ body .exam-plan-actions .icon-button{width:40px;height:40px;padding:0;display:in
 body .exam-plan-actions .secondary-button{position:relative}
 body .exam-unsaved-dot{position:absolute;top:-4px;right:-4px;border:2px solid #fff;width:8px;height:8px;border-radius:50%;background:#b51c30}
 body .exam-preselect-hint{margin:0 0 .4rem;color:#6b7280;font-size:13px}
+/* Kurze Rückmeldung der Prüfungsplanung, ohne dass die Seite verrutscht */
+body .exam-toast{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem;border-radius:10px;background:#14532d;color:#fff;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+@media print{body .exam-toast{display:none}}
+/* „Minuten frei“ / „freie Plätze“ grün */
+body .exam-plan-summary .exam-free-stat, body .exam-plan-summary .exam-free-stat *{color:#15803d}
+body .exam-plan-summary .exam-free-stat svg{stroke:#15803d}

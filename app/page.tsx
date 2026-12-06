@@ -743,8 +743,8 @@ export default function Home() {
   const [staffDraft, setStaffDraft] = useState<StaffDraft | null>(null);
   const [vehicleDraft, setVehicleDraft] = useState<VehicleDraft | null>(null);
 
-  async function reload() {
-    setLoading(true);
+  async function reload(options?: { silent?: boolean }) {
+    if (!options?.silent) setLoading(true);
     try {
       async function read<T>(url:string):Promise<T> {
         const response=await fetch(url);
@@ -1165,9 +1165,10 @@ export default function Home() {
                 students={students}
                 staff={staff}
                 vehicles={vehicles}
-                afterChange={async (text) => {
-                  setMessage(text);
-                  await reload();
+                afterChange={async () => {
+                  // Im Hintergrund aktualisieren: die Prüfungsplanung bleibt
+                  // stehen, nichts springt um. Meldungen zeigt die Planung selbst.
+                  await reload({ silent: true });
                 }}
               />
             )}
