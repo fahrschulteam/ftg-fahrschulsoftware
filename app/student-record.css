@@ -269,3 +269,5 @@ body .pdf-inline-bar :is(button,a){height:40px;white-space:nowrap}
 body .pdf-inline-viewer iframe{flex:1;width:100%;border:0;background:#525659;border-radius:0 0 12px 12px}
 @media (max-width:700px){body .pdf-inline-viewer{padding:0}body .pdf-inline-bar{border-radius:0;flex-wrap:wrap}}
 @media print{body .pdf-inline-viewer{display:none}}
+body .student-record-page .student-contact-card-head > div:last-child > small{grid-column:2!important;justify-self:start}
+@media(max-width:700px){body .student-record-page .student-contact-card-head > div:last-child > small{grid-column:1!important}}
