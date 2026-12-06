@@ -221,31 +221,30 @@ body .student-detail-brand{gap:0}
 }
 
 /* ===== Prüfliste – Druck im FTG-Stil ===== */
-@page ftg-exam { size: A4 landscape; margin: 0; }
+@page ftg-exam { size: A4 portrait; margin: 0; }
 @media screen { .ftg-print { display: none !important; } }
 @media print {
-  body * { visibility: hidden !important; }
-  .ftg-print, .ftg-print * { visibility: visible !important; }
-  .ftg-print { display: block !important; position: absolute; inset: 0 auto auto 0; width: 100%; box-sizing: border-box; padding: 10mm 12mm; page: ftg-exam; color: #1f252b; font: 9.5pt/1.35 Arial, Helvetica, sans-serif; background: #fff; }
+  body:has(> .ftg-print) > :not(.ftg-print) { display: none !important; }
+  .ftg-print { display: block !important; position: static; width: 100%; box-sizing: border-box; padding: 12mm 14mm; page: ftg-exam; color: #1f252b; font: 9.5pt/1.35 Arial, Helvetica, sans-serif; background: #fff; }
   .ftg-print-head { display: flex; align-items: center; gap: 9mm; padding-bottom: 4mm; border-bottom: 1.2mm solid #cf192b; }
   .ftg-print-head img { width: 46mm; height: auto; }
   .ftg-print-head p { margin: 0 0 1mm; font-size: 8.5pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #cf192b; }
   .ftg-print-head h1 { margin: 0; font-size: 17pt; line-height: 1.15; color: #1f252b; }
   .ftg-print-head span { display: block; margin-top: 1mm; color: #5b646d; font-size: 9pt; }
-  .ftg-print-facts { display: grid; grid-template-columns: 1.5fr 1fr 1.4fr 1fr; gap: 0; margin: 5mm 0 5mm; border: .3mm solid #d4d9de; border-radius: 2mm; overflow: hidden; }
+  .ftg-print-facts { display: grid; grid-template-columns: 1.6fr .9fr 1.3fr 1fr; gap: 0; margin: 5mm 0 5mm; border: .3mm solid #d4d9de; border-radius: 2mm; overflow: hidden; }
   .ftg-print-facts div { padding: 2.4mm 3.5mm; border-right: .3mm solid #d4d9de; background: #f6f7f8; }
   .ftg-print-facts div:last-child { border-right: 0; }
   .ftg-print-facts dt { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .08em; color: #6a737c; margin: 0 0 .6mm; }
   .ftg-print-facts dd { margin: 0; font-size: 10.5pt; font-weight: 700; }
   .ftg-print table { width: 100%; border-collapse: collapse; table-layout: auto; }
   .ftg-print thead th { background: #2c333a; color: #fff; text-align: left; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2.2mm 2.5mm; border: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .ftg-print tbody td { padding: 2.4mm 2.5mm; border-bottom: .3mm solid #d4d9de; vertical-align: top; }
+  .ftg-print tbody td { padding: 2mm 2.5mm; border-bottom: .3mm solid #d4d9de; vertical-align: top; }
   .ftg-print tbody tr:nth-child(even) td { background: #f6f7f8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ftg-print tbody tr { break-inside: avoid; }
   .ftg-print td b { font-weight: 700; }
   .ftg-print td small { display: block; color: #6a737c; font-size: 7.5pt; margin-top: .5mm; }
   .ftg-print .n { width: 9mm; text-align: center; }
-  .ftg-print .t { width: 30mm; white-space: nowrap; }
+  .ftg-print .t { width: 32mm; white-space: nowrap; }
   .ftg-print .d { width: 24mm; white-space: nowrap; }
   .ftg-print .k { width: 14mm; text-align: center; font-weight: 700; }
   .ftg-print .r { width: 33mm; font-size: 8pt; line-height: 1.6; white-space: nowrap; }

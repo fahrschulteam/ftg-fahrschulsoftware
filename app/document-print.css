@@ -12,7 +12,7 @@
   @page dunning-letter { size: A4 portrait; margin: 0 !important; @bottom-right { content: none !important; } }
   @page instructor-report { size: A4 landscape; margin: 0 !important; }
   @page office-report { size: A4 landscape; margin: 0 !important; @bottom-left { content: none !important; } @bottom-right { content: none !important; } }
-  @page exam-plan { size: A4 landscape; margin: 0 !important; }
+  @page exam-plan { size: A4 portrait; margin: 0 !important; }
   @page ftgPrice { size: A4 landscape; margin: 0 !important; }
 
   @media print {

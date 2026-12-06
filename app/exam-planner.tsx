@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import ExamSlotEditor from './exam-slot-editor';
 import {arrangeSlots,slotCapacity,slotEnd,type ExamSlot} from '@/lib/exam-slots';
 import SearchableSelect from '@/components/searchable-select';
@@ -104,7 +105,8 @@ function ExamPrintList({ plan, candidates, students, vehicles }: { plan: ExamPla
   const birth = (v?: string) => v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
   const rows = [...candidates].sort((a, b) => theory ? a.position - b.position : (a.startTime || "").localeCompare(b.startTime || "") || a.position - b.position);
   const minutes = rows.reduce((sum, c) => sum + (c.durationMinutes || 0), 0);
-  return <section className="exam-print-list ftg-print">
+  if (typeof document === "undefined") return null;
+  return createPortal(<section className="exam-print-list ftg-print">
     <header className="ftg-print-head">
       <img src="/ftg-logo.jpg" alt="Fahrschulteam" />
       <div><p>Prüfliste</p><h1>{theory ? "Theorieprüfung" : "Praktische Fahrerlaubnisprüfung"}</h1><span>{plan.title !== (theory ? "Theorieprüfung" : "Praktische Prüfung") ? plan.title : ""}</span></div>
@@ -116,20 +118,18 @@ function ExamPrintList({ plan, candidates, students, vehicles }: { plan: ExamPla
       <div><dt>{theory ? "Belegt" : "Prüfungen"}</dt><dd>{theory ? `${rows.length} von ${plan.capacity} Plätzen` : `${rows.length} · ${minutes} Minuten`}</dd></div>
     </dl>
     <table>
-      <thead><tr><th className="n">Nr.</th>{!theory && <th className="t">Zeit</th>}<th>Fahrschüler</th><th className="d">Geburtsdatum</th><th className="k">Klasse</th><th>Prüfauftrag</th>{!theory && <><th>Fahrlehrer</th><th>Fahrzeug</th></>}<th className="r">Ergebnis</th></tr></thead>
-      <tbody>{rows.map((c, i) => { const st = students.get(c.studentId); const car = vehicles.find((v) => v.plate === c.vehicle); return <tr key={c.id}>
+      <thead><tr><th className="n">Nr.</th>{!theory && <th className="t">Zeit</th>}<th>Fahrschüler</th><th className="d">Geburtsdatum</th><th className="k">Klasse</th>{!theory && <th>Fahrlehrer</th>}</tr></thead>
+      <tbody>{rows.map((c, i) => { const st = students.get(c.studentId); return <tr key={c.id}>
         <td className="n">{i + 1}</td>
         {!theory && <td className="t"><b>{c.startTime || "—"}</b>{end(c.startTime, c.durationMinutes) && <small>bis {end(c.startTime, c.durationMinutes)} · {c.durationMinutes} Min.</small>}</td>}
         <td><b>{st ? `${st.lastName}, ${st.firstName}` : "—"}</b>{st?.studentNo && <small>Nr. {st.studentNo}</small>}</td>
         <td className="d">{birth(st?.birthDate) || "—"}</td>
         <td className="k">{c.licenseClass}</td>
-        <td>{String(st?.data?.applicationNo || "").trim() || "—"}</td>
-        {!theory && <><td>{c.instructor || "—"}</td><td>{c.vehicle || "—"}{car && <small>{car.brand} {car.model}</small>}</td></>}
-        <td className="r"><span className="box" /> bestanden<br /><span className="box" /> nicht bestanden</td>
+        {!theory && <td>{c.instructor || "—"}</td>}
       </tr>; })}</tbody>
     </table>
     {plan.note && <p className="ftg-print-note"><b>Hinweis:</b> {plan.note}</p>}
     <div className="ftg-print-sign"><div><span />Ort, Datum</div><div><span />Unterschrift Fahrschule</div><div><span />Unterschrift Prüfer/in</div></div>
     <footer className="ftg-print-foot">Fahrschulteam · Rheiner Str. 158 · 49809 Lingen (Ems) · Tel. 0591 51403 · lingen@fahrschulteam.info · www.fahrschulteam.info<span>Erstellt am {new Date().toLocaleDateString("de-DE")}</span></footer>
-  </section>;
+  </section>, document.body);
 }
