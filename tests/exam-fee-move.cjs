@@ -19,5 +19,15 @@ const fees=()=>sql.prepare("select count(*) n from service_entries where kind='p
  assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
  assert.equal(sql.prepare("select plan_id from exam_plan_candidates where id=?").get(c).plan_id,'p2');assert.equal(fees(),1,'Entgelt bleibt beim Verschieben');
  r=await candRoute.DELETE(new Request('https://t'),{params:Promise.resolve({id:'p2',candidateId:c})});assert.equal(r.status,200);assert.equal(fees(),0,'Entgelt weg beim Entfernen');
+ // Fahrlehrer zuordnen => sofort zeitgenau im Kalender
+ await booking.bookExam('p1',['s1']);const c2=sql.prepare("select * from exam_plan_candidates").get();
+ const put=(b)=>candRoute.PUT(new Request('https://t',{method:'PUT',body:JSON.stringify(b)}),{params:Promise.resolve({id:'p1',candidateId:c2.id})});
+ r=await put({...{licenseClass:c2.license_class,startTime:c2.start_time,durationMinutes:c2.duration_minutes,instructor:'Thorsten Gels',vehicle:'EL-JQ 22',examResult:'ausstehend'}});
+ assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
+ const ap=sql.prepare("select appointment_date,start_time,end_time,instructor from appointments").get();
+ assert.deepEqual({...ap},{appointment_date:'2099-01-10',start_time:'08:00',end_time:'08:55',instructor:'Thorsten Gels'});
+ assert.equal(fees(),1,'kein doppeltes Entgelt durch Kalendertermin');
+ r=await candRoute.DELETE(new Request('https://t'),{params:Promise.resolve({id:'p1',candidateId:c2.id})});assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
+ assert.equal(sql.prepare("select count(*) n from appointments").get().n,0);assert.equal(fees(),0);
  console.log('exam-fee-move ok');
 })().catch(e=>{console.error(e);process.exit(1)});
