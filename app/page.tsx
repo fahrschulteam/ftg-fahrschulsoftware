@@ -7744,6 +7744,17 @@ function OpenItemsView({
     (sum, invoice) => sum + (invoice.openCents ?? invoice.grossAmountCents),
     0,
   );
+  // Klick auf eine Kachel zeigt die passenden Rechnungen darunter.
+  const [view, setView] = useState<"betrag" | "alle" | "ueberfaellig">("alle");
+  const openOf = (invoice: Invoice) => invoice.openCents ?? invoice.grossAmountCents;
+  const shown = (view === "ueberfaellig" ? overdue : items).slice().sort((a, b) =>
+    view === "betrag" ? openOf(b) - openOf(a) : (a.dueDate || "").localeCompare(b.dueDate || ""),
+  );
+  const listRef = useRef<HTMLElement>(null);
+  function choose(next: typeof view) {
+    setView(next);
+    requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
   return (
     <>
       <div className="core-stats three">
@@ -7755,28 +7766,45 @@ function OpenItemsView({
           })}
           label="Offene Forderungen"
           tone="red"
+          onClick={() => choose("betrag")}
         />
         <Stat
           icon={<FileText />}
           value={items.length}
           label="Offene Rechnungen"
           tone="slate"
+          onClick={() => choose("alle")}
         />
         <Stat
           icon={<CircleAlert />}
           value={overdue.length}
           label="Überfällig"
           tone="amber"
+          onClick={() => choose("ueberfaellig")}
         />
       </div>
-      <section className="core-card">
+      <section className="core-card" ref={listRef}>
+        <div className="open-items-title">
+          <h3>
+            {view === "ueberfaellig"
+              ? `Überfällige Rechnungen (${overdue.length})`
+              : view === "betrag"
+                ? `Offene Forderungen nach Betrag (${items.length})`
+                : `Offene Rechnungen nach Fälligkeit (${items.length})`}
+          </h3>
+          {view === "ueberfaellig" && (
+            <button type="button" className="secondary-button" onClick={() => setView("alle")}>
+              Alle offenen anzeigen
+            </button>
+          )}
+        </div>
         <div className="finance-table-head open-head">
           <span>Rechnung</span>
           <span>Empfänger</span>
           <span>Fälligkeit</span>
           <span>Offener Betrag</span>
         </div>
-        {items.map((invoice) => (
+        {shown.map((invoice) => (
           <button
             className={`finance-row open-row finance-row-button ${invoice.dueDate < today ? "finance-overdue" : ""}`}
             key={invoice.id}
