@@ -40,7 +40,7 @@ export async function setReceiptAccess(db:D1Database,staffId:string,enabled:bool
  const staff=await db.prepare('SELECT id FROM staff_members WHERE id=?').bind(staffId).first();if(!staff)throw new UserError('Mitarbeiter nicht gefunden.',404);
  await db.batch([db.prepare('INSERT INTO receipt_access(staff_id,enabled,updated_at) VALUES(?,?,?) ON CONFLICT(staff_id) DO UPDATE SET enabled=excluded.enabled,updated_at=excluded.updated_at').bind(staffId,enabled?1:0,new Date().toISOString()),db.prepare('DELETE FROM receipt_pairings WHERE staff_id=?').bind(staffId),db.prepare('DELETE FROM receipt_devices WHERE staff_id=?').bind(staffId)]);
 }
-export async function submitEmployeeReceipt(db:D1Database,bucket:R2Bucket,person:Person,file:File){
+export async function submitEmployeeReceipt(db:D1Database,bucket:R2Bucket,person:Person,file:File,original?:File){
  if(!(file instanceof File)||!file.size||file.size>10*1024*1024)throw new UserError('Bitte einen Beleg mit höchstens 10 MB auswählen.',413);
  const bytes=await file.arrayBuffer(),mime=sniffMime(new Uint8Array(bytes)),sha=await receiptHash(bytes);
  const id=crypto.randomUUID(),submissionId=crypto.randomUUID(),now=new Date().toISOString(),filename=file.name.replace(/[\r\n\x00-\x1f]/g,'').slice(0,200)||'Beleg';
@@ -49,7 +49,8 @@ export async function submitEmployeeReceipt(db:D1Database,bucket:R2Bucket,person
  let receiptId:string|undefined,keptSource=false;
  try{
   await bucket.put(id,bytes,{httpMetadata:{contentType:mime}});
-  await bucket.put(sourceKey,bytes,{httpMetadata:{contentType:mime}});
+  /* Unbearbeitetes Handyfoto als Original sichern, wenn die App den Beleg bereinigt hat */
+  if(original){const ob=await original.arrayBuffer();await bucket.put(sourceKey,ob,{httpMetadata:{contentType:sniffMime(new Uint8Array(ob))}});}else await bucket.put(sourceKey,bytes,{httpMetadata:{contentType:mime}});
   const results=await db.batch([
    db.prepare(`INSERT INTO ftg_receipts(id,owner,filename,mime,sha,data,created_at) SELECT ?,'office',?,?,?,?,? WHERE ${eligible} ON CONFLICT(owner,sha) DO NOTHING`).bind(id,filename,mime,sha,JSON.stringify(emptyData),now,person.staff_id),
    db.prepare(`INSERT INTO receipt_submissions(id,receipt_id,staff_id,submitted_by,filename,created_at,source_key,source_mime,source_sha) SELECT ?,r.id,?,?,?,?,?,?,? FROM ftg_receipts r WHERE r.owner='office' AND r.sha=? AND ${eligible} ON CONFLICT(receipt_id,staff_id) DO NOTHING`).bind(submissionId,person.staff_id,`${person.first_name} ${person.last_name}`.trim(),filename,now,sourceKey,mime,sha,sha,person.staff_id),

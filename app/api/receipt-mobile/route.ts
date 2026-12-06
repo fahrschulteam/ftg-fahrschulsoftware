@@ -25,9 +25,9 @@ async function handle(request:Request){try{
   const token=request.headers.get('cookie')!.split(';').map(x=>x.trim()).find(x=>x.startsWith(receiptCookie+'='))!.slice(receiptCookie.length+1);await db.prepare('DELETE FROM receipt_devices WHERE token_hash=?').bind(await receiptHash(token)).run();return receiptJson({ok:true},200,{'Set-Cookie':receiptSessionCookie('')});
  }
  if(action==='upload'&&request.method==='POST'){
-  if(Number(request.headers.get('content-length'))>11*1024*1024)throw new UserError('Der Beleg darf höchstens 10 MB groß sein.',413);
-  const form=await request.formData(),file=form.get('file');if(!(file instanceof File))throw new UserError('Bitte einen Beleg auswählen.');
-  const result=await submitEmployeeReceipt(db,env.DOCUMENTS,person,file);return receiptJson(result,201);
+  if(Number(request.headers.get('content-length'))>22*1024*1024)throw new UserError('Der Beleg darf höchstens 10 MB groß sein.',413);
+  const form=await request.formData(),file=form.get('file'),original=form.get('original');if(!(file instanceof File))throw new UserError('Bitte einen Beleg auswählen.');
+  const result=await submitEmployeeReceipt(db,env.DOCUMENTS,person,file,original instanceof File&&original.size&&original.size<=10*1024*1024?original:undefined);return receiptJson(result,201);
  }
  throw new UserError('Aktion nicht verfügbar.',405);
 }catch(e){return receiptFailure(e);}}

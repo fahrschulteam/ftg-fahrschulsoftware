@@ -18,13 +18,15 @@ async function handle(request:Request){try{
  const {db,bucket,keyEnv}=runtime();const owner='office';const parts=new URL(request.url).pathname.split('/').filter(Boolean).slice(2);const [id,action]=parts;
  if(!id&&request.method==='GET'){const rows=await db.prepare(`SELECT r.*, ${receiptDatevColumn},${scanColumn}, (SELECT group_concat(s.submitted_by, ', ') FROM receipt_submissions s WHERE s.receipt_id=r.id) AS submitted_by FROM ftg_receipts r WHERE r.owner=? ORDER BY r.created_at DESC LIMIT 1000`).bind(owner).all<Row>();return json({receipts:rows.results.map(view)});}
  if(!id&&request.method==='POST'){
-  if(Number(request.headers.get('content-length'))>11*1024*1024)throw new UserError('Der Beleg darf höchstens 10 MB groß sein.',413);
+  if(Number(request.headers.get('content-length'))>22*1024*1024)throw new UserError('Der Beleg darf höchstens 10 MB groß sein.',413);
   const form=await request.formData();const file=form.get('file');if(!(file instanceof File)||!file.size||file.size>10*1024*1024)throw new UserError('Bitte einen Beleg bis 10 MB auswählen.');
   const imported=form.get('metadata');const initial=typeof imported==='string'?validateData(JSON.parse(imported)):emptyData;
   const bytes=await file.arrayBuffer(),mime=sniffMime(new Uint8Array(bytes));const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   const existing=await db.prepare('SELECT * FROM ftg_receipts WHERE owner=? AND sha=?').bind(owner,sha).first<Row>();if(existing)return json({receipt:view(existing),duplicate:true});
   const rid=crypto.randomUUID(),filename=file.name.replace(/[\r\n\x00-\x1f]/g,'').slice(0,200)||'Beleg',now=new Date().toISOString();
   await bucket.put(rid,bytes,{httpMetadata:{contentType:mime}});
+  /* Unbearbeitetes Handyfoto zusätzlich aufbewahren, wenn die App den Beleg automatisch bereinigt hat */
+  const originalPhoto=form.get('original');if(originalPhoto instanceof File&&originalPhoto.size&&originalPhoto.size<=10*1024*1024){const ob=await originalPhoto.arrayBuffer();await bucket.put(rid+'/original',ob,{httpMetadata:{contentType:sniffMime(new Uint8Array(ob))}});}
   try{await db.batch([db.prepare('INSERT INTO ftg_receipts(id,owner,filename,mime,sha,data,created_at) VALUES(?,?,?,?,?,?,?)').bind(rid,owner,filename,mime,sha,JSON.stringify(initial),now),db.prepare('INSERT INTO ftg_receipt_events(id,receipt_id,owner,action,data,created_at) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),rid,owner,'uploaded',JSON.stringify({sha,filename}),now)]);}catch(error){await bucket.delete(rid);const race=await db.prepare('SELECT * FROM ftg_receipts WHERE owner=? AND sha=?').bind(owner,sha).first<Row>();if(race)return json({receipt:view(race),duplicate:true});throw error;}
   return json({receipt:view((await db.prepare(`SELECT r.*,${receiptDatevColumn},${scanColumn} FROM ftg_receipts r WHERE r.id=? AND r.owner=?`).bind(rid,owner).first<Row>())!)},201);
  }
@@ -35,13 +37,22 @@ async function handle(request:Request){try{
  if(action==='scan-archive'&&request.method==='GET'){const scan=scanSummary(await readScanRow(db,id)),archiveId=new URL(request.url).searchParams.get('archiveId')||scan.archiveId;if(!archiveId)throw new UserError('Noch kein Archivpaket vorhanden.',404);const zip=await verifiedScanArchive(db,bucket,archiveId,id);return new Response(zip,{headers:{'Content-Type':'application/zip','Content-Disposition':`attachment; filename="FTG-Scanarchiv-${id.slice(0,8)}.zip"`,'Cache-Control':'private, no-store'}});}
  if(action==='datev-status'&&request.method==='GET'){const events=await db.prepare("SELECT action,data,created_at AS at FROM ftg_receipt_events WHERE receipt_id=? AND owner=? AND action IN ('datev_received','datev_corrected') ORDER BY rowid DESC LIMIT 30").bind(id,owner).all<{action:string;data:string;at:string}>();return json({history:events.results.map(e=>({...e,data:JSON.parse(e.data)}))});}
  if(action==='datev-status'&&request.method==='POST'){const raw=await request.json() as Record<string,unknown>;await recordReceiptDatev(db,id,raw,user.email);return json({receipt:view((await db.prepare(`SELECT r.*,${receiptDatevColumn},${scanColumn} FROM ftg_receipts r WHERE r.id=? AND r.owner=?`).bind(id,owner).first<Row>())!)});}
- if(action==='file'&&request.method==='GET'){const object=await bucket.get(id);if(!object)throw new UserError('Originaldatei nicht gefunden.',404);return new Response(object.body,{headers:{'Content-Type':row.mime,'Content-Disposition':`${new URL(request.url).searchParams.has('download')?'attachment':'inline'}; filename*=UTF-8''${encodeURIComponent(row.filename)}`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox"}});}
+ if(action==='file'&&request.method==='GET'){const variant=new URL(request.url).searchParams.get('variant');const key=variant==='clean'?id+'/clean':variant==='original'?id+'/original':id;let object=await bucket.get(key);if(!object&&variant==='original')object=await bucket.get(id);else if(!object&&variant)throw new UserError('Diese Fassung ist nicht vorhanden.',404);if(object&&variant)return new Response(object.body,{headers:{'Content-Type':object.httpMetadata?.contentType||'image/jpeg','Content-Disposition':'inline','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':'sandbox'}});if(!object)throw new UserError('Originaldatei nicht gefunden.',404);return new Response(object.body,{headers:{'Content-Type':row.mime,'Content-Disposition':`${new URL(request.url).searchParams.has('download')?'attachment':'inline'}; filename*=UTF-8''${encodeURIComponent(row.filename)}`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox"}});}
+ if(action==='clean'&&request.method==='POST'){
+  /* Bereinigte Ansicht (Hintergrund entfernt) zusätzlich speichern. Die gespeicherte Belegdatei bleibt unverändert – auch bei geprüften Belegen. */
+  const form=await request.formData();const file=form.get('file');if(!(file instanceof File)||!file.size||file.size>10*1024*1024)throw new UserError('Die bereinigte Ansicht darf höchstens 10 MB groß sein.');
+  const bytes=await file.arrayBuffer(),mime=sniffMime(new Uint8Array(bytes));if(!mime.startsWith('image/'))throw new UserError('Bitte ein Bild senden.');
+  await bucket.put(id+'/clean',bytes,{httpMetadata:{contentType:mime}});
+  await db.prepare('INSERT INTO ftg_receipt_events(id,receipt_id,owner,action,data,created_at) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),id,owner,'cleaned_view',JSON.stringify({bytes:bytes.byteLength}),new Date().toISOString()).run();
+  return json({cleaned:true});
+ }
  if(action==='replace'&&request.method==='POST'){
   if(row.status!=='draft')throw new UserError('Nur ein ungeprüfter Entwurf kann neu zugeschnitten werden.',409);
   const form=await request.formData();const file=form.get('file');const revision=Number(form.get('revision'));if(revision!==row.revision)throw new UserError('Der Beleg wurde zwischenzeitlich geändert. Bitte neu laden.',409);
   if(!(file instanceof File)||!file.size||file.size>10*1024*1024)throw new UserError('Der zugeschnittene Beleg darf höchstens 10 MB groß sein.');
   const bytes=await file.arrayBuffer(),mime=sniffMime(new Uint8Array(bytes));const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   const duplicate=await db.prepare('SELECT id FROM ftg_receipts WHERE owner=? AND sha=? AND id<>?').bind(owner,sha,id).first<{id:string}>();if(duplicate)throw new UserError('Dieser zugeschnittene Beleg ist bereits vorhanden.',409);
+  if(!await bucket.head(id+'/original')){const previous=await bucket.get(id);if(previous)await bucket.put(id+'/original',await previous.arrayBuffer(),{httpMetadata:{contentType:row.mime}});}
   const filename=file.name.replace(/[\r\n\x00-\x1f]/g,'').slice(0,200)||'Beleg.jpg',now=new Date().toISOString();await bucket.put(id,bytes,{httpMetadata:{contentType:mime}});
   const results=await db.batch([db.prepare('INSERT INTO ftg_receipt_events(id,receipt_id,owner,action,data,created_at) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),id,owner,'recropped',JSON.stringify({sha,filename}),now),db.prepare('UPDATE ftg_receipts SET filename=?,mime=?,sha=?,revision=revision+1 WHERE id=? AND owner=? AND revision=? AND status=?').bind(filename,mime,sha,id,owner,revision,'draft')]);
   if(!results[1].meta.changes)throw new UserError('Der Beleg wurde inzwischen geändert. Bitte neu laden.',409);return json({receipt:view((await db.prepare(`SELECT r.*,${receiptDatevColumn},${scanColumn} FROM ftg_receipts r WHERE r.id=? AND r.owner=?`).bind(id,owner).first<Row>())!)});
@@ -53,7 +64,7 @@ async function handle(request:Request){try{
   const originals=await db.prepare('SELECT source_key FROM receipt_submissions WHERE receipt_id=?').bind(id).all<{source_key:string}>();
   const results=await db.batch([db.prepare('DELETE FROM receipt_submissions WHERE receipt_id=?').bind(id),db.prepare('DELETE FROM ftg_receipt_events WHERE receipt_id=? AND owner=?').bind(id,owner),db.prepare('DELETE FROM ftg_receipts WHERE id=? AND owner=? AND revision=? AND status=?').bind(id,owner,row.revision,'draft')]);
   if(!results[2].meta.changes)throw new UserError('Der Beleg wurde inzwischen geändert. Bitte neu laden.',409);
-  await bucket.delete(id);for(const original of originals.results){if(original.source_key)await bucket.delete(original.source_key);}return json({deleted:true});
+  await bucket.delete([id,id+'/original',id+'/clean']);for(const original of originals.results){if(original.source_key)await bucket.delete(original.source_key);}return json({deleted:true});
  }
  if(row.status==='booked')throw new UserError('Dieser Beleg ist bereits im Kassenbuch.',409);
  if(row.status==='confirmed')throw new UserError('Dieser Beleg ist bereits bestätigt und kann nicht überschrieben werden.',409);
