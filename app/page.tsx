@@ -991,8 +991,9 @@ export default function Home() {
   return (
     <main className="core-app" data-workspace={view}>
       <aside className="core-sidebar">
-        <div className="core-brand">
-          <p>Verwaltung<span className="workspace-brand-caption">Fahrschule</span></p>
+        <div className="core-brand core-brand-logo">
+          <img src="/ftg-logo.jpg" alt="Fahrschulteam" />
+          <p>Verwaltung</p>
         </div>
         <nav className="core-nav" aria-label="Hauptnavigation"><span className="workspace-nav-label">Arbeitsbereiche</span>
           <NavButton
