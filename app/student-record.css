@@ -192,17 +192,20 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: .65rem;
-  padding: .6rem 1rem;
+  gap: .45rem;
+  padding: .2rem .75rem;
+  min-height: 0;
+  font-size: .875rem;
   background: #fff;
   color: #242a30;
   border-bottom: 1px solid #d5d8dd;
   box-shadow: inset 3px 0 #b51c30;
 }
-.student-scroll-context strong {overflow-wrap:anywhere;line-height:1.2}
-.student-scroll-context span {margin-left:auto;font-size:.875rem;white-space:nowrap;color:#505964}
-body .student-record-page .student-record-nav {top:3.6rem}
-.student-record-page .student-record-section {scroll-margin-top:4rem}
+.student-scroll-context strong {overflow-wrap:anywhere;line-height:1.2;font-size:.875rem}
+.student-scroll-context svg {width:14px;height:14px}
+.student-scroll-context span {margin-left:auto;font-size:.8rem;white-space:nowrap;color:#505964}
+body .student-record-page .student-record-nav {top:2.4rem}
+.student-record-page .student-record-section {scroll-margin-top:2.8rem}
 @media print {.student-scroll-context {display:none}}
 
 .student-record-page .service-row button.service-icon-button {
