@@ -193,3 +193,45 @@ body .student-record-page .student-record-section :is(.secondary-button,.primary
 body .student-record-page .student-record-section > .student-tab-content > p{font-size:14px!important}
 body .student-record-page .student-record-section .service-table-head,body .student-record-page .student-record-section .service-table-head *{font-size:12.5px!important;font-weight:600!important;color:#4b5563!important}
 body .student-record-page .student-record-section .service-table-head{background:#f6f7f9!important;border-bottom:1px solid #e5e7eb!important}
+
+/* ===== Ganze App: einheitliche Schrift-Stufen wie in der Schülerakte =====
+   12 px Hinweise · 13 px Tabellen/Listen · 14 px Text · 15 px Kartenüberschrift · 18 px Bereichsüberschrift · 20 px Kennzahl · 22 px Seitentitel
+   Stärken: 400 normal · 600 halbfett · 700 fett. Schriftart überall Arial. */
+body .core-content{font-size:14px}
+body .core-content :is(small,time){font-size:12px!important}
+body .core-content :is(strong,b){font-weight:700!important}
+body .core-content :is(h2,h3){font-size:15px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.3!important}
+body .core-content :is(.dashboard-command,.settings-section-copy,.finance-workspace-head) h2{font-size:18px!important}
+body .core-content table thead th{font-size:12.5px!important;font-weight:600!important;color:#4b5563!important;background:#f6f7f9!important}
+body .core-content table tbody td{font-size:13px!important}
+body .core-content .core-status{font-size:11.5px!important;font-weight:700!important}
+body .core-content .avatar-box{font-size:12px!important;font-weight:700!important}
+/* Kennzahlen */
+body .core-content :is(.core-stat strong,.owner-weekly-metrics strong,.finance-action-card strong){font-size:20px!important;font-weight:700!important}
+body .core-content .dashboard-command button strong{font-size:16px!important}
+body .core-content .dashboard-command button small,body .core-content .finance-action-card small{font-size:12px!important;font-weight:400!important}
+body .core-content .finance-action-card b{font-size:12px!important;font-weight:600!important}
+/* Listen */
+body .core-content .compact-static strong{font-size:14px!important}
+body .core-content .compact-static span:not(.core-status){font-size:12px!important}
+body .core-content .student-filter-bar > strong{font-size:16px!important}
+/* Umschalter, Reiter und kleine Knöpfe: halbfett statt extra-fett */
+body .core-content :is(.calendar-mode-switch button,.finance-main-nav button,.finance-main-nav span,.card-head button,.week-navigation button){font-weight:600!important;font-size:13px!important}
+body .core-content .finance-workspace-status{font-size:11.5px!important;font-weight:700!important}
+/* Legenden und Zusatzinfos */
+body .core-content .schedule-legend :is(span,p){font-size:12px!important;font-weight:600!important}
+body .core-content .calendar-mode-bar > span{font-size:12px!important;font-weight:400!important}
+body .core-content .week-navigation strong{font-size:14px!important}
+/* Kleine Überzeilen (Eyebrows) einheitlich */
+body .core-content :is(.settings-section-copy > span,.exam-plan-title span:not(.exam-type-mark):not(.core-status)){font-size:11px!important;font-weight:700!important;letter-spacing:.06em}
+body .core-content .exam-type-mark{font-size:12px!important;font-weight:700!important}
+body .core-content .exam-plan-fields label{font-size:12px!important;font-weight:600!important}
+body .core-content .exam-plan-summary :is(span,strong){font-size:13px!important}
+body .core-content .exam-plan-list header strong{font-size:15px!important}
+body .core-content .exam-plan-list header span{font-size:12px!important;font-weight:600!important}
+body .core-content .exam-plan-list button :is(span,small){font-size:12px!important;font-weight:400!important}
+body .core-content .core-empty span{font-size:13px!important;font-weight:400!important}
+body .core-content .student-row-main :is(span,small):not(.core-status):not(.avatar-box){font-size:12px!important}
+body .core-content .student-row-main .person-cell strong{font-size:14px!important}
+body .core-content .exam-plan-title strong{font-size:15px!important}
+body .core-content .dashboard-command :is(button,a) strong{font-size:16px!important}
