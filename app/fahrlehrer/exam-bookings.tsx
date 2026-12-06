@@ -1,14 +1,51 @@
 "use client";
 import {useEffect,useState} from 'react';
 import './exam-bookings.css';
-import { ClipboardList, RefreshCw } from 'lucide-react';
-type Plan={id:string;title:string;examDate:string;location:string;capacityMinutes:number;usedMinutes:number};
+import { ClipboardList, RefreshCw, Search, Trash2, UserPlus } from 'lucide-react';
+type Plan={id:string;examType:string;title:string;examDate:string;startTime:string;location:string;capacity:number;occupied:number;capacityMinutes:number;usedMinutes:number};
 type Candidate={id:string;planId:string;studentName:string;position:number;startTime:string;durationMinutes:number;instructor:string;vehicle:string;ownInstructor:number;examResult:string};
+type Found={id:string;firstName:string;lastName:string;studentNo:string;licenseClass:string;branch:string;examOrderReceived:boolean};
 const day=(v:string)=>new Date(v+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+const result=(v:string)=>v==='bestanden'?'Bestanden':v==='nicht_bestanden'?'Nicht bestanden':'Ausstehend';
+
 export default function DriverExamBookings({api}:{api:(path:string,init?:RequestInit)=>Promise<Response>}){
  const [plans,setPlans]=useState<Plan[]>([]),[candidates,setCandidates]=useState<Candidate[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(true);
+ const [tab,setTab]=useState<'theorie'|'praxis'>('theorie');
  async function load(){setBusy(true);try{const r=await api('/api/exam-plans');const j=await r.json() as {plans:Plan[];candidates:Candidate[];error?:string};if(!r.ok)throw Error(j.error||'Prüflisten nicht verfügbar.');setPlans(j.plans);setCandidates(j.candidates);setError('');}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  useEffect(()=>{void load();const timer=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);const visible=()=>{if(document.visibilityState==='visible')void load()};document.addEventListener('visibilitychange',visible);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',visible)}},[]);
- return <section className="driver-exams"><header className="driver-exam-tabs"><div><h2>Praktische Prüflisten</h2><span className="driver-exam-readonly">Freigegebene Termine</span></div><button type="button" aria-label="Prüflisten aktualisieren" title="Aktualisieren" disabled={busy} onClick={()=>void load()}><RefreshCw size={19} aria-hidden="true"/></button></header>{busy && !plans.length && <p className="driver-exam-empty" role="status">Prüflisten werden geladen …</p>}{error&&<p role="alert" className="core-message core-message-error">{error}</p>}
- {plans.map(plan=><article className="driver-exam-card" key={plan.id}><header><div><h2>{day(plan.examDate)}</h2><span>{plan.title} · {plan.location}</span></div><strong>{plan.usedMinutes} / {plan.capacityMinutes} Min.</strong></header><div className="driver-exam-list">{candidates.filter(c=>c.planId===plan.id).map(c=><article key={c.id} className={c.ownInstructor?'own':''}><strong>{c.startTime||'Zeit offen'}</strong><div><b>{c.instructor||'Fahrlehrer noch offen'}</b>{c.studentName&&<span>{c.studentName}</span>}<span>{c.durationMinutes} Min.</span><span>{c.examResult==='bestanden'?'Bestanden':c.examResult==='nicht_bestanden'?'Nicht bestanden':'Ausstehend'}</span></div>{!!c.ownInstructor&&<strong>Mein Termin</strong>}</article>)}</div></article>)}{!plans.length&&!busy&&!error&&<div className="driver-exam-empty"><ClipboardList size={26} aria-hidden="true"/><strong>Noch keine Prüflisten</strong><span>Freigegebene Prüfungen erscheinen hier.</span></div>}</section>;
+ const theory=plans.filter(p=>p.examType==='theoretisch'),practical=plans.filter(p=>p.examType!=='theoretisch');
+ return <section className="driver-exams">
+  <header className="driver-exam-tabs"><button type="button" className={tab==='theorie'?'active':''} onClick={()=>setTab('theorie')}>Theorieprüfung</button><button type="button" className={tab==='praxis'?'active':''} onClick={()=>setTab('praxis')}>Praktische Prüfung</button><button type="button" aria-label="Prüflisten aktualisieren" title="Aktualisieren" disabled={busy} onClick={()=>void load()}><RefreshCw size={19} aria-hidden="true"/></button></header>
+  {busy && !plans.length && <p className="driver-exam-empty" role="status">Prüflisten werden geladen …</p>}{error&&<p role="alert" className="core-message core-message-error">{error}</p>}
+  {tab==='theorie'&&<>
+   <span className="driver-exam-readonly">Schüler können eingetragen werden, sobald der Prüfauftrag vom Landkreis da ist.</span>
+   {theory.map(plan=><TheoryCard key={plan.id} plan={plan} candidates={candidates.filter(c=>c.planId===plan.id)} api={api} reload={load}/>)}
+   {!theory.length&&!busy&&!error&&<div className="driver-exam-empty"><ClipboardList size={26} aria-hidden="true"/><strong>Keine Theorieprüfungen</strong><span>Vom Büro freigegebene Termine erscheinen hier.</span></div>}
+  </>}
+  {tab==='praxis'&&<>
+   <span className="driver-exam-readonly">Nur ansehen – Eintragungen macht das Büro.</span>
+   {practical.map(plan=><article className="driver-exam-card" key={plan.id}><header><div><h2>{day(plan.examDate)}</h2><span>{plan.title} · {plan.location}</span></div><strong>{plan.usedMinutes} / {plan.capacityMinutes} Min.</strong></header><div className="driver-exam-list">{candidates.filter(c=>c.planId===plan.id).map(c=><article key={c.id} className={c.ownInstructor?'own':''}><strong>{c.startTime||'Zeit offen'}</strong><div><b>{c.instructor||'Fahrlehrer noch offen'}</b>{c.studentName&&<span>{c.studentName}</span>}<span>{c.durationMinutes} Min.</span><span>{result(c.examResult)}</span></div>{!!c.ownInstructor&&<strong>Mein Termin</strong>}</article>)}</div></article>)}
+   {!practical.length&&!busy&&!error&&<div className="driver-exam-empty"><ClipboardList size={26} aria-hidden="true"/><strong>Noch keine Prüflisten</strong><span>Freigegebene Prüfungen erscheinen hier.</span></div>}
+  </>}
+ </section>;
+}
+
+function TheoryCard({plan,candidates,api,reload}:{plan:Plan;candidates:Candidate[];api:(path:string,init?:RequestInit)=>Promise<Response>;reload:()=>Promise<void>}){
+ const free=Math.max(0,plan.capacity-plan.occupied);
+ const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[found,setFound]=useState<Found[]>([]),[message,setMessage]=useState(''),[saving,setSaving]=useState('');
+ useEffect(()=>{if(!open||query.trim().length<2){setFound([]);return;}const t=setTimeout(async()=>{try{const r=await api(`/api/mobile/theory-exam-students?query=${encodeURIComponent(query.trim())}`);const j=await r.json() as {students?:Found[]};setFound(j.students||[]);}catch{setFound([])}},300);return()=>clearTimeout(t)},[open,query]);
+ async function book(s:Found){setSaving(s.id);setMessage('');try{const r=await api('/api/mobile/theory-exam-booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({planId:plan.id,studentId:s.id})});const j=await r.json() as {error?:string};if(!r.ok)throw Error(j.error||'Eintragen nicht möglich.');setMessage(`${s.firstName} ${s.lastName} ist eingetragen.`);setQuery('');setOpen(false);await reload();}catch(e){setMessage((e as Error).message)}finally{setSaving('')}}
+ async function remove(c:Candidate){if(!confirm(`${c.studentName} wieder austragen?`))return;setSaving(c.id);setMessage('');try{const r=await api('/api/mobile/theory-exam-booking',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({planId:plan.id,candidateId:c.id})});const j=await r.json() as {error?:string};if(!r.ok)throw Error(j.error||'Austragen nicht möglich.');await reload();}catch(e){setMessage((e as Error).message)}finally{setSaving('')}}
+ return <article className="driver-exam-card">
+  <header><div><h2>{day(plan.examDate)}{plan.startTime?` · ${plan.startTime} Uhr`:''}</h2><span>{plan.title} · {plan.location||'Prüfort offen'}</span></div><strong className={free?'driver-exam-free':'driver-exam-full'}>{free} von {plan.capacity} frei</strong></header>
+  {candidates.length>0&&<div className="driver-exam-list">{candidates.map(c=><article key={c.id} className="own"><div><b>{c.studentName||'Schüler'}</b><span>{result(c.examResult)}{c.instructor?` · eingetragen von ${c.instructor}`:''}</span></div><button type="button" className="driver-exam-remove" aria-label={`${c.studentName} austragen`} title="Austragen" disabled={!!saving} onClick={()=>void remove(c)}><Trash2 size={18}/></button></article>)}</div>}
+  <div className="driver-exam-book">
+   {!open?<button type="button" className="primary-button" disabled={!free} onClick={()=>setOpen(true)}><UserPlus size={18}/> {free?'Schüler eintragen':'Ausgebucht'}</button>:<>
+    <label><span><Search size={16}/> Schüler suchen (Name oder Nummer)</span><input autoFocus className="form-control" value={query} onChange={e=>setQuery(e.target.value)} placeholder="mind. 2 Buchstaben"/></label>
+    <button type="button" className="secondary-button" onClick={()=>{setOpen(false);setQuery('')}}>Abbrechen</button>
+    <div className="driver-exam-results">{found.map(s=><button type="button" key={s.id} disabled={!s.examOrderReceived||!!saving} onClick={()=>void book(s)}><b>{s.lastName}, {s.firstName}</b><span>{s.studentNo} · Klasse {s.licenseClass} · {s.branch}</span><em className={s.examOrderReceived?'ok':'missing'}>{s.examOrderReceived?'Prüfauftrag da – antippen zum Eintragen':'Prüfauftrag fehlt noch'}</em></button>)}{query.trim().length>=2&&!found.length&&<p>Keine Treffer.</p>}</div>
+   </>}
+  </div>
+  {message&&<p className="core-message" role="status">{message}</p>}
+ </article>;
 }

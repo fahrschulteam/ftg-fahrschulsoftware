@@ -13,9 +13,10 @@ const lines = [
 ];
 const grouped = exportsObject.groupInvoiceLines(lines);
 assert.equal(grouped.length, 4);
-assert.deepEqual(grouped.map(item => item.quantity), [2, 1, 3, 1]);
-assert.equal(grouped[0].taxCents, 0, 'must preserve tax rounding per original line');
-assert.equal(grouped[2].grossCents, 3 * 8330);
+// Feste Reihenfolge: Lehrmaterial vor Übungsfahrt vor Überlandfahrt.
+assert.deepEqual(grouped.map(item => item.quantity), [1, 2, 1, 3]);
+assert.equal(grouped[1].taxCents, 0, 'must preserve tax rounding per original line');
+assert.equal(grouped[3].grossCents, 3 * 8330);
 assert.equal(grouped.reduce((sum, item) => sum + item.netCents, 0), lines.reduce((sum, item) => sum + Math.round(item.quantity * item.unitPriceCents), 0));
 assert.equal(grouped.reduce((sum, item) => sum + item.taxCents, 0), lines.reduce((sum, item) => sum + Math.round(item.quantity * item.unitPriceCents * item.taxRate / 100), 0));
 console.log('Invoice grouping preserves counts, prices and tax totals.');

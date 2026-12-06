@@ -242,3 +242,8 @@ body .exam-plan-actions .exam-day-delete:hover:enabled { background:#fbecee; }
  body .exam-slots .exam-slot-tools{justify-self:end;width:188px;gap:6px}
 }
 body .exam-slots .exam-slot-tools .secondary-button{height:30px;min-height:30px;padding:0 8px;font-size:12px}
+/* Prüfungsart beim Anlegen wählen */
+body .exam-type-switch{display:inline-flex;gap:4px;padding:4px;margin-bottom:12px;border:1px solid #c8cdd2;border-radius:10px;background:#f1f3f5}
+body .exam-type-switch button{border:0;background:transparent;padding:8px 14px;border-radius:7px;font-weight:700;color:#4d5660;cursor:pointer}
+body .exam-type-switch button.active{background:#b92922;color:#fff}
+body .exam-order-ok{color:#137642;font-weight:700}body .exam-order-missing{color:#a51420;font-weight:700}

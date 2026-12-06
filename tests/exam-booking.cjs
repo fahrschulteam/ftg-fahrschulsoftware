@@ -19,16 +19,16 @@ const insertPlan=(id,type,capacity,minutes,published=1)=>sql.prepare("INSERT INT
 (async()=>{
  sql.exec("INSERT INTO staff_members(id,employee_no,first_name,last_name,role,status) VALUES('teacher','T1','Test','Teacher','Fahrlehrer','aktiv')");
  for(const id of ['a','b','c','other']){sql.prepare("INSERT INTO students(id,student_no,first_name,last_name,license_class,status,data) VALUES(?,?,?,'Muster','B','aktiv','{}')").run(id,id,id);if(id!=='other')sql.prepare("INSERT INTO student_instructors(id,student_id,staff_id,created_at) VALUES(?,?,'teacher',?)").run(id,id,today);}
- insertPlan('theory','theoretisch',1,0);await assert.rejects(()=>bookExam('theory',['a']));
+ insertPlan('theory','theoretisch',1,0);assert.equal((await bookExam('theory',['a'])).assigned,1);await assert.rejects(()=>bookExam('theory',['b']),/Plätze/);
  insertPlan('race','praktisch',1,55);
  const result=await Promise.allSettled([bookExam('race',['a']),bookExam('race',['b'])]);assert.equal(result.filter(r=>r.status==='fulfilled').length,1);
- const booked=sql.prepare("SELECT student_id id FROM exam_plan_candidates WHERE plan_id='race'").get().id;assert.equal((await bookExam('race',[booked])).assigned,0);assert.equal(sql.prepare("SELECT COUNT(*) n FROM service_entries").get().n,1,'one immediate fee, replay does not duplicate');
+ const booked=sql.prepare("SELECT student_id id FROM exam_plan_candidates WHERE plan_id='race'").get().id;assert.equal((await bookExam('race',[booked])).assigned,0);assert.equal(sql.prepare("SELECT COUNT(*) n FROM service_entries WHERE kind='praxispruefung'").get().n,1,'one immediate fee, replay does not duplicate');
  insertPlan('batch','praktisch',1,55);await assert.rejects(()=>bookExam('batch',['a','b']));assert.equal(sql.prepare("SELECT COUNT(*) n FROM exam_plan_candidates WHERE plan_id='batch'").get().n,0);
  insertPlan('hidden','praktisch',5,110,0);
  insertPlan('practice','praktisch',1,110);await bookExam('practice',['a','b']);assert.equal(sql.prepare("SELECT COUNT(*) n FROM exam_plan_candidates WHERE plan_id='practice'").get().n,2);await assert.rejects(()=>bookExam('practice',['c']));
  const rows=sql.prepare("SELECT id,start_time startTime FROM exam_plan_candidates WHERE plan_id='practice' ORDER BY position").all();assert.deepEqual(rows.map(r=>r.startTime),['08:00','08:55']);await scheduleExam('practice',rows.map(r=>r.id).reverse());assert.equal(sql.prepare('SELECT start_time t FROM exam_plan_candidates WHERE id=?').get(rows[1].id).t,'08:00');
  assert.throws(()=>sql.prepare("UPDATE exam_plans SET capacity_minutes=55 WHERE id='practice'").run());
- const view=await driverExamPlans(teacher);assert.ok(view.plans.some(p=>p.id==='practice'));assert.ok(!view.plans.some(p=>['hidden','theory'].includes(p.id)));assert.equal(view.plans.find(p=>p.id==='practice').usedMinutes,110);
+ const view=await driverExamPlans(teacher);assert.ok(view.plans.some(p=>p.id==='practice'));assert.ok(!view.plans.some(p=>p.id==='hidden'));assert.ok(view.plans.some(p=>p.id==='theory'),'Theorieprüfungen sind für Fahrlehrer sichtbar');assert.equal(view.plans.find(p=>p.id==='practice').usedMinutes,110);
  // Office preview is read-only and uses the selected teacher's normal data scope.
  const previewRoute=load('app/api/app-preview/driver/route.ts');
  assert.equal((await previewRoute.GET(new Request('https://test/api/app-preview/driver?staffId=teacher&path=session'))).status,403);

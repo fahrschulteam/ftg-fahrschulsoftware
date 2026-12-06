@@ -13,6 +13,7 @@ export async function bookExam(planId:string,rawIds:unknown,slotId?:string){
  const ids=Array.from(new Set(Array.isArray(rawIds)?rawIds.filter((id):id is string=>typeof id==='string'&&id.length<=80):[]));
  if(!ids.length||ids.length>100)throw Error('Bitte 1 bis 100 Fahrschüler auswählen.');
  const db=rawDb();const plan=await db.prepare('SELECT * FROM exam_plans WHERE id=?').bind(planId).first<any>();
+ if(plan?.exam_type==='theoretisch'&&plan.status!=='abgeschlossen')return bookTheory(plan,ids,{});
  if(!plan||plan.exam_type!=='praktisch'||plan.status==='abgeschlossen')throw Error('Diese Planung ist nicht mehr buchbar.');
  if(JSON.parse(plan.slots||'[]').length)return bookSlots(plan,ids,slotId);
  const statements=[];let skipped=0;
@@ -42,17 +43,45 @@ export async function bookExam(planId:string,rawIds:unknown,slotId?:string){
  if(!assigned)throw Error('Die Freigabe oder Schülerzuordnung wurde inzwischen geändert. Bitte aktualisieren.');
  return{ok:true,assigned,skipped:ids.length-assigned};
 }
+// Prüfauftrag vom Landkreis ist zurück, sobald die Prüfauftragsnummer in den Stammdaten steht.
+export function examOrderReceived(data:unknown){return Boolean(String((data as Record<string,unknown>)?.applicationNo||'').trim());}
+
+// Theorieprüfung buchen (Büro und Fahrlehrer-App). Die Platzzahl prüft zusätzlich der Datenbank-Trigger.
+export async function bookTheory(plan:any,ids:string[],opts:{requireExamOrder?:boolean;bookedBy?:string}){
+ const db=rawDb();const statements=[];let skipped=0;const missing:string[]=[];
+ if(plan.exam_date<examToday())throw Error('Dieser Prüfungstag liegt in der Vergangenheit.');
+ const taken=(await db.prepare('SELECT COUNT(*) AS n FROM exam_plan_candidates WHERE plan_id=?').bind(plan.id).first<{n:number}>())?.n??0;
+ for(const id of ids){
+  const s=await db.prepare('SELECT id,first_name,last_name,license_class,data,status FROM students WHERE id=?').bind(id).first<any>();
+  if(!s||s.status==='archiviert')throw Error('Fahrschüler nicht verfügbar.');
+  let data:Record<string,unknown>={};try{data=JSON.parse(s.data||'{}')}catch{}
+  if(opts.requireExamOrder&&!examOrderReceived(data)){missing.push(`${s.first_name} ${s.last_name}`);continue;}
+  if(await db.prepare('SELECT id FROM exam_plan_candidates WHERE plan_id=? AND student_id=?').bind(plan.id,id).first()){skipped++;continue;}
+  const licenseClass=plan.license_class==='alle'?s.license_class:plan.license_class;
+  const now=new Date().toISOString(),candidateId=crypto.randomUUID();const price=await resolvePrice(licenseClass,'theoriepruefung',id,examToday());
+  statements.push(db.prepare(`INSERT INTO exam_plan_candidates(id,plan_id,student_id,license_class,position,start_time,duration_minutes,instructor,vehicle,start_odometer,end_odometer,exam_result,created_at,updated_at)
+   VALUES (?,?,?,?,(SELECT COALESCE(MAX(position),0)+1 FROM exam_plan_candidates WHERE plan_id=?),?,0,?,'',0,0,'ausstehend',?,?)`).bind(candidateId,plan.id,id,licenseClass,plan.id,plan.start_time||'',opts.bookedBy||'',now,now));
+  statements.push(db.prepare(`INSERT INTO service_entries(id,student_id,kind,description,service_date,quantity,unit_price_cents,tax_rate,status,source,note,created_at,updated_at)
+   VALUES (?,?,'theoriepruefung','Vorstellung Theorieprüfung',?,1,?,?,'offen','Prüfungsplanung',?,?,?)`).bind('exam-fee-'+candidateId,id,examToday(),price.unitPriceCents,price.taxRate,price.note,now,now));
+ }
+ if(missing.length)throw Error(`Prüfauftrag fehlt noch bei: ${missing.join(', ')}. Eintragen geht erst, wenn der Antrag vom Landkreis zurück ist (Prüfauftragsnummer in den Stammdaten).`);
+ if(taken+statements.length/2>plan.capacity)throw Error(`Nicht genug freie Plätze: noch ${Math.max(0,plan.capacity-taken)} frei.`);
+ if(!statements.length)return{ok:true,assigned:0,skipped};
+ await db.batch(statements);
+ return{ok:true,assigned:statements.length/2,skipped};
+}
+
 export async function driverExamPlans(driver:{id:string;name:string}){
  const db=rawDb();const plans=(await db.prepare(`SELECT p.id,p.exam_type AS examType,p.title,p.exam_date AS examDate,p.start_time AS startTime,p.location,p.license_class AS licenseClass,p.capacity,p.capacity_minutes AS capacityMinutes,p.status,
  (SELECT COUNT(*) FROM exam_plan_candidates c WHERE c.plan_id=p.id) AS occupied,
  (SELECT COALESCE(SUM(duration_minutes),0) FROM exam_plan_candidates c WHERE c.plan_id=p.id) AS usedMinutes
- FROM exam_plans p WHERE p.published=1 AND p.exam_type='praktisch' AND p.exam_date>=? ORDER BY p.exam_date,p.start_time`).bind(examToday()).all()).results;
+ FROM exam_plans p WHERE p.published=1 AND p.exam_type IN ('praktisch','theoretisch') AND p.exam_date>=? ORDER BY p.exam_date,p.start_time`).bind(examToday()).all()).results;
  const candidates=(await db.prepare(`SELECT c.id,c.plan_id AS planId,c.student_id AS studentId,c.license_class AS licenseClass,c.position,c.start_time AS startTime,c.duration_minutes AS durationMinutes,c.instructor,c.vehicle,c.exam_result AS examResult,
  CASE WHEN c.instructor=? OR EXISTS(SELECT 1 FROM student_instructors si WHERE si.staff_id=? AND si.student_id=c.student_id) THEN s.last_name||', '||s.first_name ELSE '' END AS studentName,
  CASE WHEN c.instructor=? THEN 1 ELSE 0 END AS ownInstructor
  FROM exam_plan_candidates c JOIN exam_plans p ON p.id=c.plan_id JOIN students s ON s.id=c.student_id
- WHERE p.published=1 AND p.exam_type='praktisch' AND p.exam_date>=? AND (p.exam_type='praktisch' OR EXISTS(SELECT 1 FROM student_instructors si WHERE si.staff_id=? AND si.student_id=c.student_id))
- ORDER BY c.plan_id,c.position`).bind(driver.name,driver.id,driver.name,examToday(),driver.id).all()).results;
+ WHERE p.published=1 AND p.exam_type IN ('praktisch','theoretisch') AND p.exam_date>=? AND (p.exam_type='praktisch' OR c.instructor=? OR EXISTS(SELECT 1 FROM student_instructors si WHERE si.staff_id=? AND si.student_id=c.student_id))
+ ORDER BY c.plan_id,c.position`).bind(driver.name,driver.id,driver.name,examToday(),driver.name,driver.id).all()).results;
  return{plans,candidates};
 }
 export async function scheduleExam(planId:string,order:unknown){

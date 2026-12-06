@@ -5,12 +5,31 @@ import { getDb } from "../../../../db";
 import { appointments, examPlanCandidates, examPlans, invoices, students, lessonQrSessions, lessonQrTokens, mobileAttendance, serviceEntries, studentEvents, vehicleTrips } from "../../../../db/schema";
 import {syncTrainingCompletion} from '@/lib/training-completion';
 
-const examTypes = new Set(["praktisch"]); const statuses = new Set(["entwurf", "geplant", "abgeschlossen"]);
+const examTypes = new Set(["praktisch", "theoretisch"]); const statuses = new Set(["entwurf", "geplant", "abgeschlossen"]);
 function clean(value: unknown, max = 500) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+
+// Theorieprüfung: Datum, Uhrzeit, Ort, Bezeichnung, Platzzahl und Freigabe ändern.
+async function updateTheoryPlan(existing: typeof examPlans.$inferSelect, payload: Record<string, unknown>) {
+  const examDate = clean(payload.examDate, 10), startTime = clean(payload.startTime, 5), location = clean(payload.location, 120), seats = Math.round(Number(payload.capacity));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(examDate)) return Response.json({ error: "Bitte ein gültiges Datum angeben." }, { status: 400 });
+  if (startTime) examMinute(startTime);
+  const linked = await getDb().select().from(examPlanCandidates).where(eq(examPlanCandidates.planId, existing.id));
+  if (!Number.isInteger(seats) || seats < 1 || seats > 30) return Response.json({ error: "Bitte 1 bis 30 Plätze angeben." }, { status: 400 });
+  if (seats < linked.length) return Response.json({ error: `Es sind schon ${linked.length} Schüler eingetragen. Die Platzzahl kann nicht darunter liegen.` }, { status: 409 });
+  if (linked.some((c) => c.appointmentId) && (existing.examDate !== examDate || existing.startTime !== startTime || existing.location !== location)) return Response.json({ error: "Übernommene Termine bitte im Verwaltungskalender bearbeiten." }, { status: 409 });
+  const now = new Date().toISOString();
+  const status = linked.length && linked.every((c) => c.examResult !== "ausstehend") ? "abgeschlossen" : linked.some((c) => c.appointmentId) ? "geplant" : "entwurf";
+  await getDb().update(examPlans).set({ title: clean(payload.title, 180) || "Theorieprüfung", examDate, startTime, location, capacity: seats, published: payload.published === true, status, note: clean(payload.note, 2000), updatedAt: now }).where(eq(examPlans.id, existing.id));
+  if (linked.length && existing.startTime !== startTime) await getDb().update(examPlanCandidates).set({ startTime, updatedAt: now }).where(eq(examPlanCandidates.planId, existing.id));
+  return Response.json({ ok: true });
+}
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = await params; const payload = await request.json() as Record<string, unknown>; const examType = clean(payload.examType, 20); const examDate = clean(payload.examDate, 10); const status = clean(payload.status, 30) || "entwurf"; const capacity = Math.max(1, Math.min(100, Number(payload.capacity) || 1));
+    const { id } = await params; const payload = await request.json() as Record<string, unknown>;
+    const [theoryPlan] = await getDb().select().from(examPlans).where(eq(examPlans.id, id));
+    if (theoryPlan?.examType === "theoretisch") return updateTheoryPlan(theoryPlan, payload);
+    const examType = clean(payload.examType, 20); const examDate = clean(payload.examDate, 10); const status = clean(payload.status, 30) || "entwurf"; const capacity = Math.max(1, Math.min(100, Number(payload.capacity) || 1));
     const slots=validateSlots(payload.slots,clean(payload.startTime,5));const capacityMinutes=slotCapacity(slots,clean(payload.startTime,5));
     if(!/^\d{4}-\d{2}-\d{2}$/.test(examDate)||!Number.isInteger(capacity)||(examType==='praktisch'&&(!Number.isInteger(capacityMinutes)||capacityMinutes<1||capacityMinutes>960)))return Response.json({error:'Bitte Datum und ein gültiges Kontingent angeben.'},{status:400});
     if(examType==='praktisch'&&examMinute(clean(payload.startTime,5))+capacityMinutes>=1440)return Response.json({error:'Das Minutenkontingent muss am Prüfungstag enden.'},{status:400});
