@@ -316,3 +316,37 @@ body .record-phase-divider strong{font-size:13px;letter-spacing:.08em;text-trans
 body .record-phase-divider::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#b51c30 0,#b51c30 60px,#e5e7eb 60px)}
 body .student-record-nav .record-nav-group{margin-top:14px}
 body .student-record-section{scroll-margin-top:70px}
+/* Fahrlehrer-Zuordnung unter „Persönliche Angaben“ */
+body .record-basics-extra{margin-top:10px;padding-top:10px;border-top:1px solid #eef0f3}
+body .record-basics-extra .training-staff-row{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;padding:0;border:0;background:none}
+body .record-basics-extra .training-row-label{font-size:14px;color:#6b7280}
+body .record-basics-extra .instructor-assignment-form{grid-column:1/-1}
+body .record-basics-extra .instructor-assignment-form .field-label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:14px;font-weight:400;color:#6b7280}
+body .record-basics-extra .assigned-instructor-list{display:flex;flex-wrap:wrap;gap:6px 14px}
+body .record-basics-extra .assigned-instructor-row{display:inline-flex;align-items:center;gap:8px}
+/* Einheitliche, deutliche Abschnittsüberschriften in der ganzen Akte (auch im Kontrast-/Kompaktmodus) */
+body .student-record-page .student-record-section > .student-record-section-head{display:flex!important;align-items:center;gap:10px;background:#fff!important;border:1px solid #e3e6ea!important;border-left:5px solid #b51c30!important;border-radius:10px!important;padding:10px 14px!important;margin:16px 0 10px!important;min-height:0!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+body .student-record-page .student-record-section > .student-record-section-head h2{flex:1;margin:0;font-size:18px!important;font-weight:800!important;line-height:1.25;color:#1f2937!important;letter-spacing:-.01em}
+body .student-record-page .student-record-section > .student-record-section-head .student-record-section-number{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:6px;background:#f3f4f6;color:#6b7280;font-size:12px;font-weight:800}
+body .student-record-page .student-record-section > .student-record-section-head .student-record-back{font-size:12px;color:#6b7280!important;text-decoration:none;white-space:nowrap}
+body .student-record-page .student-record-section > .student-record-section-head .student-record-back:hover{color:#b51c30!important}
+body .record-phase-divider + .student-record-section > .student-record-section-head{margin-top:6px!important}
+/* Fahrlehrer-Zuordnung wie die übrigen Angaben */
+body .record-basics-extra .training-staff-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;padding:0!important;margin:0!important;gap:6px 14px!important}
+body .record-basics-extra .training-row-label{font-size:14px!important;color:#6b7280!important;font-weight:400!important}
+body .record-basics-extra .assigned-instructor-list{font-size:16px;font-weight:600}
+body .record-basics-extra .timeline-empty{margin:0;font-size:16px;font-weight:600;color:#20252b}
+body .record-basics-extra .instructor-assignment-form{padding:0!important;margin:0!important}
+body .record-basics-extra .instructor-assignment-form .field-label{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important;margin:0!important}
+body .record-basics-extra .instructor-assignment-form .ftg-search-select{max-width:260px}
+/* Gruppenlabels in der waagerechten Leiste (schmaler Bildschirm) nicht umbrechen */
+body .student-record-nav .record-nav-group{white-space:nowrap}
+body .record-basics-extra .training-staff-row{display:grid!important;align-items:center!important;min-height:0!important}
+body .record-basics-extra .training-staff-row > *{margin:0!important;padding:0!important;min-height:0!important}
+body .record-basics-extra .instructor-assignment-form .field-label{display:grid!important;align-items:center}
+body .record-basics-extra{margin-top:6px!important;padding-top:6px!important;border-top:0!important}
+body .record-instructor .record-instructor-name{display:inline-flex;align-items:baseline;gap:8px;margin-right:12px}
+body .record-instructor .link-button{background:none;border:0;padding:0;color:#b51c30;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline}
+body .record-instructor .ftg-search-select{max-width:240px}
+body .record-instructor .ftg-search-select .ftg-search-input.form-control{min-height:32px;font-size:14px;font-weight:400}
+body .record-instructor-error{display:block;color:#b91c1c;font-size:12px}
