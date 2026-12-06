@@ -106,3 +106,6 @@ body .student-app-discounts > div small{color:#4b5563;font-size:13px}
 body .student-app-discounts > div.is-ended{background:#f3f4f6;border-color:#e5e7eb}
 body .student-app-discounts p{margin:4px 0 0;font-size:13px;color:#4b5563}
 body .student-app-discounts p b{color:#166534}
+.instructor-mobile-preview-hint,.instructor-mobile-inline-message{margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.35;font-weight:600}
+.instructor-mobile-preview-hint{background:#fff7ed;border:1px solid #fdba74;color:#9a3412}
+.instructor-mobile-inline-message{background:#f0fdf4;border:1px solid #86efac;color:#166534}
