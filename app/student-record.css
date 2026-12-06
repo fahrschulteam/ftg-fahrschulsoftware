@@ -238,3 +238,8 @@ body .student-record-page .student-record-nav {top:2.4rem}
 .invoice-pdf-frame iframe{width:100%;height:min(78vh,1000px);border:1px solid #cfd4d9;border-radius:8px;background:#fff}
 .invoice-pdf-loading{padding:40px;text-align:center;color:#68717b}
 .invoice-totals-compact{margin-top:0}
+/* Theoriethemen: Thema bekommt immer genug Platz, Datumsangaben brechen sauber um */
+body .student-tab-content .theory-topic-list .info-row,body .theory-topic-list .info-row{display:grid!important;grid-template-columns:minmax(14rem,1fr) minmax(0,45%);align-items:baseline;gap:.4rem 1rem}
+body .theory-topic-list .info-row > span{min-width:0;word-break:normal;overflow-wrap:normal;white-space:normal}
+body .theory-topic-list .info-row > strong{min-width:0;text-align:right;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+@media (max-width:700px){body .theory-topic-list .info-row{grid-template-columns:1fr}body .theory-topic-list .info-row > strong{text-align:left}}
