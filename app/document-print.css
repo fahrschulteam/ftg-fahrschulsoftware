@@ -59,3 +59,12 @@
     .print-toolbar, .print-no-print, .no-print { display: none !important; }
   }
 }
+
+/* Keine Leerseiten beim Drucken: nichts darf über das letzte Blatt hinaus Höhe erzeugen */
+@media print {
+  html, body, body > *, main, .core-app, .core-main, .student-detail-page, .print-preview-page,
+  .installment-agreement-page, .signature-page, .print-loading { min-height: 0 !important; height: auto !important; }
+  :is(.print-sheet, .din-letter, .contract-document-page, .receipt-paper, .agreement-paper, .dunning-letter-paper, .price-print-sheet):last-of-type { break-after: auto !important; page-break-after: auto !important; }
+  :is(.print-sheet, .din-letter, .contract-document-page) > :last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  .print-preview-page > :not(.print-sheet):not(.contract-document):not(article):not(section):empty { display: none !important; }
+}
