@@ -350,3 +350,25 @@ body .record-instructor .link-button{background:none;border:0;padding:0;color:#b
 body .record-instructor .ftg-search-select{max-width:240px}
 body .record-instructor .ftg-search-select .ftg-search-input.form-control{min-height:32px;font-size:14px;font-weight:400}
 body .record-instructor-error{display:block;color:#b91c1c;font-size:12px}
+/* Vereinbarungen: eine klare Zeile je Thema – Bezeichnung | aktueller Stand | Aktion */
+body .agreements-panel{background:#fff;border:1px solid #e3e6ea;border-radius:12px;overflow:hidden;margin:10px 0}
+body .agreement-row{display:grid;grid-template-columns:160px minmax(0,1fr) auto;align-items:center;gap:6px 18px;padding:14px 18px;border-top:1px solid #eef0f3}
+body .agreement-row:first-child{border-top:0}
+body .agreement-label{font-size:14px;font-weight:700;color:#4b5563}
+body .agreement-value{display:grid;gap:3px;min-width:0}
+body .agreement-value > strong,body .agreement-value .discount-none{font-size:16px;font-weight:600;color:#1f2937}
+body .agreement-value > small{font-size:12.5px;color:#6b7280}
+body .agreement-value .ftg-search-select{max-width:280px}
+body .agreement-action{display:flex;justify-content:flex-end;gap:8px}
+body .agreement-action .secondary-button{height:38px;white-space:nowrap}
+body .agreement-form{grid-column:1/-1;margin-top:8px;padding:16px;border-radius:10px;background:#f8f9fa;border:1px solid #eef0f3}
+body .agreement-form.discount-editor{display:block}
+body .agreement-form .simple-form{display:grid;gap:10px;max-width:640px}
+body .discount-inline{gap:8px}
+body .discount-inline .discount-row{margin:0}
+@media(max-width:760px){body .agreement-row{grid-template-columns:1fr}body .agreement-action{justify-content:flex-start}}
+body .agreement-form .simple-form > a{justify-self:start;display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#1f2937;font-weight:700;text-decoration:none}
+body .agreement-form .simple-form > a::before{content:"① ";color:#b51c30;margin-right:4px}
+body .agreement-form .simple-form > a:hover{border-color:#b51c30;color:#b51c30}
+body .agreement-form .simple-form > .primary-button{justify-self:start}
+body .agreement-form .simple-form > .primary-button::before{content:"② "}
