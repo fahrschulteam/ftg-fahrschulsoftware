@@ -391,3 +391,17 @@ body .student-record-page .service-row .service-main{position:relative;padding-r
 body .student-record-page .service-row .service-main > .service-row-actions{position:absolute;top:-2px;right:0;flex-wrap:nowrap;gap:6px;margin:0}
 body .student-record-page .service-row .service-main > .service-row-actions .service-icon-button{width:36px;height:36px}
 body .service-unit-fix{margin-left:8px;padding:2px 10px;border-radius:6px;border:1px solid #c2410c;background:#c2410c;color:#fff;font-size:12px;font-weight:700;cursor:pointer}body .service-unit-fix:hover:enabled{background:#9a3412}
+
+/* Durchgehender Druckablauf & Druckmappe */
+body .pdf-inline-bar .pdf-inline-printed{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700;vertical-align:middle}
+body .pdf-inline-bar .pdf-inline-next{border-color:#16a34a;color:#166534;font-weight:700}
+body .pdf-inline-viewer.is-html iframe,body .pdf-inline-viewer.is-mappe iframe{background:#eef0f3}
+body .print-mappe-busy{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:1001;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:#111827;color:#fff;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+body .print-doc-multi{margin:12px 0;border:1px solid #d6dbe3;border-radius:12px;background:#fff}
+body .print-doc-multi summary{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;font-weight:700;color:#1f2937}
+body .print-doc-multi-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 16px;padding:4px 16px 12px}
+body .print-doc-multi-list label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer}
+body .print-doc-multi-list label:hover{background:#f3f4f6}
+body .print-doc-multi-list input{width:18px;height:18px;accent-color:#c8102e}
+body .print-doc-multi-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+body .intake-print-all{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 16px}

@@ -25,25 +25,32 @@ const emslandForms = {
 
 export default function PrintableStudentDocument({ params }: { params: Promise<{ id: string; type: string }> }) {
   const { id, type } = use(params); const [student, setStudent] = useState<Student | null>(null); const [events, setEvents] = useState<EventItem[]>([]); const [services, setServices] = useState<ServiceEntry[]>([]); const [paymentAccount, setPaymentAccount] = useState<PaymentAccount | null>(null); const [loading, setLoading] = useState(true); const [selectedClass, setSelectedClass] = useState("");
+  const [embedded, setEmbedded] = useState(false); const [mappeTypes, setMappeTypes] = useState<string[]>([]);
+  useEffect(() => { const q = new URLSearchParams(window.location.search); setEmbedded(q.get("embed") === "1"); setMappeTypes((q.get("types") || "").split(",").filter(Boolean)); }, []);
   useEffect(() => { void (async () => { const [s, e, l, p] = await Promise.all([fetch(`/api/students/${id}`), fetch(`/api/students/${id}/events`), fetch(`/api/students/${id}/services`), fetch(`/api/students/${id}/payments`)]); const [sj, ej, lj, pj] = await Promise.all([s.json(), e.json(), l.json(), p.json()]) as [{ student?: Student }, { events?: EventItem[] }, { services?: ServiceEntry[] }, PaymentAccount]; setStudent(sj.student ?? null); setEvents(ej.events ?? []); setServices(lj.services ?? []); setPaymentAccount(pj); setLoading(false); })(); }, [id]);
-  useEffect(() => { if (student) document.title = `${titles[type] ?? "Dokument"} – ${student.firstName} ${student.lastName}`; }, [student, type]);
+  useEffect(() => { if (student) document.title = `${type === "mappe" ? "Druckmappe" : titles[type] ?? "Dokument"} – ${student.firstName} ${student.lastName}`; }, [student, type]);
   if (loading) return <main className="print-loading">Dokument wird vorbereitet …</main>;
-  if (!student || !titles[type]) return <main className="print-loading">Dokument oder Fahrschüler wurde nicht gefunden.</main>;
+  if (!student || (!titles[type] && type !== "mappe")) return <main className="print-loading">Dokument oder Fahrschüler wurde nicht gefunden.</main>;
   const officialFormPage = type === "fahrerlaubnisantrag" || type === "bf17";
   const classes = studentClasses(student); const printClass = classes.includes(selectedClass) ? selectedClass : classes[0] || student.licenseClass;
-  return <main className="print-preview-page"><nav className="print-toolbar"><a href={`/fahrschueler/${id}`}><ArrowLeft size={17} /> Zur Schülerakte</a><div><span>{titles[type]}</span>{type === "ausbildungsnachweis" && classes.length > 1 && <label className="training-record-class-picker">Klasse für den Ausdruck <SearchableSelect value={printClass} onChange={(event) => setSelectedClass(event.target.value)}>{classes.map(licenseClass => <option key={licenseClass} value={licenseClass}>{licenseClass}</option>)}</SearchableSelect></label>}{!officialFormPage && !trainingDocumentTitles[type] && type !== "ausbildungsvertrag" && type !== "kostenuebernahme" && type !== "ratenzahlung" && <button onClick={() => window.print()}><Printer size={17} /> Drucken / als PDF speichern</button>}</div></nav><div className="print-sheet-wrap">
-    {trainingDocumentTitles[type] && <TrainingDocument student={student} type={type} events={events} />}
-    {(type === "kostenuebernahme" || type === "ratenzahlung") && <IntakeAgreement student={student} type={type} />}
-    {type === "leistungen" && <ServiceStatement student={student} services={services} account={paymentAccount} />}
-    {type === "theorie" && <TheoryStatement student={student} events={events} />}
-    {type === "praxis" && <PracticeStatement student={student} events={events} />}
-    {type === "ausbildungsnachweis" && <TrainingRecord student={student} events={events} licenseClass={printClass} />}
-    {type === "ausbildungsvertrag" && <TrainingContract student={student} />}
-    {type === "tuev-einwilligung" && <TuevConsentDocument student={student} />}
-    {type === "fahrerlaubnisantrag" && <OfficialForms student={student} showBf17={false} />}
-    {type === "bf17" && <OfficialForms student={student} showBf17 />}
-    {type === "entschuldigung" && <ExcuseDocument student={student} events={events} />}
-  </div></main>;
+  const renderBody = (t: string) => <>
+    {trainingDocumentTitles[t] && <TrainingDocument student={student} type={t} events={events} />}
+    {(t === "kostenuebernahme" || t === "ratenzahlung") && <IntakeAgreement student={student} type={t} />}
+    {t === "leistungen" && <ServiceStatement student={student} services={services} account={paymentAccount} />}
+    {t === "theorie" && <TheoryStatement student={student} events={events} />}
+    {t === "praxis" && <PracticeStatement student={student} events={events} />}
+    {t === "ausbildungsnachweis" && <TrainingRecord student={student} events={events} licenseClass={printClass} />}
+    {t === "ausbildungsvertrag" && <TrainingContract student={student} />}
+    {t === "tuev-einwilligung" && <TuevConsentDocument student={student} />}
+    {t === "fahrerlaubnisantrag" && <OfficialForms student={student} showBf17={false} />}
+    {t === "bf17" && <OfficialForms student={student} showBf17 />}
+    {t === "entschuldigung" && <ExcuseDocument student={student} events={events} />}
+</>;
+  if (type === "mappe") {
+    const pdfPages = (typeof window !== "undefined" ? (window.parent as unknown as { __ftgMappePdfPages?: Record<string, string[]> }).__ftgMappePdfPages : undefined) ?? {};
+    return <main className="print-preview-page print-mappe-page"><div className="print-sheet-wrap">{mappeTypes.map((t) => <section key={t} className="print-mappe-doc" data-mappe-type={t}>{pdfPages[t] ? pdfPages[t].map((src, i) => <img key={i} className="print-mappe-pdf-page" src={src} alt={`${titles[t] ?? t} Seite ${i + 1}`} />) : titles[t] ? renderBody(t) : <p className="print-no-print">Dokument „{t}“ ist für die Druckmappe nicht verfügbar.</p>}</section>)}</div></main>;
+  }
+  return <main className={`print-preview-page${embedded ? " print-embedded" : ""}`}>{!embedded && <nav className="print-toolbar"><a href={`/fahrschueler/${id}?tab=documents`}><ArrowLeft size={17} /> Zurück zu „Drucken“</a><div><span>{titles[type]}</span>{type === "ausbildungsnachweis" && classes.length > 1 && <label className="training-record-class-picker">Klasse für den Ausdruck <SearchableSelect value={printClass} onChange={(event) => setSelectedClass(event.target.value)}>{classes.map(licenseClass => <option key={licenseClass} value={licenseClass}>{licenseClass}</option>)}</SearchableSelect></label>}{!officialFormPage && !trainingDocumentTitles[type] && type !== "ausbildungsvertrag" && type !== "kostenuebernahme" && type !== "ratenzahlung" && <button onClick={() => window.print()}><Printer size={17} /> Drucken / als PDF speichern</button>}</div></nav>}<div className="print-sheet-wrap">{renderBody(type)}</div></main>;
 }
 
 function Header({ title, subtitle, compact = false }: { title: string; subtitle?: string; compact?: boolean }) { return <header className={`print-brand-header ${compact ? "compact" : ""}`}><img src="/ftg-logo.jpg" alt="Fahrschulteam" /><div><p>{school.name}</p><h1>{title}</h1>{subtitle && <span>{subtitle}</span>}</div></header>; }

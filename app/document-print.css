@@ -68,3 +68,14 @@
   :is(.print-sheet, .din-letter, .contract-document-page) > :last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   .print-preview-page > :not(.print-sheet):not(.contract-document):not(article):not(section):empty { display: none !important; }
 }
+
+/* Druckmappe: mehrere Dokumente mit einem Druckbefehl */
+.print-mappe-doc + .print-mappe-doc { margin-top: 24px; }
+.print-mappe-pdf-page { display: block; width: 210mm; max-width: 100%; height: auto; margin: 0 auto 16px; background: #fff; box-shadow: 0 2px 12px rgba(15, 23, 42, .14); }
+.print-embedded .print-sheet-wrap { padding-top: 12px; }
+@media print {
+  .print-mappe-doc { break-after: page; page-break-after: always; margin: 0 !important; }
+  .print-mappe-doc:last-child { break-after: auto; page-break-after: auto; }
+  .print-mappe-pdf-page { width: 210mm; height: 296mm; max-width: none; object-fit: contain; margin: 0 !important; box-shadow: none; break-after: page; page-break-after: always; }
+  .print-mappe-pdf-page:last-child { break-after: auto; page-break-after: auto; }
+}
