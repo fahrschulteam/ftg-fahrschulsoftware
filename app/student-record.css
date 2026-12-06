@@ -243,3 +243,19 @@ body .student-tab-content .theory-topic-list .info-row,body .theory-topic-list .
 body .theory-topic-list .info-row > span{min-width:0;word-break:normal;overflow-wrap:normal;white-space:normal}
 body .theory-topic-list .info-row > strong{min-width:0;text-align:right;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 @media (max-width:700px){body .theory-topic-list .info-row{grid-template-columns:1fr}body .theory-topic-list .info-row > strong{text-align:left}}
+/* Drucken & Dokumente: kompakte Auswahl statt vieler Kacheln */
+body .print-doc-picker{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:14px;margin:12px 0 4px;padding:14px 16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+body .print-doc-picker-icon{width:40px;height:40px;padding:9px;border-radius:10px;background:#fbecee;color:#b51c30;box-sizing:border-box}
+body .print-doc-picker-select{display:grid;gap:4px;min-width:0}
+body .print-doc-picker-select > .print-doc-picker-label{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.03em}
+body .print-doc-picker-select .ftg-search-select{max-width:560px}
+body .print-doc-picker-select small{font-size:13px;color:#6b7280;line-height:1.4}
+body .print-doc-picker-select small b{font-weight:700}
+body .print-doc-picker .doc-ready{color:#15803d}
+body .print-doc-picker .doc-incomplete{color:#b45309}
+body .print-documents-card .print-doc-picker > .secondary-button.secondary-button{height:42px;white-space:nowrap;background:#b51c30;color:#fff;border-color:#b51c30}
+body .print-documents-card .print-doc-picker > .secondary-button.secondary-button:hover:not(:disabled){background:#9b1729}
+body .print-doc-all{margin-top:8px}
+body .print-doc-all > summary{cursor:pointer;font-size:13px;font-weight:700;color:#6b7280;padding:6px 2px}
+body .print-doc-all[open] > summary{margin-bottom:8px}
+@media (max-width:700px){body .print-doc-picker{grid-template-columns:1fr}body .print-doc-picker-icon{display:none}}
