@@ -1,4 +1,4 @@
-import InstructorMobilePage from '@/app/fahrlehrer/page';
+import InstructorMobilePage from '@/app/fahrlehrer/instructor-app';
 import PhoneAppPreview from '@/components/phone-app-preview';
 export default async function Page({searchParams}:{searchParams:Promise<{staffId?:string; embedded?:string}>}){
  const {staffId,embedded}=await searchParams;

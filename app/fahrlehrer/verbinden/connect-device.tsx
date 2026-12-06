@@ -9,7 +9,7 @@ function deviceInfo() {
   const ios = /iPhone|iPad/i.test(ua);
   return {
     deviceType: tablet ? "Tablet" : "Smartphone",
-    name: `${tablet ? "Tablet" : "Smartphone"} · ${ios ? "Apple" : /Android/i.test(ua) ? "Android" : "Browser"}`,
+    name: `${tablet ? "Tablet" : "Smartphone"} · ${ios ? "Apple" : /Android/i.test(ua) ? "Android" : "Browser"}${window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true ? " · Home-Bildschirm" : " · Browser"}`,
   };
 }
 
@@ -23,16 +23,8 @@ export default function ConnectDevicePage() {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     // Installierte App mit bereits gespeichertem Zugang: direkt öffnen (Startadresse enthält den alten Code)
     if (standalone && window.localStorage.getItem("ftg-mobile-device-token")) { window.location.replace("/fahrlehrer"); return; }
-    if (!standalone) {
-      if (code && /^[a-f0-9]{64}$/i.test(code)) {
-        // Diese Seite selbst wird zum Home-Bildschirm hinzugefügt: persönliches Manifest mit dem Code als Startadresse
-        const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]') ?? Object.assign(document.createElement("link"), { rel: "manifest" });
-        link.href = `/fahrlehrer/manifest?code=${code.toLowerCase()}`; if (!link.isConnected) document.head.appendChild(link);
-        setCopyValue(window.location.href); setState("transfer"); setMessage("Füge genau diese Seite jetzt zum Home-Bildschirm hinzu. Beim ersten Öffnen verbindet sich die App dann automatisch – ohne Kopieren und Einfügen. Der QR-Code wird erst in der App eingelöst."); return;
-      }
-      const existing = window.localStorage.getItem("ftg-mobile-device-token");
-      if (existing) { setCopyValue(`ftg-token:${existing}`); setState("transfer"); setMessage("Der Zugang liegt in Safari. Kopiere ihn und füge ihn in der Homescreen-App unter „App verbinden“ ein."); return; }
-    }
+    // Browser ohne Code, aber mit Zugang: App direkt öffnen
+    if (!code && window.localStorage.getItem("ftg-mobile-device-token")) { window.location.replace("/fahrlehrer"); return; }
     if (!code) { setState("error"); setMessage("Kein Zugang in diesem Browser gefunden. Bitte in der Verwaltung einen neuen QR-Code erzeugen."); return; }
     const info = deviceInfo();
     void fetch("/api/mobile-device-connect", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, ...info }) })
@@ -41,7 +33,13 @@ export default function ConnectDevicePage() {
         if (!response.ok || !payload.token) throw new Error(payload.error || "Verbindung fehlgeschlagen.");
         window.localStorage.setItem("ftg-mobile-device-token", payload.token);
         setState("done");
-        if (standalone) window.setTimeout(() => window.location.replace("/fahrlehrer"), 1500);
+        if (standalone) { window.setTimeout(() => window.location.replace("/fahrlehrer"), 1200); return; }
+        // Im Browser: App sofort starten und gleichzeitig die Ablage auf dem Home-Bildschirm vorbereiten
+        try {
+          const install = await fetch("/api/mobile-device-install", { method: "POST", headers: { authorization: `Bearer ${payload.token}` } });
+          const result = await install.json() as { code?: string };
+          window.location.replace(result.code ? `/fahrlehrer?install=${result.code}` : "/fahrlehrer");
+        } catch { window.location.replace("/fahrlehrer"); }
         setMessage(`Dieses Gerät ist jetzt ${payload.instructor?.firstName || "dem Fahrlehrer"} ${payload.instructor?.lastName || ""} zugeordnet.`.trim());
       })
       .catch((error: Error) => { setState("error"); setMessage(error.message); });
