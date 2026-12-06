@@ -250,3 +250,12 @@ body .exam-order-ok{color:#137642;font-weight:700}body .exam-order-missing{color
 body .open-items-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 4px}
 body .open-items-title h3{margin:0;font-size:16px}
 body .exam-transfer-select{height:36px;max-width:150px;font-size:13px;border:1px solid #c4c9cf;border-radius:8px;padding:0 6px;background:#fff}
+/* Planungs-Fußzeile: Kennzahlen und Knöpfe in einer Zeile. */
+@media (min-width:900px){
+ body .exam-plan-summary{flex-wrap:nowrap;align-items:center;gap:.9rem}
+ body .exam-plan-summary > div:not(.exam-plan-actions){white-space:nowrap;flex:0 0 auto}
+ body .exam-plan-summary > div:not(.exam-plan-actions) *{white-space:nowrap}
+ body .exam-plan-summary > div:not(.exam-plan-actions) > :is(p,span,div){display:flex;align-items:baseline;gap:.3rem;flex-direction:row}
+ body .exam-plan-actions{flex-wrap:nowrap;flex:0 0 auto}
+ body .exam-plan-actions > *{flex:0 0 auto;white-space:nowrap}
+}
