@@ -4625,7 +4625,7 @@ function SettingsView({
         {section === "outputs" && <OutputSettings afterSave={afterSave} />}
         {section === "masterdata" && <SharedCoreSettings onOpenTeam={()=>setSection("team")} onOpenFleet={()=>setSection("fleet")}/>}
         {section === "audit" && <AuditLogSettings />}
-        {section === "datev" && <><DatevReadiness onNavigate={(tab) => { window.location.href = "/?bereich=finanzen&ansicht=" + encodeURIComponent(tab); }} /><DatevLightSettings /><ReceiptScanningSettings /></>}
+        {section === "datev" && <div className="core-content settings-datev-view"><SettingsSectionHead icon={<BookOpenCheck size={20} />} eyebrow="Buchhaltung" title="DATEV-Bereitschaft" description="" /><DatevReadiness onNavigate={(tab) => { window.location.href = "/?bereich=finanzen&ansicht=" + encodeURIComponent(tab); }} /><DatevLightSettings /><ReceiptScanningSettings /></div>}
         {section === "prices" && (
           <PriceCatalog
             prices={prices}
@@ -6581,7 +6581,8 @@ function BillingView({
         <div className="finance-workspace-icon">
           <Calculator size={24} />
         </div>
-        <div>
+        <div className="settings-section-copy">
+          <span>Abrechnung</span>
           <h2>Finanzen &amp; DATEV</h2>
         </div>
         <a className="secondary-button print-no-print" href="/auswertungen/uebersicht?kind=debts"><Printer size={17} /> Forderungen drucken</a>

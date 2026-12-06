@@ -1,15 +1,14 @@
 'use client';
 import {useState} from 'react';
-import {Building2,BusFront,ReceiptText,UsersRound} from 'lucide-react';
+import { Database,Building2,BusFront,ReceiptText,UsersRound} from 'lucide-react';
 import CompleteVehicleStock from './complete-vehicle-stock';
 import MasterDataPreview from './master-data-preview';
 import './shared-core-settings.css';
 
 export default function SharedCoreSettings({onOpenTeam,onOpenFleet}:{onOpenTeam:()=>void;onOpenFleet:()=>void}){
   const [showReview,setShowReview]=useState(false);
-  return <div className="core-content shared-core-settings">
+  return <div className="core-content shared-core-settings"><header className="settings-section-heading"><div className="settings-section-icon"><Database size={20}/></div><div className="settings-section-copy"><span>Stammdaten</span><h2>Gemeinsame Stammdaten</h2></div></header>
     <section className="core-card">
-      <h2>Gemeinsame Stammdaten</h2>
 
       <div className="shared-core-areas">
         <article className="shared-core-area">
