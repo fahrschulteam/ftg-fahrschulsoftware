@@ -8,3 +8,9 @@
 .driver-exam-results em.ok{color:#137642}.driver-exam-results em.missing{color:#a51420}
 .driver-exam-remove{border:1px solid #d9a3aa;background:#fff;color:#a51420;border-radius:8px;width:44px;height:44px;display:grid;place-items:center}
 .driver-exam-tabs button:last-child{margin-left:auto}
+/* Umschalter Theorie / Praxis */
+body .driver-exams .driver-exam-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:10px}
+body .driver-exams .driver-exam-switch{flex:1;display:flex;gap:4px;padding:4px;border-radius:12px;background:#eceef0;border:1px solid #d6dadf;min-width:0}
+body .driver-exams .driver-exam-switch .driver-exam-tab{flex:1 1 0;width:auto;min-width:0;height:44px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#38414a;font-size:16px;font-weight:700;white-space:nowrap;box-shadow:none}
+body .driver-exams .driver-exam-switch .driver-exam-tab.active{background:#b92922;color:#fff;box-shadow:0 2px 6px #b9292240}
+body .driver-exams .driver-exam-refresh{flex:0 0 auto;margin-left:0}
