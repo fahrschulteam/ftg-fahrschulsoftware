@@ -279,7 +279,7 @@ body .exam-day{padding:0;overflow:visible}
 body .exam-day-head{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;background:#f3f4f6;border-bottom:1px solid #e5e7eb;border-radius:12px 12px 0 0}
 body .exam-day-head h3{margin:0;font-size:16px}
 body .exam-day-head span{font-weight:700;font-size:14px;color:#1f2937}
-body .exam-day-columns,body .exam-day-row{display:grid;grid-template-columns:24px 132px 116px minmax(190px,1.7fr) minmax(150px,1fr) 136px 34px;gap:.55rem;align-items:center;padding:.55rem 1rem}
+body .exam-day-columns,body .exam-day-row{display:grid;grid-template-columns:24px 132px 116px minmax(190px,1.7fr) minmax(150px,1fr) 158px 34px;gap:.55rem;align-items:center;padding:.55rem 1rem}
 body .exam-day-columns{padding-top:.5rem;padding-bottom:.35rem;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid #e5e7eb}
 body .exam-day-row{border-bottom:1px solid #eef0f3;min-height:64px}
 body .exam-day-row.is-free{background:#fff}
@@ -371,3 +371,8 @@ body .app-preview-picker nav a[aria-current=page]{background:#fff;color:#b51c30;
 body .app-preview-picker .primary-button{justify-self:start;height:42px;padding:0 20px}
 @media (max-width:600px){body .app-preview-picker{margin:12px;padding:18px}}
 body .app-preview-picker .ftg-search-select,body .app-preview-picker .ftg-search-select .ftg-search-input.form-control:not(textarea),body .app-preview-picker input.form-control{min-height:44px;height:44px}
+/* Prüfungsergebnis farbig: bestanden grün, nicht bestanden rot, ausstehend grau – überall */
+body .ftg-search-select[data-value=bestanden] .ftg-search-input,body select:has(option[value=nicht_bestanden]):has(option[value=bestanden]:checked){color:#15803d!important;background-color:#f0fdf4!important;border-color:#86efac!important;font-weight:700}
+body .ftg-search-select[data-value=nicht_bestanden] .ftg-search-input,body select:has(option[value=bestanden]):has(option[value=nicht_bestanden]:checked){color:#b91c1c!important;background-color:#fef2f2!important;border-color:#fca5a5!important;font-weight:700}
+body .ftg-search-select[data-value=ausstehend] .ftg-search-input,body select:has(option[value=bestanden]):has(option[value=ausstehend]:checked){color:#6b7280!important;background-color:#f3f4f6!important;border-color:#d1d5db!important;font-weight:600}
+body .ftg-search-select:is([data-value=bestanden],[data-value=nicht_bestanden],[data-value=ausstehend]) .ftg-search-chevron{color:currentColor}

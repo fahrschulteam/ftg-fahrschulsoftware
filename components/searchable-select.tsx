@@ -35,7 +35,7 @@ const SearchableSelect=forwardRef<HTMLSelectElement,SelectHTMLAttributes<HTMLSel
  useEffect(()=>{if(active>=0)menu.current?.querySelector('[data-active="true"]')?.scrollIntoView({block:'nearest'})},[active]);
  const ref=(node:HTMLSelectElement|null)=>{native.current=node;if(typeof forwardedRef==='function')forwardedRef(node);else if(forwardedRef)forwardedRef.current=node};
  if(multiple)return <select {...props} ref={ref}/>;
- return <span ref={root} className={'ftg-search-select'+(props.disabled?' is-disabled':'')} style={style}>
+ return <span ref={root} className={'ftg-search-select'+(props.disabled?' is-disabled':'')} style={style} data-value={props.value!==undefined?String(props.value):undefined}>
   <input ref={input} id={id} className={'form-control ftg-search-input '+(className||'')} type="text" role="combobox" aria-label={label} aria-expanded={open} aria-controls={open?listId:undefined} aria-autocomplete="list" aria-activedescendant={open&&active>=0?listId+'-'+active:undefined} aria-describedby={[props['aria-describedby'],invalid?uid+'-error':null].filter(Boolean).join(' ')||undefined} aria-required={props.required} aria-invalid={invalid||props['aria-invalid']} disabled={props.disabled} autoFocus={props.autoFocus} autoComplete="off" spellCheck={false} value={open?query:selected} placeholder={open?'Tippen zum Eingrenzen …':'Bitte auswählen'} title={props.title} onFocus={begin} onClick={()=>{if(!open)begin()}} onChange={e=>{setQuery(e.target.value);setActive(-1);setOpen(true)}} onBlur={e=>{if(!root.current?.contains(e.relatedTarget as Node))close()}} onKeyDown={e=>{
    if(e.nativeEvent.isComposing)return;
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
