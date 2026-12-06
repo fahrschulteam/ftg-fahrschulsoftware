@@ -90,7 +90,12 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
   useEffect(()=>{ const saved=(event:Event)=>setAppearance((event as CustomEvent<MobilePreferences>).detail.theme);window.addEventListener("ftg-preferences-saved",saved);return ()=>window.removeEventListener("ftg-preferences-saved",saved);},[]);
   useEffect(() => {
     if(previewStaffId)return;
-    const code = new URLSearchParams(window.location.search).get("code") || "";
+    const params = new URLSearchParams(window.location.search);
+    const standaloneApp = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    // Home-Bildschirm-App, die mit der Browser-Adresse (?install=…) gestartet wurde: Installationscode selbst einlösen
+    const install = params.get("install") || "";
+    if (standaloneApp && /^[a-f0-9]{64}$/i.test(install) && !window.localStorage.getItem("ftg-mobile-device-token")) { window.location.replace(`/fahrlehrer/verbinden?code=${encodeURIComponent(install)}`); return; }
+    const code = params.get("code") || "";
     if (!/^[a-f0-9]{64}$/i.test(code)) return;
     // QR-Code gescannt: sofort einlösen. Die App läuft danach direkt im Browser; die Ablage auf dem Home-Bildschirm wird vorbereitet.
     window.location.replace(`/fahrlehrer/verbinden?code=${encodeURIComponent(code)}`);

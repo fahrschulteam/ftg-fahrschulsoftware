@@ -8,9 +8,9 @@ export async function GET(request: Request) {
     id: "/fahrlehrer", name: "FTG Fahrlehrer-App", short_name: "FTG Fahrlehrer", start_url: startUrl, scope: "/fahrlehrer", display: "standalone",
     background_color: "#f3f4f6", theme_color: "#c7192b",
     icons: [
-      { src: "/assets/app-icons/v3/fahrlehrer-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/assets/app-icons/v3/fahrlehrer-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/assets/app-icons/v3/fahrlehrer-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/assets/app-icons/v4/fahrlehrer-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/assets/app-icons/v4/fahrlehrer-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/assets/app-icons/v4/fahrlehrer-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
   return new Response(JSON.stringify(manifest), { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });

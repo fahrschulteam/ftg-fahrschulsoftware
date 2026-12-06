@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 /** Versioned URLs refresh icons without changing installed app identities. */
 export function appIcons(app: 'verwaltung' | 'fahrlehrer' | 'schueler'): Metadata['icons'] {
-  const base = `/assets/app-icons/v3/${app}`;
+  const base = `/assets/app-icons/${app === 'fahrlehrer' ? 'v4' : 'v3'}/${app}`; // v4: Fahrlehrer-Symbol in Rot
   return {
     icon: [
       { url: `${base}.svg`, type: 'image/svg+xml' },

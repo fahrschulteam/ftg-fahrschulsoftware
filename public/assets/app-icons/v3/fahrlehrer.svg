@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FTG Fahrlehrer">
-<defs><linearGradient id="bg" x2=".85" y2="1"><stop stop-color="#285c9c"/><stop offset="1" stop-color="#101e42"/></linearGradient><radialGradient id="glow" cx=".15" cy="0" r="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<defs><linearGradient id="bg" x2=".85" y2="1"><stop stop-color="#ed334b"/><stop offset="1" stop-color="#920b27"/></linearGradient><radialGradient id="glow" cx=".15" cy="0" r="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/><rect width="512" height="512" rx="112" fill="url(#glow)"/>
 <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="2"/>
 <g transform="translate(185 111) skewX(-12)" fill="#fff"><path d="M0 0h28v24H0zm56 0h28v24H56zm56 0h28v24h-28zM28 24h28v24H28zm56 24h28v24H84zM0 48h28v24H0zm56 0h28v24H56zm56 0h28v24h-28z"/><path d="M28 0h28v24H28zm56 0h28v24H84zM0 24h28v24H0zm56 0h28v24H56zm56 0h28v24h-28zM28 48h28v24H28zm56 0h28v24H84z" opacity=".24"/></g>
