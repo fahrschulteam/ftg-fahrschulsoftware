@@ -405,3 +405,6 @@ body .print-doc-multi-list label:hover{background:#f3f4f6}
 body .print-doc-multi-list input{width:18px;height:18px;accent-color:#c8102e}
 body .print-doc-multi-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
 body .intake-print-all{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 16px}
+body .pdf-inline-notice{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fef3c7;border-bottom:1px solid #f59e0b;color:#78350f;font-weight:600;font-size:14px}
+body .pdf-inline-notice button{margin-left:auto;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}
+.print-needs-input{outline:3px solid #f59e0b!important;outline-offset:4px;border-radius:12px}
