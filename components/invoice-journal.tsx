@@ -39,8 +39,8 @@ export default function InvoiceJournal<T extends Invoice>({invoices,students,onO
       <label>Suche<input type="search" placeholder="Rechnung, Empfänger, Schülernummer" value={search} onChange={e=>setSearch(e.target.value)}/></label>
       <label>Zahlungsstatus<SearchableSelect value={payment} onChange={e=>setPayment(e.target.value)}><option value="">Alle</option>{["Offen","Teilweise bezahlt","Bezahlt","Entwurf","Storniert"].map(s=><option key={s}>{s}</option>)}</SearchableSelect></label>
       <label>DATEV-Übergabe<SearchableSelect value={transfer} onChange={e=>setTransfer(e.target.value)}><option value="">Alle</option>{["Noch nicht exportiert","PDF exportiert","DATEV-Übernahme bestätigt","Übertragen","Fehler"].map(s=><option key={s}>{s}</option>)}</SearchableSelect></label>
-      <label>Rechnungsdatum von<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
-      <label>bis<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
+      <label>Datum von<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
+      <label>Datum bis<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
       <button type="button" className="secondary-button" onClick={()=>{setSearch("");setPayment("");setTransfer("");setFrom("");setTo("");}}>Zurücksetzen</button>
     </div>
     <p className="invoice-journal-count" aria-live="polite">{rows.length} von {invoices.length} Rechnungen</p>

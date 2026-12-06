@@ -9,10 +9,13 @@ body .invoice-journal .invoice-journal-filters input[type=date]{width:160px;padd
 body .invoice-journal .invoice-journal-filters>label:not(:first-child){min-width:190px}
 body .invoice-journal .invoice-journal-filters>button{height:40px;min-height:40px;padding:0 16px;font-size:14px}
 body .invoice-journal .invoice-journal-filters>label>.ftg-search-select{height:40px;border:0;background:none;padding:0}
-/* Rechnungsjournal: alle Filter in einer Zeile */
-@media (min-width:1100px){
- body .invoice-journal .invoice-journal-filters{display:grid!important;grid-template-columns:minmax(180px,1.5fr) minmax(130px,.8fr) minmax(130px,.8fr) 150px 150px auto;gap:12px;align-items:end}
- body .invoice-journal .invoice-journal-filters>label,body .invoice-journal .invoice-journal-filters>label:first-child,body .invoice-journal .invoice-journal-filters>label:not(:first-child){min-width:0!important;flex:none}
- body .invoice-journal .invoice-journal-filters input[type=date]{width:100%!important}
- body .invoice-journal .invoice-journal-filters>button{white-space:nowrap}
-}
+/* Rechnungsjournal: alle Filter in einer Zeile – auch bei vergrößerter Bildschirmanzeige (Zoom/Skalierung) */
+body .invoice-journal{container-type:inline-size}
+body .invoice-journal .invoice-journal-filters{display:grid!important;grid-template-columns:minmax(150px,1.6fr) minmax(110px,1fr) minmax(110px,1fr) minmax(125px,.9fr) minmax(125px,.9fr) auto;gap:10px;align-items:end;flex-wrap:nowrap}
+body .invoice-journal .invoice-journal-filters>label,body .invoice-journal .invoice-journal-filters>label:first-child,body .invoice-journal .invoice-journal-filters>label:not(:first-child){min-width:0!important;flex:none;grid-template-rows:auto 40px}
+body .invoice-journal .invoice-journal-filters>label>span,body .invoice-journal .invoice-journal-filters>label{white-space:nowrap}
+body .invoice-journal .invoice-journal-filters :is(input,select,.ftg-search-select,.ftg-search-select .ftg-search-input.form-control){height:40px!important;min-height:40px!important;max-height:40px!important;box-sizing:border-box;width:100%!important}
+body .invoice-journal .invoice-journal-filters input[type=date]{padding-left:8px;padding-right:6px}
+body .invoice-journal .invoice-journal-filters>button{white-space:nowrap;height:40px}
+@container (max-width:820px){body .invoice-journal .invoice-journal-filters{grid-template-columns:repeat(2,minmax(0,1fr))}body .invoice-journal .invoice-journal-filters>label:first-child{grid-column:1/-1}}
+body .invoice-journal .invoice-journal-filters>label{overflow:hidden;text-overflow:ellipsis}
