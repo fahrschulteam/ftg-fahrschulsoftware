@@ -61,3 +61,5 @@
 .student-directory-view .student-quick-actions{padding:0}
 @media(min-width:821px){.student-directory-view .student-directory-card .table-head{display:grid}}
 @media(max-width:540px){.student-directory-view .student-quick-actions{padding:10px 0 0}}
+/* Suchfeld und Filter bleiben beim Scrollen oben sichtbar */
+body .student-directory-controls{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 6px 14px -10px rgba(15,23,42,.35)}

@@ -279,7 +279,7 @@ body .exam-day{padding:0;overflow:visible}
 body .exam-day-head{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;background:#f3f4f6;border-bottom:1px solid #e5e7eb;border-radius:12px 12px 0 0}
 body .exam-day-head h3{margin:0;font-size:16px}
 body .exam-day-head span{font-weight:700;font-size:14px;color:#1f2937}
-body .exam-day-columns,body .exam-day-row{display:grid;grid-template-columns:24px 118px 80px minmax(190px,1.7fr) minmax(140px,1fr) 128px 34px;gap:.55rem;align-items:center;padding:.55rem 1rem}
+body .exam-day-columns,body .exam-day-row{display:grid;grid-template-columns:24px 132px 116px minmax(190px,1.7fr) minmax(150px,1fr) 136px 34px;gap:.55rem;align-items:center;padding:.55rem 1rem}
 body .exam-day-columns{padding-top:.5rem;padding-bottom:.35rem;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid #e5e7eb}
 body .exam-day-row{border-bottom:1px solid #eef0f3;min-height:64px}
 body .exam-day-row.is-free{background:#fff}
@@ -320,7 +320,7 @@ body .exam-day-foot{display:flex;align-items:center;gap:.6rem;padding:.75rem 1re
 body .exam-day-foot-spacer{flex:1}
 @container examday (max-width:880px){
  body .exam-day-columns{display:none}
- body .exam-day-row{grid-template-columns:24px 118px 80px 1fr 34px;grid-template-areas:"no time cls student tools" ". inst inst result result"}
+ body .exam-day-row{grid-template-columns:24px 132px 116px 1fr 34px;grid-template-areas:"no time cls student tools" ". inst inst result result"}
  body .exam-day-no{grid-area:no} body .exam-day-time{grid-area:time} body .exam-day-class{grid-area:cls} body .exam-day-student{grid-area:student} body .exam-day-tools{grid-area:tools}
  body .exam-day-instructor{grid-area:inst} body .exam-day-result{grid-area:result}
  body .exam-day-row.is-free{grid-template-areas:"no time cls student tools"}
@@ -337,3 +337,25 @@ body .exam-planner-layout:has(.exam-day) .exam-plan-list>button.active{border-co
 body .exam-planner-layout:has(.exam-day) .exam-plan-list>button>svg:last-child{display:none}
 body .exam-planner-layout:has(.exam-day) .exam-plan-list .exam-empty-state{display:none}
 body .exam-day-person small{white-space:nowrap}
+/* Auswahlfelder (überall): kein Spalt unter dem Feld, sauber zentrierter Pfeil */
+body .ftg-search-select{display:inline-flex;align-items:stretch;vertical-align:middle}
+body .ftg-search-select .ftg-search-input{flex:1 1 auto;margin:0}
+body .ftg-search-select .ftg-search-chevron{right:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#6b7280;font-size:0}
+body .ftg-search-select.is-disabled .ftg-search-chevron{opacity:.5}
+body .exam-day-time-input{display:flex;align-items:center;gap:4px}
+body .exam-day-time .exam-day-time-input input{width:104px;height:36px;border:1px solid #d6dae1;border-radius:8px;background:#fff;padding:0 6px 0 10px;font-weight:700;font-size:15px;text-align:left}
+body .exam-day-time .exam-day-time-input input:disabled{background:#f3f4f6;color:#374151;border-color:#e5e7eb}
+body .exam-day-time .exam-day-time-input input::-webkit-calendar-picker-indicator{opacity:.55;margin-left:2px}
+body .exam-day-auto{width:24px;height:24px;border:0;border-radius:6px;background:#fbecee;color:#b51c30;display:inline-grid;place-items:center;cursor:pointer;padding:0}
+body .exam-day-time small em{font-style:normal;color:#b51c30}
+/* Auswahlfeld füllt seinen Rahmen immer ganz aus (kein Doppelrahmen, kein Spalt) */
+body .ftg-search-select .ftg-search-input{align-self:stretch;height:auto}
+body .exam-plan-fields :is(input,.ftg-search-select){height:42px;min-height:42px}
+body .exam-plan-actions > :is(button,a){height:40px;min-height:40px}
+body[data-ftg-density] .ftg-search-select .ftg-search-input.form-control:not(textarea):not([type=checkbox]):not([type=radio]),
+body .ftg-search-select .ftg-search-input.form-control:not(textarea):not([type=checkbox]):not([type=radio]){height:auto;min-height:32px;align-self:stretch}
+/* Datenimport: Kopfzeile „Vollständigen DEGENER-Export übernehmen“ sauber in einer Zeile */
+body details.full-export-import > summary{display:grid!important;grid-template-columns:38px minmax(0,1fr) 18px!important;grid-auto-flow:column;align-items:center;gap:.8rem}
+body details.full-export-import > summary > span:nth-child(2){grid-column:2;text-align:left}
+body details.full-export-import > summary > svg{grid-column:3;transition:transform .15s}
+body details.full-export-import[open] > summary > svg{transform:rotate(90deg)}

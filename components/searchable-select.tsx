@@ -43,7 +43,7 @@ const SearchableSelect=forwardRef<HTMLSelectElement,SelectHTMLAttributes<HTMLSel
    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open){begin();return}const step=e.key==='ArrowDown'?1:-1;let next=active<0?(step===1?-1:0):active;for(let i=0;i<visible.length;i++){next=(next+step+visible.length)%visible.length;if(!visible[next].disabled){setActive(next);break}}}
    else if(e.key==='Enter'&&open){e.preventDefault();if(active>=0)choose(active)}
   }}/>
-  <span className="ftg-search-chevron" aria-hidden="true">⌄</span>
+  <svg className="ftg-search-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   <select {...nativeProps} className="ftg-search-native" id={id?id+'-native':undefined} ref={ref} tabIndex={-1} aria-hidden="true" autoFocus={false} onInvalid={e=>{e.preventDefault();setInvalid(true);input.current?.focus();onInvalid?.(e)}}>{children}</select>
   {open&&<div ref={menu} popover="manual" className="ftg-search-menu" onMouseDown={e=>e.preventDefault()}>
    <div className="ftg-search-count" role="status" aria-live="polite">{matches.length} Treffer{matches.length>100?' · erste 100, Suche weiter eingrenzen':''}</div>

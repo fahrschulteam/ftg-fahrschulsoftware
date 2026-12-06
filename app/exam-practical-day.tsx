@@ -2,7 +2,7 @@
 // Praktische Prüfungsplanung als „Onepager“: jeder Prüfungsplatz ist eine Zeile
 // mit Zeit, Klasse, Fahrschüler, Fahrlehrer und Ergebnis – ohne Schritte/Tabs.
 import { useMemo, useRef, useState } from "react";
-import { Check, FileCheck2, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, FileCheck2, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import SearchableSelect from "@/components/searchable-select";
 import { arrangeSlots, examClassOptions, slotEnd, type ExamSlot } from "@/lib/exam-slots";
 
@@ -49,8 +49,8 @@ export default function PracticalExamDay({ plan, candidates, students, studentMa
     return <article key={slot?.id ?? candidate?.id} className={`exam-day-row ${candidate ? "is-booked" : "is-free"} ${candidate?.examResult === "bestanden" ? "is-passed" : candidate?.examResult === "nicht_bestanden" ? "is-failed" : ""}`}>
       <strong className="exam-day-no">{index + 1}</strong>
       <div className="exam-day-time">
-        {slot ? <input type="time" aria-label={`Startzeit Platz ${index + 1}`} value={start} disabled={locked} onChange={(e) => edit(slot.id, { startTime: e.target.value, manualStart: true })} /> : <b>{start || "—"}</b>}
-        <small>bis {end} · {duration} Min.{slot?.manualStart && !locked && <button type="button" className="link-button" onClick={() => edit(slot.id, { manualStart: false })}>automatisch</button>}</small>
+        <div className="exam-day-time-input">{slot ? <input type="time" aria-label={`Startzeit Platz ${index + 1}`} value={start} disabled={locked} onChange={(e) => edit(slot.id, { startTime: e.target.value, manualStart: true })} /> : <b>{start || "—"}</b>}{slot?.manualStart && !locked && <button type="button" className="exam-day-auto" title="Startzeit wieder automatisch berechnen" aria-label="Startzeit wieder automatisch berechnen" onClick={() => edit(slot.id, { manualStart: false })}><RotateCcw size={14} /></button>}</div>
+        <small>bis {end} · {duration} Min.{slot?.manualStart && <em> · feste Zeit</em>}</small>
       </div>
       <div className="exam-day-class">
         {slot ? <SearchableSelect aria-label={`Klasse Platz ${index + 1}`} value={slot.licenseClass} disabled={Boolean(candidate)} onChange={(e) => edit(slot.id, { licenseClass: e.target.value })}>{examClassOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</SearchableSelect> : <b>{cls}</b>}
