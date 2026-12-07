@@ -5637,6 +5637,25 @@ function parseImportFile(fileName: string, text: string) {
   return parseCsv(text.replace(/^\uFEFF/, ""));
 }
 
+/** Liest CSV/TSV/TXT/JSON (UTF-8 oder Windows-1252, z. B. aus Fahrschuloffice) sowie Excel (.xlsx). */
+async function readImportFile(file: File): Promise<{ rows: string[][] }> {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".xls")) throw new Error("Alte Excel-Dateien (.xls) bitte in Excel als .xlsx oder als CSV speichern und erneut auswählen.");
+  if (name.endsWith(".xlsx")) {
+    const { readSheet } = await import("read-excel-file/browser");
+    const sheet = await readSheet(file);
+    const cell = (value: unknown) => value instanceof Date ? value.toLocaleDateString("de-DE", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric" }) : value === null || value === undefined ? "" : String(value).trim();
+    const rows = (sheet as unknown[][]).map((row) => row.map(cell)).filter((row) => row.some(Boolean));
+    if (!rows.length) throw new Error("Die Excel-Datei enthält keine auswertbaren Datenzeilen.");
+    return { rows };
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let text: string;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { text = new TextDecoder("windows-1252").decode(bytes); }
+  return parseImportFile(file.name, text);
+}
+
 function ImportCenter({
   afterSave,
 }: {
@@ -5685,12 +5704,12 @@ function ImportCenter({
     setResult(null);
     setAnalysis(null);
     setConfirmed(false);
-    if (!/\.(csv|txt|tsv|json)$/i.test(file.name)) {
-      setError("Bitte eine CSV-, TSV-, TXT- oder JSON-Datei auswählen.");
+    if (!/\.(csv|txt|tsv|json|xlsx|xls)$/i.test(file.name)) {
+      setError("Bitte eine Excel- (.xlsx), CSV-, TSV-, TXT- oder JSON-Datei auswählen.");
       return;
     }
     try {
-      const parsed = parseImportFile(file.name, await file.text());
+      const parsed = await readImportFile(file);
       if (parsed.rows.length < 2) {
         setError("Die Datei enthält keine auswertbaren Datenzeilen.");
         return;
@@ -5746,7 +5765,7 @@ function ImportCenter({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           mode: "preview",
-          source: "DEGENER",
+          source: "FAHRSCHULOFFICE",
           fileName,
           records: mappedRecords(),
         }),
@@ -5781,7 +5800,7 @@ function ImportCenter({
         body: JSON.stringify({
           mode: "commit",
           confirmed: true,
-          source: "DEGENER",
+          source: "FAHRSCHULOFFICE",
           fileName,
           records: mappedRecords(),
         }),
@@ -5854,7 +5873,7 @@ function ImportCenter({
         eyebrow="Datenimport"
         title="Datenimport und Erstbefüllung"
         description="Exportdatei prüfen, Spalten zuordnen und erst nach einem Testlauf kontrolliert übernehmen."
-        action={<span className="import-source">Vorbereitet für DEGENER</span>}
+        action={<span className="import-source">Für Fahrschuloffice-Export (Excel/CSV)</span>}
         className="import-section-heading"
       />
       <FullExportImport afterSave={afterSave} />
@@ -5869,7 +5888,7 @@ function ImportCenter({
             </span>
             <input
               type="file"
-              accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json"
+              accept=".csv,.tsv,.txt,.json,.xlsx,.xls,text/csv,text/tab-separated-values,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               onChange={(event) => void chooseFile(event.target.files?.[0])}
             />
           </label>
@@ -5887,7 +5906,7 @@ function ImportCenter({
                 Andere Datei
                 <input
                   type="file"
-                  accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json"
+                  accept=".csv,.tsv,.txt,.json,.xlsx,.xls,text/csv,text/tab-separated-values,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                   onChange={(event) => void chooseFile(event.target.files?.[0])}
                 />
               </label>
