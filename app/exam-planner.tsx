@@ -139,7 +139,7 @@ function ExamPrintList({ plan, candidates, students, vehicles }: { plan: ExamPla
         <td className="n">{i + 1}</td>
         {!theory && <td className="t"><b>{r.start || "—"}</b>{end(r.start, r.duration) && <small>bis {end(r.start, r.duration)} · {r.duration} Min.</small>}</td>}
         <td>{st ? <><b>{`${st.lastName}, ${st.firstName}`}</b>{st.studentNo && <small>Nr. {st.studentNo}</small>}</> : <span className="exam-print-line" aria-label="Name eintragen" />}</td>
-        <td className="d">{st ? (birth(st.birthDate) || "—") : <span className="exam-print-line" />}</td>
+        <td className="d">{st ? (birth(st.birthDate) || "—") : ""}</td>
         <td className="k">{r.licenseClass}</td>
         {!theory && <td>{r.instructor || <span className="exam-print-line" />}</td>}
       </tr>; })}</tbody>
