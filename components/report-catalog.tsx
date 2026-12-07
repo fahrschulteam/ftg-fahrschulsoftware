@@ -8,7 +8,8 @@ const groups=[
   ['report-birthdays','Geburtstagsliste','Geburtstage im gewählten Zeitraum','/auswertungen/listen?kind=birthdays',CalendarDays],
   ['report-addresses','Adressenliste','Anschriften und Kontaktdaten','/auswertungen/listen?kind=addresses',MapPin],
   ['report-training','Ausbildungsstände','Erfasste Stunden und gesetzlicher Mindestumfang','/auswertungen/listen?kind=training',GraduationCap],
-  ['report-delivery','Zustellungsarten','Hinterlegte Versandwünsche und Empfänger','/auswertungen/listen?kind=delivery',Mail]]},
+  ['report-delivery','Zustellungsarten','Hinterlegte Versandwünsche und Empfänger','/auswertungen/listen?kind=delivery',Mail],
+  ['report-doubleclass','Doppelklassen','Erste Klasse bestanden, zweite Klasse noch nicht begonnen','/auswertungen/listen?kind=doubleclass',UsersRound]]},
  {title:'Finanzen & Kostenträger',description:'Forderungen, Guthaben und Rechnungsempfänger.',items:[
   ['report-open-invoices','Offene Rechnungen','Restbeträge einschließlich Teilzahlungen, nach Standort','/auswertungen/rechnungen?kind=open',ReceiptText],
   ['report-overdue','Überfällige Rechnungen','Fälligkeit überschritten, mit Tagen im Verzug','/auswertungen/rechnungen?kind=overdue',Clock3],

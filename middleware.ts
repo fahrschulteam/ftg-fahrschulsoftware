@@ -24,7 +24,7 @@ export async function middleware(request: NextRequest) {
     if (trustIncomingIdentity()) return NextResponse.redirect(new URL('/signin-with-chatgpt?return_to=' + encodeURIComponent(path), request.url));
     return new NextResponse('Bitte über die Büro-Anmeldung (Cloudflare Access) öffnen.', { status: 401, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !(path === '/mcp' && office) && !sameOriginMutation(request)) {
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !(path === '/mcp' && office) && !(path === '/api/automation/daily' && request.method === 'POST') && !sameOriginMutation(request)) {
     return NextResponse.json({ error: 'Anfrage bitte direkt in der App ausführen.' }, { status: 403 });
   }
   const response = pass();
