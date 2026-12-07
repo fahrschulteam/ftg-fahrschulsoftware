@@ -14,6 +14,7 @@ export const outputCatalog: OutputCatalogItem[] = [
   { id: "report-addresses", title: "Adressenliste", description: "Anschriften und Kontaktdaten", group: "Schüler & Ausbildung", kind: "auswertung" },
   { id: "report-training", title: "Ausbildungsstände", description: "Stunden und Mindestumfang", group: "Schüler & Ausbildung", kind: "auswertung" },
   { id: "report-delivery", title: "Zustellungsarten", description: "Versandwünsche und Empfänger", group: "Schüler & Ausbildung", kind: "auswertung" },
+  { id: "report-doubleclass", title: "Doppelklassen", description: "Zweite Klasse noch nicht begonnen", group: "Schüler & Ausbildung", kind: "auswertung" },
   { id: "report-open-invoices", title: "Offene Rechnungen", description: "Restbeträge einschließlich Teilzahlungen", group: "Finanzen", kind: "auswertung" },
   { id: "report-overdue", title: "Überfällige Rechnungen", description: "Fälligkeit und Tage im Verzug", group: "Finanzen", kind: "auswertung" },
   { id: "report-balances", title: "Saldenliste", description: "Forderungen, offene Leistungen und Guthaben", group: "Finanzen", kind: "auswertung" },

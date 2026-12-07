@@ -4,7 +4,7 @@ import '../reports.css';
 import {useState,useEffect,useRef,Fragment} from 'react';
 import {listTitles,type StudentList} from '@/lib/student-lists';
 import type {DebtReport} from '@/lib/office-reports';
-const titles={birthdays:listTitles.birthdays,debtors:listTitles.debtors,addresses:listTitles.addresses,training:listTitles.training,balances:'Saldenliste',minimum:'Saldenliste mit Mindestsaldo',services:'Saldenliste nach Leistungen',payers:listTitles.payers,delivery:listTitles.delivery};
+const titles={birthdays:listTitles.birthdays,debtors:listTitles.debtors,addresses:listTitles.addresses,training:listTitles.training,balances:'Saldenliste',minimum:'Saldenliste mit Mindestsaldo',services:'Saldenliste nach Leistungen',payers:listTitles.payers,delivery:listTitles.delivery,doubleclass:listTitles.doubleclass};
 const euro=(n:number)=>(n/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 type Report=(StudentList|DebtReport)&{generatedAt:string;serviceDetails?:Array<{studentId:string;description:string;quantity:number;grossCents:number;status:string}>};
 export default function Lists(){

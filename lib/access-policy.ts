@@ -20,7 +20,7 @@ export function isPublicPortalPath(path: string, method: string): boolean {
       || /^\/assets\/[A-Za-z0-9_./-]+\.(js|css|woff2?|png|svg|jpg)$/.test(path)
       || /^\/_next\/static\//.test(path);
   }
-  return (method === 'POST' && (path === '/api/public-registration' || path === '/api/portal/redeem' || path === '/api/portal/logout' || path === '/api/portal/theory-checkin' || path === '/api/mobile-device-connect' || path === '/api/mobile-device-install' || path === '/api/mobile/driver' || path === '/api/mobile/sync'))
+  return (method === 'POST' && (path === '/api/automation/daily' || path === '/api/public-registration' || path === '/api/portal/redeem' || path === '/api/portal/logout' || path === '/api/portal/theory-checkin' || path === '/api/mobile-device-connect' || path === '/api/mobile-device-install' || path === '/api/mobile/driver' || path === '/api/mobile/sync'))
     || (method === 'POST' && path === '/api/receipt-mobile')
     || ((method === 'PUT' || method === 'DELETE') && path === '/api/mobile/driver');
 }

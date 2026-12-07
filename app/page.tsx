@@ -4583,6 +4583,7 @@ type SettingsSection =
   | "devices"
   | "activities"
   | "outputs"
+  | "automessages"
   | "audit";
 
 function AuditLogSettings() {
@@ -4620,6 +4621,48 @@ function OutputSettings({ afterSave }: { afterSave: (text: string) => Promise<vo
     <SettingsSectionHead icon={<Printer size={20} />} eyebrow="Büroorganisation" title="Ausdrucke & Auswertungen" description="Lege fest, welche Listen im Büro und welche Dokumente in der Schülerakte angeboten werden. Deaktivierte Einträge bleiben gespeichert und können jederzeit wieder eingeschaltet werden." />
     <section className="core-card" style={{padding:20,marginBottom:18}}><h2>Fahrschulkooperation</h2><div style={{display:"flex",gap:12,flexWrap:"wrap"}}><a className="secondary-button" href="/forms/FTG_Anzeige_Fahrschulkooperation_ausfuellbar.pdf" target="_blank" rel="noreferrer">Anzeige als PDF öffnen</a><a className="secondary-button" href="/forms/FTG_Kooperationsvertrag_Fahrschulen_ausfuellbar.pdf" target="_blank" rel="noreferrer">Kooperationsvertrag als PDF öffnen</a></div></section>
     {groups.map((group) => { const items = outputCatalog.filter((item) => item.group === group); const allEnabled = items.every((item) => visibility[item.id] !== false); return <section className="core-card output-settings-group" key={group}><header><div><h2>{group}</h2><p>{items[0]?.kind === "auswertung" ? "Auswertungen im Berichtskatalog" : "Ausdrucke in der Schülerakte"}</p></div><div className="module-setting-control"><strong>{allEnabled ? "Alle aktiv" : "Teilweise aktiv"}</strong><Switch checked={allEnabled} disabled={Boolean(saving)} onCheckedChange={(value) => void changeGroup(group, value)} aria-label={`${group} vollständig aktivieren oder deaktivieren`} /></div></header><div className="output-settings-list">{items.map((item) => <div key={item.id}><span><strong>{item.title}</strong><small>{item.description}</small></span><Switch checked={visibility[item.id] !== false} disabled={Boolean(saving)} onCheckedChange={(value) => void change(item.id, value)} aria-label={`${item.title} aktivieren oder deaktivieren`} /></div>)}</div></section>; })}
+  </div>;
+}
+
+function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promise<void> }) {
+  type Settings = { instructorDigest: boolean; doubleClassFollowUp: boolean };
+  type Preview = { today: string; digests: { staff: string; muted: boolean; students: number }[]; followUps: { student: string; studentNo: string; passedClass: string; openClasses: string[]; days: number; email: boolean; sms: boolean }[]; doubleClassCases: number };
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState("");
+  async function load() {
+    setError("");
+    try { const r = await fetch("/api/auto-messages", { cache: "no-store" }); const j = await r.json() as { settings?: Settings; preview?: Preview; error?: string }; if (!r.ok || !j.settings) throw Error(j.error || "Einstellungen konnten nicht geladen werden."); setSettings(j.settings); setPreview(j.preview || null); }
+    catch (e) { setError((e as Error).message); }
+  }
+  useEffect(() => { void load(); }, []);
+  async function change(key: keyof Settings, value: boolean) {
+    if (!settings) return;
+    const previous = settings; setSettings({ ...settings, [key]: value }); setSaving(key);
+    const r = await fetch("/api/auto-messages", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ [key]: value }) });
+    const j = await r.json() as { error?: string };
+    if (!r.ok) { setSettings(previous); await afterSave(j.error || "Einstellung konnte nicht gespeichert werden."); }
+    setSaving("");
+  }
+  const rows: { key: keyof Settings; title: string; when: string; info: string }[] = [
+    { key: "instructorDigest", title: "Wochenhinweis an die Fahrlehrer", when: "Jeden Montag früh eine E-Mail je Fahrlehrer.", info: "Listet Fahrschüler, deren letzte Fahrstunde mindestens 14 Tage zurückliegt und die keine geplante Fahrstunde haben – mit Handynummer. Mit bestandener Praxisprüfung oder „Ausbildung abgeschlossen“ endet der Hinweis. Jeder Fahrlehrer kann ihn in seiner App unter Voreinstellungen für sich abschalten." },
+    { key: "doubleClassFollowUp", title: "Doppelklassen: Nachricht an den Fahrschüler", when: "Einmalig 30 Tage nach der bestandenen Praxisprüfung der ersten Klasse.", info: "E-Mail und SMS mit Glückwunsch und der Bitte um kurze Rückmeldung, wann die weitere Klasse starten soll. Nur wenn diese Klasse noch keine Fahrstunde hat. Fälle, deren Prüfung länger als 120 Tage zurückliegt, werden nicht mehr angeschrieben. Die Liste dazu: Auswertungen → Doppelklassen." },
+  ];
+  return <div className="core-content output-settings">
+    <SettingsSectionHead icon={<Bell size={20} />} eyebrow="Kommunikation" title="Automatische Nachrichten" description="Diese Nachrichten gehen ohne Knopfdruck raus, sobald sie eingeschaltet sind. Ein Klick auf den Schalter wird sofort gespeichert. Jeder Versand steht im Kommunikationsverlauf des Schülers." />
+    {error && <p className="record-note" role="alert">{error}</p>}
+    <section className="core-card output-settings-group"><header><div><h2>Nachrichten</h2><p>Ab Werk ausgeschaltet</p></div></header><div className="output-settings-list">{rows.map((row) => <div key={row.key}><span><strong>{row.title}</strong><small>{row.when}</small><small>{row.info}</small></span><Switch checked={Boolean(settings?.[row.key])} disabled={!settings || Boolean(saving)} onCheckedChange={(value) => void change(row.key, value)} aria-label={`${row.title} ein- oder ausschalten`} /></div>)}</div></section>
+    {preview && <section className="core-card" style={{ padding: 20, marginTop: 18 }}>
+      <h2>Probelauf ohne Versand · Stand {new Date(preview.today + "T12:00:00").toLocaleDateString("de-DE")}</h2>
+      <p className="record-note">So sähe der nächste Lauf aus. Es wird nichts verschickt.</p>
+      <h3 style={{ marginTop: 14 }}>Wochenhinweis</h3>
+      {preview.digests.length ? <ul>{preview.digests.map((d) => <li key={d.staff}>{d.staff}: {d.students} Fahrschüler{d.muted ? " (in der App abgeschaltet)" : ""}</li>)}</ul> : <p className="record-note">Zurzeit kein Fahrschüler betroffen.</p>}
+      <h3 style={{ marginTop: 14 }}>Doppelklassen-Nachricht</h3>
+      <p className="record-note">{preview.doubleClassCases} Fahrschüler in der Doppelklassen-Liste, davon {preview.followUps.length} jetzt fällig für die Nachricht.</p>
+      {preview.followUps.length > 0 && <ul>{preview.followUps.slice(0, 30).map((f) => <li key={f.studentNo}>{f.student} ({f.studentNo}): {f.passedClass} bestanden vor {f.days} Tagen, offen {f.openClasses.join(", ")} · {[f.email ? "E-Mail" : "", f.sms ? "SMS" : ""].filter(Boolean).join(" + ") || "keine Kontaktdaten"}</li>)}</ul>}
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}><button type="button" className="secondary-button" onClick={() => void load()}>Probelauf aktualisieren</button><a className="secondary-button" href="/auswertungen/listen?kind=doubleclass">Doppelklassen-Liste öffnen</a></div>
+    </section>}
   </div>;
 }
 
@@ -4701,6 +4744,12 @@ function SettingsView({
       label: "Ausdrucke & Auswertungen",
       hint: "Listen ein- oder ausblenden",
       icon: <Printer size={18} />,
+    },
+    {
+      id: "automessages",
+      label: "Automatische Nachrichten",
+      hint: "Wochenhinweis Fahrlehrer, Doppelklassen",
+      icon: <Bell size={18} />,
     },
     {id:"masterdata",label:"Gemeinsame Stammdaten",hint:"Firma, Standorte, Preislisten, Personal und Fuhrpark",icon:<Database size={18}/>},
     { id:"audit", label:"Änderungsprotokoll", hint:"Nachvollziehbare Bearbeitung", icon:<ClipboardCheck size={18}/> },
@@ -4814,6 +4863,7 @@ function SettingsView({
         )}
         {section === "reports" && <ReportsView staff={staff} />}
         {section === "outputs" && <OutputSettings afterSave={afterSave} />}
+        {section === "automessages" && <AutoMessageSettings afterSave={afterSave} />}
         {section === "masterdata" && <SharedCoreSettings onOpenTeam={()=>setSection("team")} onOpenFleet={()=>setSection("fleet")}/>}
         {section === "audit" && <AuditLogSettings />}
         {section === "datev" && <div className="core-content settings-datev-view"><SettingsSectionHead icon={<BookOpenCheck size={20} />} eyebrow="Buchhaltung" title="DATEV-Bereitschaft" description="" /><DatevReadiness onNavigate={(tab) => { window.location.href = "/?bereich=finanzen&ansicht=" + encodeURIComponent(tab); }} /><DatevLightSettings /><ReceiptScanningSettings /></div>}
