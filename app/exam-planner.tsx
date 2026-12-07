@@ -82,7 +82,7 @@ export function ExamPlanner({ students, staff, vehicles, afterChange: parentAfte
   const usedMinutes=planCandidates.reduce((n,c)=>n+c.durationMinutes,0);
   const todayIso = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
   // Vergangene Prüfungstermine wandern in die „Historie“ (neueste zuerst); ein gerade geöffneter bleibt sichtbar
-  const upcomingPlans = plans.filter((item) => item.examDate >= todayIso);
+  const upcomingPlans = plans.filter((item) => item.examDate >= todayIso).sort((a, b) => a.examDate.localeCompare(b.examDate) || (a.startTime || "").localeCompare(b.startTime || ""));
   const pastPlans = plans.filter((item) => item.examDate < todayIso).sort((a, b) => b.examDate.localeCompare(a.examDate));
   const renderPlan = (item: ExamPlan) => { const count = candidates.filter((candidate) => candidate.planId === item.id).length; return <button key={item.id} data-past={item.examDate < todayIso ? "1" : undefined} className={item.id === selectedPlanId ? "active" : ""} onClick={() => { if(dirty&&!confirm("Ungespeicherte Änderungen verwerfen?"))return; void load(item.id); setStep(0); setSelectedPlanId(item.id); setQuery(""); setSelectedStudentIds([]); }}><span className={`exam-type-mark exam-type-${item.examType}`}>{item.examType === "theoretisch" ? "T" : "P"}</span><div><strong>{item.title}</strong><span>{formatDate(item.examDate)} · {item.examType==='praktisch'?`${candidates.filter(c=>c.planId===item.id).reduce((n,c)=>n+c.durationMinutes,0)} / ${item.capacityMinutes} Min.`:`${count}/${item.capacity} Plätze`}</span><small>{item.location || "Prüfort offen"}</small></div><ChevronRight size={17} /></button>; };
   return <div className="core-content exam-planner">
