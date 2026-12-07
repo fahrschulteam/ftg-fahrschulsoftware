@@ -9492,8 +9492,15 @@ function AppointmentSheet({
       setError("");
     }
   }, [open, item, staff, students,seed]);
-  const set = (key: keyof typeof draft, value: string) =>
+  const set = (key: keyof typeof draft, value: string) => {
+    // Termin verschieben: Ende mit gleicher Dauer (z. B. 45 oder 90 Min.) mitnehmen
+    if (key === "startTime" && /^\d{2}:\d{2}$/.test(value) && /^\d{2}:\d{2}$/.test(draft.startTime) && /^\d{2}:\d{2}$/.test(draft.endTime)) {
+      const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      const duration = toMin(draft.endTime) - toMin(draft.startTime);
+      if (duration > 0) { const end = Math.min(toMin(value) + duration, 23 * 60 + 59); setDraft({ ...draft, startTime: value, endTime: `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}` }); return; }
+    }
     setDraft({ ...draft, [key]: value });
+  };
   function selectVehicle(plate: string) {
     const selected = vehicles.find((vehicle) => vehicle.plate === plate);
     setDraft({
