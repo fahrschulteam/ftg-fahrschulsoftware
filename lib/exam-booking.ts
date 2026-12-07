@@ -72,17 +72,21 @@ export async function bookTheory(plan:any,ids:string[],opts:{requireExamOrder?:b
 }
 
 export async function driverExamPlans(driver:{id:string;name:string}){
- const db=rawDb();const plans=(await db.prepare(`SELECT p.id,p.exam_type AS examType,p.title,p.exam_date AS examDate,p.start_time AS startTime,p.location,p.license_class AS licenseClass,p.capacity,p.capacity_minutes AS capacityMinutes,p.status,
+ const db=rawDb();const plans=(await db.prepare(`SELECT p.id,p.exam_type AS examType,p.title,p.exam_date AS examDate,p.start_time AS startTime,p.location,p.license_class AS licenseClass,p.capacity,p.capacity_minutes AS capacityMinutes,p.status,p.published,p.slots,
  (SELECT COUNT(*) FROM exam_plan_candidates c WHERE c.plan_id=p.id) AS occupied,
  (SELECT COALESCE(SUM(duration_minutes),0) FROM exam_plan_candidates c WHERE c.plan_id=p.id) AS usedMinutes
- FROM exam_plans p WHERE p.published=1 AND p.exam_type IN ('praktisch','theoretisch') AND p.exam_date>=? ORDER BY p.exam_date,p.start_time`).bind(examToday()).all()).results;
- const candidates=(await db.prepare(`SELECT c.id,c.plan_id AS planId,c.student_id AS studentId,c.license_class AS licenseClass,c.position,c.start_time AS startTime,c.duration_minutes AS durationMinutes,c.instructor,c.vehicle,c.exam_result AS examResult,
+ FROM exam_plans p WHERE p.exam_type IN ('praktisch','theoretisch') AND p.status!='abgeschlossen' AND p.exam_date>=? ORDER BY p.exam_date,p.start_time`).bind(examToday()).all()).results; /* Fahrlehrer sehen alle kommenden Prüfungstage, auch vor der Freigabe */
+ const candidates=(await db.prepare(`SELECT c.id,c.plan_id AS planId,c.slot_id AS slotId,c.student_id AS studentId,c.license_class AS licenseClass,c.position,c.start_time AS startTime,c.duration_minutes AS durationMinutes,c.instructor,c.vehicle,c.exam_result AS examResult,
  CASE WHEN c.instructor=? OR EXISTS(SELECT 1 FROM student_instructors si WHERE si.staff_id=? AND si.student_id=c.student_id) THEN s.last_name||', '||s.first_name ELSE '' END AS studentName,
  CASE WHEN c.instructor=? THEN 1 ELSE 0 END AS ownInstructor
  FROM exam_plan_candidates c JOIN exam_plans p ON p.id=c.plan_id JOIN students s ON s.id=c.student_id
- WHERE p.published=1 AND p.exam_type IN ('praktisch','theoretisch') AND p.exam_date>=? AND (p.exam_type='praktisch' OR c.instructor=? OR EXISTS(SELECT 1 FROM student_instructors si WHERE si.staff_id=? AND si.student_id=c.student_id))
+ WHERE p.exam_type IN ('praktisch','theoretisch') AND p.status!='abgeschlossen' AND p.exam_date>=? AND (p.exam_type='praktisch' OR c.instructor=? OR EXISTS(SELECT 1 FROM student_instructors si WHERE si.staff_id=? AND si.student_id=c.student_id))
  ORDER BY c.plan_id,c.position`).bind(driver.name,driver.id,driver.name,examToday(),driver.name,driver.id).all()).results;
- return{plans,candidates};
+ // „mine“: Anzahl Prüfungen dieses Fahrlehrers am Tag (eingetragener Fahrlehrer oder am freien Platz vorgesehen)
+ return{plans:plans.map((p:any)=>{let slots:Array<{id:string;instructor?:string}>=[];try{slots=JSON.parse(p.slots||'[]')}catch{}
+  const own=candidates.filter((c:any)=>c.planId===p.id);const bySlot=new Map(own.filter((c:any)=>c.slotId).map((c:any)=>[c.slotId,c]));
+  const mine=p.exam_type==='theoretisch'||p.examType==='theoretisch'?own.length:slots.filter(s=>{const c:any=bySlot.get(s.id);return c?c.instructor===driver.name:(s.instructor||'')===driver.name;}).length+own.filter((c:any)=>(!c.slotId||!slots.some(s=>s.id===c.slotId))&&c.instructor===driver.name).length;
+  return {...p,slots:slots.map(s=>({...s,mine:(s.instructor||'')===driver.name})),mine};}),candidates};
 }
 export async function scheduleExam(planId:string,order:unknown){
  const db=getDb();const [plan]=await db.select().from(examPlans).where(eq(examPlans.id,planId));if(!plan||plan.examType!=='praktisch')throw Error('Praktische Prüfungsplanung nicht gefunden.');

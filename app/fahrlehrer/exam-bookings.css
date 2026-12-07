@@ -14,3 +14,17 @@ body .driver-exams .driver-exam-switch{flex:1;display:flex;gap:4px;padding:4px;b
 body .driver-exams .driver-exam-switch .driver-exam-tab{flex:1 1 0;width:auto;min-width:0;height:44px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#38414a;font-size:16px;font-weight:700;white-space:nowrap;box-shadow:none}
 body .driver-exams .driver-exam-switch .driver-exam-tab.active{background:#b92922;color:#fff;box-shadow:0 2px 6px #b9292240}
 body .driver-exams .driver-exam-refresh{flex:0 0 auto;margin-left:0}
+.driver-exam-capacity{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px;font-size:14px;color:#374151}
+.driver-exam-capacity span{padding:4px 10px;border-radius:999px;background:#f3f4f6}
+.driver-exam-capacity span.ok{background:#e6f6ed;color:#137642}.driver-exam-capacity span.full{background:#fbecee;color:#a51420}
+.driver-exam-capacity em,.driver-exam-draft{font-style:normal;font-size:13px;color:#92400e;background:#fef3c7;padding:4px 10px;border-radius:8px;margin:0}
+.driver-exam-draft{margin:0 0 10px}
+/* Übersicht der Prüfungstage mit Markierung „Du prüfst“ */
+.driver-exam-days{display:grid;gap:6px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:6px}
+.driver-exam-days button{display:grid;grid-template-columns:1fr auto;grid-template-areas:"date mark" "meta mark";align-items:center;gap:2px 10px;text-align:left;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:#fff;color:#1f2937;min-height:52px}
+.driver-exam-days button.active{border-color:#b92922;background:#fdf2f3}
+.driver-exam-day-date{grid-area:date;font-weight:700;font-size:15px}
+.driver-exam-day-meta{grid-area:meta;font-size:12.5px;color:#6b7280}
+.driver-exam-days em{grid-area:mark;font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:#137642;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.driver-exam-days i{grid-area:mark;font-style:normal;color:#9ca3af}
+.driver-exam-days button.mine .driver-exam-day-date::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#137642;margin-right:8px;vertical-align:2px}

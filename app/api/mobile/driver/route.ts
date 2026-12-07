@@ -72,7 +72,7 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
       const input=await request.json().catch(()=>({})) as {planId?:unknown;studentId?:unknown;candidateId?:unknown};
       const planId=typeof input.planId==='string'?input.planId:'';
       const plan=await rawDb().prepare('SELECT * FROM exam_plans WHERE id=?').bind(planId).first<any>();
-      if(!plan||plan.exam_type!=='theoretisch'||!plan.published)return denied('Theorieprüfung nicht gefunden oder nicht freigegeben.',404);
+      if(!plan||plan.exam_type!=='theoretisch')return denied('Theorieprüfung nicht gefunden.',404);
       if(plan.status==='abgeschlossen')return denied('Diese Theorieprüfung ist abgeschlossen.',409);
       if(method==='POST'){
         const studentId=typeof input.studentId==='string'?input.studentId:'';
