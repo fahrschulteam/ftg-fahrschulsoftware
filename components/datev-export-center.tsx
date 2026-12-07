@@ -5,6 +5,7 @@ import './datev-workspace.css';
 import { useEffect, useRef, useState } from "react";
 import DatevInvoicePdfs from '@/components/datev-invoice-pdfs';
 import DatevCashTransfer from "@/components/datev-cash-transfer";
+import DatevReceiptExport from "@/components/datev-receipt-export";
 
 type Settings = {
   consultantNo:string; clientNo:string; accountLength:number; chart:"SKR03"|"SKR04"; taxationType:"soll"|"ist"; fiscalYearStart:string;
@@ -66,8 +67,9 @@ export default function DatevExportCenter(){
   <div className='datev-area-nav' role='tablist' aria-label='DATEV-Übergabeweg'>
    <button role='tab' aria-selected={section==='invoices'} onClick={()=>setSection('invoices')}><strong>Rechnungsbelege</strong><small>PDFs für Belege online</small></button>
    <button role='tab' aria-selected={section==='cash'} onClick={()=>setSection('cash')}><strong>Kassenübergabe</strong><small>Barzahlungen für Kassenbuch online</small></button>
+   <button role='tab' aria-selected={section==='receipts'} onClick={()=>setSection('receipts')}><strong>Eingangsbelege</strong><small>Belegbüro für Belege online</small></button>
    {policy.bookingExports&&<button role='tab' aria-selected={section==='bookings'} onClick={()=>setSection('bookings')}><strong>Buchungsstapel</strong><small>Gesondert freigegebene Erweiterung</small></button>}
   </div>
-  <div role='tabpanel'>{section==='invoices'?<DatevInvoicePdfs />:section==='cash'?(policy.cashTransfer?<DatevCashTransfer />:<p className='core-card'>Die Kassenübergabe ist in den Einstellungen ausgeschaltet.</p>):<BookingExportCenter cashTransfer={false}/>}</div>
+  <div role='tabpanel'>{section==='invoices'?<DatevInvoicePdfs />:section==='receipts'?<DatevReceiptExport />:section==='cash'?(policy.cashTransfer?<DatevCashTransfer />:<p className='core-card'>Die Kassenübergabe ist in den Einstellungen ausgeschaltet.</p>):<BookingExportCenter cashTransfer={false}/>}</div>
  </div>;
 }

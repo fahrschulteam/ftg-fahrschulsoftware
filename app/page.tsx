@@ -1406,6 +1406,22 @@ const helpArticles: Array<{
   },
   {
     category: "Finanzen",
+    title: "Belege aus dem Belegbüro an DATEV übergeben",
+    summary: "Bestätigte Tank- und Kleinbelege von Büro und Fahrlehrern als Eingangsbelege nach DATEV Belege online.",
+    steps: [
+      "Zuerst im Belegbüro jeden Beleg prüfen und bestätigen (Händler, Datum, Betrag, Zahlungsart). Nur bestätigte Belege können übergeben werden.",
+      "Abrechnung & DATEV → DATEV → „Eingangsbelege“ öffnen und den Zeitraum (Belegdatum) wählen.",
+      "Belege anhaken (höchstens 100 je Paket) und „Belegpaket erstellen“ klicken. Übergeben wird die bereinigte Ansicht ohne Hintergrund.",
+      "„Belegpaket herunterladen“ und die ZIP-Datei unverändert über DATEV Belegtransfer in das Verzeichnis für Rechnungseingang senden. Bei „Nur Bilder“: ZIP entpacken und die Bilder in Belege online hochladen.",
+      "In DATEV Anzahl und Beträge mit der Kontrollliste aus dem Paket vergleichen.",
+      "Zurück in der App: „DATEV-Übernahme bestätigen“, Prüfnotiz eintragen, Haken setzen und speichern. Die Belege sind dann im Belegbüro als übernommen markiert.",
+      "Falsches Paket (noch nicht bestätigt): „Paket verwerfen“ – die Belege sind wieder frei. Die Papierfreigabe bleibt ein eigener Schritt im Belegbüro.",
+    ],
+    target: "billing",
+    targetLabel: "Zu Abrechnung & DATEV",
+  },
+  {
+    category: "Finanzen",
     title: "Monatliche DATEV-Übergabe",
     summary: "Immer genau einen Buchungsmonat verpacken, herunterladen, in DATEV prüfen und den Import bestätigen.",
     steps: [
