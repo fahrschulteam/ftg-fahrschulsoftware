@@ -205,7 +205,7 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
     <section className="instructor-mobile-control instructor-mobile-identity"><div><strong>{instructor.firstName} {instructor.lastName}</strong></div><p>{instructor.branches.join(" · ") || "Alle Standorte"}</p></section>
     {!previewStaffId&&<OfflineStatus />}
     {!previewStaffId&&<InstallBanner />}
-    {!previewStaffId&&<div className="student-access-shortcut"><StudentAppAccess /></div>}
+    {!previewStaffId&&workspace==="students"&&<div className="student-access-shortcut"><StudentAppAccess /></div>}
     <MobileAppNavigation active={workspace} primary={["plan","students","exams","activities"]} items={mobileNavigation.filter(item=>item.key!=="receipts"||(!previewStaffId&&receiptsEnabled)).map(({key,title,icon:Icon})=>({key,label:key === "plan" ? "Kalender" : key === "activities" ? "Arbeitszeit" : title,icon:<Icon aria-hidden="true"/>}))} onChange={key=>setWorkspace(key as typeof workspace)}/>
 
     {message && <div className="instructor-mobile-message" role="status"><CheckCircle2 size={17} /> {message}</div>}
