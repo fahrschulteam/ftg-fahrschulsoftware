@@ -99,6 +99,11 @@ import {
   UserMinus,
   UsersRound,
   Wrench,
+  Paperclip,
+  HandCoins,
+  Undo2,
+  Ban,
+  FileX,
 } from "lucide-react";
 import {
   Sheet,
@@ -7655,6 +7660,14 @@ function CashbookView({
             <strong>{openCount}</strong>
           </div>
         </div>
+        <div className="cash-icon-legend" aria-hidden="true">
+          <span><ReceiptText size={14} /> Quittung</span>
+          <span><Paperclip size={14} /> Originalbeleg</span>
+          <span><HandCoins size={14} /> Auszahlungsbeleg</span>
+          <span><FileX size={14} /> Storno-Beleg</span>
+          <span><Undo2 size={14} /> Stornieren</span>
+          <span><Ban size={14} /> storniert</span>
+        </div>
         <div className="finance-table-head">
           <span>Nr. / Datum</span>
           <span>Beleg / Buchungstext</span>
@@ -7674,29 +7687,16 @@ function CashbookView({
               </span>
             </div>
             <div className="cash-row-actions">
-              {!entry.id.startsWith("storno:") && !entries.some((other) => other.id === `storno:${entry.id}`) && !(() => { try { return JSON.parse(entry.note || "{}").reversalOf; } catch { return false; } })() && <button className="secondary-button cash-correction-button" title="Fehlbuchung stornieren" aria-label="Fehlbuchung stornieren" disabled={busy} onClick={()=>void reverse(entry)}><Trash2 size={16} /><span>Storno</span></button>}
               {cashReceiptName(entry.note) ? (
-                <a
-                  className="secondary-button cash-receipt-button"
-                  href={`/api/cashbook/${entry.id}/receipt`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={cashReceiptName(entry.note)}
-                >
-                  <FileText size={15} /> Beleg
-                </a>
+                <a className="secondary-button cash-icon-button" href={`/api/cashbook/${entry.id}/receipt`} target="_blank" rel="noreferrer" title={`Originalbeleg ansehen: ${cashReceiptName(entry.note)}`} aria-label="Originalbeleg ansehen"><Paperclip size={17} /></a>
+              ) : entry.id.startsWith("storno:") ? (
+                <a className="secondary-button cash-icon-button" href={`/quittung/kasse/${encodeURIComponent(entry.id)}`} target="_blank" rel="noreferrer" title={entry.kind === "ausgabe" ? "Auszahlungsbeleg drucken (Kunde unterschreibt Erhalt)" : "Storno-Eigenbeleg drucken"} aria-label={entry.kind === "ausgabe" ? "Auszahlungsbeleg drucken" : "Storno-Eigenbeleg drucken"}>{entry.kind === "ausgabe" ? <HandCoins size={17} /> : <FileX size={17} />}</a>
               ) : entry.receiptNo?.startsWith("Q-") ? (
-                <a
-                  className="secondary-button cash-receipt-button"
-                  href={`/quittung/kasse/${entry.id}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Printer size={15} /> Quittung
-                </a>
+                <a className="secondary-button cash-icon-button" href={`/quittung/kasse/${entry.id}`} target="_blank" rel="noreferrer" title="Quittung drucken" aria-label="Quittung drucken"><ReceiptText size={17} /></a>
               ) : (
                 <Status value={entry.status} />
               )}
+              {!entry.id.startsWith("storno:") && !entries.some((other) => other.id === `storno:${entry.id}`) && !(() => { try { return JSON.parse(entry.note || "{}").reversalOf; } catch { return false; } })() ? <button className="secondary-button cash-icon-button" title="Fehlbuchung stornieren (Gegenbuchung)" aria-label="Fehlbuchung stornieren" disabled={busy} onClick={()=>void reverse(entry)}><Undo2 size={17} /></button> : entries.some((other) => other.id === `storno:${entry.id}`) ? <span className="cash-icon-badge" title="Diese Buchung wurde storniert" aria-label="Storniert"><Ban size={15} /></span> : null}
             </div>
             <strong
               className={
