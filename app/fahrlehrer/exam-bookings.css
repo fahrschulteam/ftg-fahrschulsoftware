@@ -28,3 +28,6 @@ body .driver-exams .driver-exam-refresh{flex:0 0 auto;margin-left:0}
 .driver-exam-days em{grid-area:mark;font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:#137642;padding:5px 10px;border-radius:999px;white-space:nowrap}
 .driver-exam-days i{grid-area:mark;font-style:normal;color:#9ca3af}
 .driver-exam-days button.mine .driver-exam-day-date::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#137642;margin-right:8px;vertical-align:2px}
+.driver-exam-slot-book{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;width:100%;justify-content:center}
+.driver-exam-list article.booking{flex-wrap:wrap}
+.driver-exam-list article .driver-exam-book{display:grid;gap:8px;margin-top:8px;width:100%}

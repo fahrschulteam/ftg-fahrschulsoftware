@@ -1,5 +1,5 @@
 import {officeRequest} from '@/lib/portal-auth';
-import {driverExamPlans,bookTheory,examOrderReceived,examFailure} from '@/lib/exam-booking';
+import {driverExamPlans,bookTheory,bookExam,examOrderReceived,examFailure} from '@/lib/exam-booking';
 import {resolvePrice} from "@/lib/pricing";
 import {serviceCategory} from "@/lib/student-record";
 import {readStudentAccess,sendStudentAccess} from '@/lib/student-app-access';
@@ -66,6 +66,36 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
     const search=query.split(/\s+/).filter(Boolean).map(part=>or(like(students.firstName,`%${part}%`),like(students.lastName,`%${part}%`),like(students.studentNo,`%${part}%`))!);
     const rows=await db.select({id:students.id,firstName:students.firstName,lastName:students.lastName,studentNo:students.studentNo,licenseClass:students.licenseClass,branch:students.branch,data:students.data}).from(students).where(and(notInArray(students.status,['archiviert']),...search)).orderBy(students.lastName,students.firstName).limit(30);
     return Response.json({students:rows.map(({data,...r})=>{let d:unknown={};try{d=JSON.parse(data||'{}')}catch{}return {...r,examOrderReceived:examOrderReceived(d)};})},{headers:{'Cache-Control':'no-store'}});
+  }
+  // Praktische Prüfung: Fahrlehrer trägt seinen Fahrschüler auf einem ihm vorgesehenen Platz ein (bzw. wieder aus)
+  if(target.pathname==='/api/mobile/practical-exam-booking'&&(method==='POST'||method==='DELETE')){
+    try{
+      const input=await request.json().catch(()=>({})) as {planId?:unknown;slotId?:unknown;studentId?:unknown;candidateId?:unknown};
+      const planId=typeof input.planId==='string'?input.planId:'';
+      const plan=await rawDb().prepare('SELECT * FROM exam_plans WHERE id=?').bind(planId).first<any>();
+      if(!plan||plan.exam_type!=='praktisch')return denied('Praktische Prüfung nicht gefunden.',404);
+      if(plan.status==='abgeschlossen')return denied('Diese Prüfung ist abgeschlossen.',409);
+      if(method==='POST'){
+        const slotId=typeof input.slotId==='string'?input.slotId:'',studentId=typeof input.studentId==='string'?input.studentId:'';
+        let slots:Array<{id:string;instructor?:string}>=[];try{slots=JSON.parse(plan.slots||'[]')}catch{}
+        const slot=slots.find(s=>s.id===slotId);
+        if(!slot||(slot.instructor||'')!==name)return denied('Auf diesem Platz bist du nicht als Fahrlehrer vorgesehen.');
+        const student=await rawDb().prepare('SELECT data FROM students WHERE id=?').bind(studentId).first<{data:string}>();
+        let d:unknown={};try{d=JSON.parse(student?.data||'{}')}catch{}
+        if(!student||!examOrderReceived(d))return denied('Für diesen Fahrschüler liegt noch kein Prüfauftrag vor.',409);
+        const result=await bookExam(planId,[studentId],slotId);
+        if(!result.assigned)return denied('Dieser Fahrschüler ist für diesen Prüfungstag schon eingetragen.',409);
+        return Response.json({ok:true});
+      }
+      const candidateId=typeof input.candidateId==='string'?input.candidateId:'';
+      const c=await rawDb().prepare('SELECT * FROM exam_plan_candidates WHERE id=? AND plan_id=?').bind(candidateId,planId).first<any>();
+      if(!c||c.instructor!==name)return denied('Nur eigene Eintragungen können entfernt werden.');
+      if(c.appointment_id)return denied('Der Termin ist schon im Kalender. Bitte das Büro ansprechen.',409);
+      const fee=await rawDb().prepare('SELECT status,invoice_id FROM service_entries WHERE id=?').bind('exam-fee-'+candidateId).first<any>();
+      if(fee&&(fee.status!=='offen'||fee.invoice_id))return denied('Das Prüfungsentgelt ist schon abgerechnet. Bitte das Büro ansprechen.',409);
+      await rawDb().batch([rawDb().prepare('DELETE FROM service_entries WHERE id=?').bind('exam-fee-'+candidateId),rawDb().prepare('DELETE FROM exam_plan_candidates WHERE id=?').bind(candidateId)]);
+      return Response.json({ok:true});
+    }catch(e){return examFailure(e);}
   }
   if(target.pathname==='/api/mobile/theory-exam-booking'&&(method==='POST'||method==='DELETE')){
     try{
