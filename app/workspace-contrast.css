@@ -255,3 +255,8 @@ body .student-detail-brand{gap:0}
   .ftg-print-sign span { display: block; border-bottom: .3mm solid #2c333a; height: 9mm; margin-bottom: 1.2mm; }
   .ftg-print-foot { display: flex; justify-content: space-between; gap: 6mm; margin-top: 8mm; padding-top: 2.5mm; border-top: .3mm solid #d4d9de; color: #6a737c; font-size: 7.5pt; }
 }
+/* Prüfliste: freie Plätze mit Schreiblinien für handschriftliche Einträge */
+@media print{
+  .exam-print-list tr.exam-print-free td{height:13mm;vertical-align:bottom!important}
+  .exam-print-list .exam-print-line{display:block;width:100%;min-width:28mm;border-bottom:1px solid #4b5563;height:7mm}
+}

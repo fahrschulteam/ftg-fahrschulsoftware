@@ -110,8 +110,17 @@ function ExamPrintList({ plan, candidates, students, vehicles }: { plan: ExamPla
   const day = new Date(plan.examDate + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
   const end = (start: string, minutes: number) => { if (!/^\d{2}:\d{2}$/.test(start) || !minutes) return ""; const [h, m] = start.split(":").map(Number); const t = h * 60 + m + minutes; return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
   const birth = (v?: string) => v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
-  const rows = [...candidates].sort((a, b) => theory ? a.position - b.position : (a.startTime || "").localeCompare(b.startTime || "") || a.position - b.position);
-  const minutes = rows.reduce((sum, c) => sum + (c.durationMinutes || 0), 0);
+  const sortedCandidates = [...candidates].sort((a, b) => theory ? a.position - b.position : (a.startTime || "").localeCompare(b.startTime || "") || a.position - b.position);
+  // Praktische Prüfung: alle Prüfungsplätze drucken – freie Plätze mit Schreiblinien, damit Fahrlehrer Namen handschriftlich eintragen können
+  type PrintRow = { key: string; start: string; duration: number; licenseClass: string; instructor: string; candidate?: Candidate };
+  const slots = Array.isArray(plan.slots) ? plan.slots as Array<{ id: string; licenseClass: string; startTime: string; durationMinutes: number; instructor?: string }> : [];
+  const bySlot = new Map(candidates.filter((c) => c.slotId).map((c) => [c.slotId as string, c]));
+  const printRows: PrintRow[] = theory ? sortedCandidates.map((c) => ({ key: c.id, start: c.startTime, duration: c.durationMinutes, licenseClass: c.licenseClass, instructor: c.instructor, candidate: c }))
+    : [...slots.map((slot) => { const c = bySlot.get(slot.id); return { key: slot.id, start: c?.startTime || slot.startTime, duration: c?.durationMinutes || slot.durationMinutes, licenseClass: c?.licenseClass || slot.licenseClass.replace("_aufstieg", ""), instructor: c?.instructor || slot.instructor || "", candidate: c }; }),
+       ...sortedCandidates.filter((c) => !c.slotId || !slots.some((s) => s.id === c.slotId)).map((c) => ({ key: c.id, start: c.startTime, duration: c.durationMinutes, licenseClass: c.licenseClass, instructor: c.instructor, candidate: c }))]
+      .sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+  const rows = sortedCandidates;
+  const minutes = theory ? rows.reduce((sum, c) => sum + (c.durationMinutes || 0), 0) : printRows.reduce((sum, r) => sum + (r.duration || 0), 0);
   if (typeof document === "undefined") return null;
   return createPortal(<section className="exam-print-list ftg-print">
     <header className="ftg-print-head">
@@ -120,19 +129,19 @@ function ExamPrintList({ plan, candidates, students, vehicles }: { plan: ExamPla
     </header>
     <dl className="ftg-print-facts">
       <div><dt>Prüfungstag</dt><dd>{day}</dd></div>
-      <div><dt>{theory ? "Beginn" : "Erste Prüfung"}</dt><dd>{(theory ? plan.startTime : rows[0]?.startTime) || "—"}{(theory ? plan.startTime : rows[0]?.startTime) ? " Uhr" : ""}</dd></div>
+      <div><dt>{theory ? "Beginn" : "Erste Prüfung"}</dt><dd>{(theory ? plan.startTime : printRows[0]?.start) || "—"}{(theory ? plan.startTime : printRows[0]?.start) ? " Uhr" : ""}</dd></div>
       <div><dt>Prüfort</dt><dd>{plan.location || "—"}</dd></div>
-      <div><dt>{theory ? "Belegt" : "Prüfungen"}</dt><dd>{theory ? `${rows.length} von ${plan.capacity} Plätzen` : `${rows.length} · ${minutes} Minuten`}</dd></div>
+      <div><dt>{theory ? "Belegt" : "Prüfungsplätze"}</dt><dd>{theory ? `${rows.length} von ${plan.capacity} Plätzen` : `${printRows.length} Plätze · ${rows.length} belegt · ${minutes} Min.`}</dd></div>
     </dl>
     <table>
       <thead><tr><th className="n">Nr.</th>{!theory && <th className="t">Zeit</th>}<th>Fahrschüler</th><th className="d">Geburtsdatum</th><th className="k">Klasse</th>{!theory && <th>Fahrlehrer</th>}</tr></thead>
-      <tbody>{rows.map((c, i) => { const st = students.get(c.studentId); return <tr key={c.id}>
+      <tbody>{printRows.map((r, i) => { const c = r.candidate; const st = c ? students.get(c.studentId) : undefined; return <tr key={r.key} className={c ? "" : "exam-print-free"}>
         <td className="n">{i + 1}</td>
-        {!theory && <td className="t"><b>{c.startTime || "—"}</b>{end(c.startTime, c.durationMinutes) && <small>bis {end(c.startTime, c.durationMinutes)} · {c.durationMinutes} Min.</small>}</td>}
-        <td><b>{st ? `${st.lastName}, ${st.firstName}` : "—"}</b>{st?.studentNo && <small>Nr. {st.studentNo}</small>}</td>
-        <td className="d">{birth(st?.birthDate) || "—"}</td>
-        <td className="k">{c.licenseClass}</td>
-        {!theory && <td>{c.instructor || "—"}</td>}
+        {!theory && <td className="t"><b>{r.start || "—"}</b>{end(r.start, r.duration) && <small>bis {end(r.start, r.duration)} · {r.duration} Min.</small>}</td>}
+        <td>{st ? <><b>{`${st.lastName}, ${st.firstName}`}</b>{st.studentNo && <small>Nr. {st.studentNo}</small>}</> : <span className="exam-print-line" aria-label="Name eintragen" />}</td>
+        <td className="d">{st ? (birth(st.birthDate) || "—") : <span className="exam-print-line" />}</td>
+        <td className="k">{r.licenseClass}</td>
+        {!theory && <td>{r.instructor || <span className="exam-print-line" />}</td>}
       </tr>; })}</tbody>
     </table>
     {plan.note && <p className="ftg-print-note"><b>Hinweis:</b> {plan.note}</p>}

@@ -64,9 +64,9 @@ export default function PracticalExamDay({ plan, candidates, students, studentMa
         </div> : slot && <StudentPicker cls={cls} students={students} assigned={assigned} disabled={busy} onPick={(id) => onAssign(slot.id, id)} />}
       </div>
       <div className="exam-day-instructor">
-        <SearchableSelect aria-label={`Fahrlehrer Platz ${index + 1}`} value={candidate?.instructor ?? ""} disabled={!candidate} onChange={(e) => candidate && onCandidate(candidate.id, { instructor: e.target.value })}>
+        <SearchableSelect aria-label={`Fahrlehrer Platz ${index + 1}`} value={candidate ? candidate.instructor : slot?.instructor ?? ""} disabled={!candidate && !slot} onChange={(e) => candidate ? onCandidate(candidate.id, { instructor: e.target.value }) : slot && edit(slot.id, { instructor: e.target.value })}>
           <option value="">{candidate ? "Fahrlehrer wählen" : "—"}</option>
-          {candidate?.instructor && !instructors.some((p) => `${p.firstName} ${p.lastName}` === candidate.instructor) && <option value={candidate.instructor}>{candidate.instructor}</option>}
+          {(candidate?.instructor || slot?.instructor) && !instructors.some((p) => `${p.firstName} ${p.lastName}` === (candidate?.instructor || slot?.instructor)) && <option value={candidate?.instructor || slot?.instructor}>{candidate?.instructor || slot?.instructor}</option>}
           {instructors.map((p) => <option key={p.id} value={`${p.firstName} ${p.lastName}`}>{p.lastName}, {p.firstName}</option>)}
         </SearchableSelect>
       </div>
@@ -91,7 +91,7 @@ export default function PracticalExamDay({ plan, candidates, students, studentMa
       {!plan.slots.length && !loose.length && <p className="exam-day-empty">Noch keine Prüfungsplätze. Lege unten den ersten Platz an.</p>}
     </div>
     <footer className="exam-day-foot">
-      <button type="button" className="secondary-button" disabled={plan.slots.length >= 100} onClick={() => change([...plan.slots, { id: crypto.randomUUID(), licenseClass: plan.slots.at(-1)?.licenseClass ?? "B", startTime: "", durationMinutes: 55, manualStart: false }])}><Plus size={16} /> Weiteren Platz hinzufügen</button>
+      <button type="button" className="secondary-button" disabled={plan.slots.length >= 100} onClick={() => change([...plan.slots, { id: crypto.randomUUID(), licenseClass: plan.slots.at(-1)?.licenseClass ?? "B", startTime: "", durationMinutes: 55, manualStart: false, instructor: plan.slots.at(-1)?.instructor ?? "" }])}><Plus size={16} /> Weiteren Platz hinzufügen</button>
       <span className="exam-day-foot-spacer" />
       <button type="button" className="secondary-button" disabled={busy || dirty || !candidates.some((c) => !c.appointmentId)} title={dirty ? "Bitte zuerst speichern" : "Alle Prüfungen in den Kalender eintragen"} onClick={onFinalize}>In Kalender übernehmen</button>
       <button type="button" className={plan.published ? "secondary-button" : "primary-button"} disabled={busy || !candidates.length} onClick={onPublish}>{plan.published ? "Freigabe zurücknehmen" : "Für Fahrlehrer freigeben"}</button>

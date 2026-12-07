@@ -296,7 +296,7 @@ body .exam-day-row select,body .exam-day-row input{min-height:36px}
 body .exam-day-result select{width:100%;height:38px;border:1px solid #d6dae1;border-radius:8px;padding:0 .5rem;font-weight:600;background:#fff}
 body .exam-day-row.is-passed .exam-day-result select{color:#15803d;border-color:#86efac}
 body .exam-day-row.is-failed .exam-day-result select{color:#b91c1c;border-color:#fca5a5}
-body .exam-day-result select:disabled,body .exam-day-row.is-free .exam-day-instructor{opacity:.45}
+body .exam-day-result select:disabled{opacity:.45}
 body .exam-day-person{display:flex;align-items:center;gap:.4rem;min-width:0}
 body .exam-day-person > span{display:flex;flex-direction:column;min-width:0;flex:1}
 body .exam-day-person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -323,8 +323,8 @@ body .exam-day-foot-spacer{flex:1}
  body .exam-day-row{grid-template-columns:24px 132px 116px 1fr 34px;grid-template-areas:"no time cls student tools" ". inst inst result result"}
  body .exam-day-no{grid-area:no} body .exam-day-time{grid-area:time} body .exam-day-class{grid-area:cls} body .exam-day-student{grid-area:student} body .exam-day-tools{grid-area:tools}
  body .exam-day-instructor{grid-area:inst} body .exam-day-result{grid-area:result}
- body .exam-day-row.is-free{grid-template-areas:"no time cls student tools"}
- body .exam-day-row.is-free .exam-day-instructor,body .exam-day-row.is-free .exam-day-result{display:none}
+ body .exam-day-row.is-free{grid-template-areas:"no time cls student tools" ". inst inst inst inst"}
+ body .exam-day-row.is-free .exam-day-result{display:none}
 }
 
 /* Onepager nutzt die ganze Breite: Prüfungstermine als Leiste oben */
