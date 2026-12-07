@@ -397,3 +397,9 @@ body .exam-day-time small em{display:block}
 body .exam-day-time .exam-day-time-input input{width:100px;flex:0 0 auto}
 body .exam-day-time .exam-day-auto{flex:0 0 28px;width:28px;height:28px}
 @container examday (max-width:880px){body .exam-day-row{grid-template-columns:24px 150px 116px 1fr 34px}}
+/* Prüfungstermine: vergangene Termine im Ordner „Historie“ */
+body .exam-plan-list > button.exam-plan-history-toggle{display:flex;align-items:center;gap:8px;justify-content:flex-start;min-height:44px;padding:10px 14px;border:1px dashed #cfd5dd;border-radius:10px;background:#fafbfc;color:#4b5563;font-weight:600;font-size:13px;margin:6px}
+body .exam-plan-list > button.exam-plan-history-toggle em{font-style:normal;background:#e5e7eb;border-radius:999px;padding:1px 8px;font-size:12px}
+body .exam-plan-list > button.exam-plan-history-toggle svg:last-child{margin-left:auto;transition:transform .15s}
+body .exam-plan-list > button.exam-plan-history-toggle svg.open{transform:rotate(90deg)}
+body .exam-plan-list > button[data-past]{opacity:.7}
