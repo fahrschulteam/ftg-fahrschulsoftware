@@ -1,3 +1,4 @@
+import { movementType, runningBalanceOk } from "@/lib/cash-movements";
 import { desc, eq, max, sum } from "drizzle-orm";
 import { env } from "cloudflare:workers";
 import { getDb, rawDb } from "../../../db";
@@ -24,13 +25,41 @@ export async function POST(request: Request) {
     } else body = await request.json() as Record<string, unknown>;
     const amountCents = Math.round(Number(body.amountCents)); const kind = body.kind === "ausgabe" ? "ausgabe" : "einnahme";
     if (!text(body.entryDate) || !Number.isSafeInteger(amountCents) || amountCents <= 0 || amountCents > 999999999999) return Response.json({ error: "Datum und ein positiver Betrag sind erforderlich." }, { status: 400 });
-    if(kind !== "einnahme") return Response.json({error:"Sonstige Barausgaben bitte direkt im führenden DATEV-Kassenbuch erfassen."},{status:409});
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text(body.entryDate)) || new Date(text(body.entryDate)).toISOString().slice(0,10)!==text(body.entryDate) || text(body.entryDate)>new Date().toLocaleDateString("sv-SE")) return Response.json({error:"Bitte ein gültiges Zahlungsdatum bis heute angeben."},{status:400});
     const requestId=text(body.requestId,80);
     if(!/^[a-f0-9-]{36}$/.test(requestId))return Response.json({error:"Zahlungskennung fehlt. Bitte die Seite neu laden."},{status:400});
     const db = getDb();
     const previous=(await db.select().from(cashEntries).where(eq(cashEntries.id,requestId)).limit(1))[0];
-    if(previous){let m:Record<string,unknown>={};try{m=JSON.parse(previous.note)}catch{};if(previous.amountCents!==amountCents||previous.entryDate!==text(body.entryDate)||m.customerId!==text(body.customerId,80))return Response.json({error:"Zahlungskennung gehört zu einer anderen Buchung. Seite neu laden."},{status:409});if(m.invoiceId)await refreshInvoicePaymentState(String(m.invoiceId));return Response.json({entry:previous,receiptUrl:`/quittung/kasse/${previous.id}`,alreadyBooked:true});}
+    if(previous){let m:Record<string,unknown>={};try{m=JSON.parse(previous.note)}catch{};if(previous.amountCents!==amountCents||previous.entryDate!==text(body.entryDate)||String(m.customerId||"")!==text(body.customerId,80))return Response.json({error:"Zahlungskennung gehört zu einer anderen Buchung. Seite neu laden."},{status:409});if(m.invoiceId)await refreshInvoicePaymentState(String(m.invoiceId));return Response.json({entry:previous,receiptUrl:`/quittung/kasse/${previous.id}`,alreadyBooked:true});}
+    const mt=movementType(body.movementType||"schueler");
+    if(!mt)return Response.json({error:"Bitte die Art der Kassenbewegung wählen."},{status:400});
+    if(mt.id!=="schueler"){
+      if(mt.kind!==kind)return Response.json({error:"Art und Richtung der Kassenbewegung passen nicht zusammen."},{status:400});
+      const receiptNoOther=text(body.receiptNo,40),descriptionOther=text(body.description,120);
+      if(!receiptNoOther||!descriptionOther)return Response.json({error:"Belegnummer und Buchungstext sind erforderlich (bei Eigenbelegen eine eigene fortlaufende Nummer)."},{status:400});
+      if(mt.upload==="pflicht"&&!receiptFile)return Response.json({error:"Für eine Barausgabe bitte den Originalbeleg als Foto oder PDF anhängen. Tankbelege am besten über das Belegbüro übernehmen."},{status:400});
+      const taxOther=mt.tax?Number(body.taxRate):0;if(![0,7,19].includes(taxOther))return Response.json({error:"Bitte den Umsatzsteuersatz wählen."},{status:400});
+      const contraOther=text(body.contraAccount,20);if(contraOther&&!/^\d{4,8}$/.test(contraOther))return Response.json({error:"Gegenkonto bitte als Kontonummer (4–8 Ziffern) oder leer lassen."},{status:400});
+      if(mt.id==="anfangsbestand"){const existingStart=await rawDb().prepare("SELECT id FROM cash_entries WHERE note LIKE '%\"movementType\":\"anfangsbestand\"%'").first();if(existingStart)return Response.json({error:"Ein Anfangsbestand ist bereits erfasst. Korrekturen bitte über Gegenbuchung."},{status:409});const earlier=await rawDb().prepare("SELECT id FROM cash_entries WHERE entry_date<?").bind(text(body.entryDate,10)).first();if(earlier)return Response.json({error:"Der Anfangsbestand muss vor allen anderen Kassenbewegungen liegen. Bitte ein früheres Datum wählen."},{status:409});}
+      const cashRows=(await rawDb().prepare("SELECT entry_date,entry_no,kind,amount_cents FROM cash_entries").all<{entry_date:string;entry_no:number;kind:string;amount_cents:number}>()).results;
+      if(!runningBalanceOk(cashRows,{entry_date:text(body.entryDate,10),kind,amount_cents:amountCents}))return Response.json({error:"Mit dieser Buchung würde der Kassenbestand negativ. Bitte Datum, Betrag und fehlende Einnahmen prüfen."},{status:409});
+      const [num]=await db.select({value:max(cashEntries.entryNo)}).from(cashEntries);const entryNoOther=Number(num?.value||0)+1;
+      let metaOther:Record<string,unknown>={movementType:mt.id,note:text(body.note,240)};
+      if(receiptFile){
+        const allowed=["image/jpeg","image/png","image/webp","application/pdf"];
+        if(!allowed.includes(receiptFile.type)||receiptFile.size>10*1024*1024)return Response.json({error:"Bitte ein Foto oder PDF bis 10 MB auswählen."},{status:400});
+        const safeName=receiptFile.name.replace(/[^a-zA-Z0-9äöüÄÖÜß._ -]/g,"_").slice(0,120)||"Beleg";
+        uploadedObjectKey=`cashbook/${text(body.entryDate,10)}/${requestId}-${safeName}`;
+        await env.DOCUMENTS.put(uploadedObjectKey,receiptFile.stream(),{httpMetadata:{contentType:receiptFile.type}});
+        metaOther={...metaOther,receiptObjectKey:uploadedObjectKey,receiptFileName:safeName,receiptContentType:receiptFile.type,receiptSize:receiptFile.size};
+      }
+      const entryOther={id:requestId,entryNo:entryNoOther,entryDate:text(body.entryDate,10),kind,amountCents,taxRate:taxOther,account:text(body.account,20)||"",contraAccount:contraOther,receiptNo:receiptNoOther,description:descriptionOther,note:JSON.stringify(metaOther),status:"offen",lockedAt:""};
+      const cols=Object.keys(entryOther).map(k=>k.replace(/[A-Z]/g,c=>"_"+c.toLowerCase()));
+      await rawDb().prepare(`INSERT INTO cash_entries(${cols.join(",")}) VALUES(${cols.map(()=>"?").join(",")})`).bind(...Object.values(entryOther)).run();
+      await writeAuditLog({entityType:"cash",entityId:requestId,action:"gebucht",summary:`Kassenbuchung K-${entryNoOther}: ${mt.label} · ${descriptionOther}`,actor:auditActor(request),details:{reason:mt.label,before:null,after:entryOther}});
+      return Response.json({entry:entryOther,receiptUrl:""},{status:201});
+    }
+    if(kind!=="einnahme")return Response.json({error:"Eine Schüler-Barzahlung ist immer eine Einnahme."},{status:400});
     const customer=(await db.select().from(students).where(eq(students.id,text(body.customerId,80))).limit(1))[0];
     if(!customer)return Response.json({error:"Bitte einen vorhandenen Fahrschüler auswählen."},{status:400});
     const [number] = await db.select({ value: max(cashEntries.entryNo) }).from(cashEntries); const entryNo = Number(number?.value || 0) + 1;
@@ -82,5 +111,5 @@ export async function POST(request: Request) {
   } catch { /* Retain uploaded original on uncertain database outcome. */ return Response.json({ error: "Der Kasseneintrag oder Beleg konnte nicht gespeichert werden." }, { status: 500 }); }
 }
 export async function PUT() {
-  return Response.json({error:"Der Kassenabschluss erfolgt im führenden DATEV-Kassenbuch. Schüler-Barzahlungen können im DATEV-Reiter vorbereitet werden."},{status:409});
+  return Response.json({error:"Der Kassenabschluss mit Zählprotokoll folgt in einer nächsten Ausbaustufe. Bis dahin alle Bewegungen monatlich über den DATEV-Reiter übergeben."},{status:409});
 }

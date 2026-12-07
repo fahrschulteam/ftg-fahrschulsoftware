@@ -12,6 +12,7 @@ import FullscreenButton from '@/components/fullscreen-button';
 import InvoiceJournal from "@/components/invoice-journal";
 import LogbookPanel from "@/components/logbook-panel";
 import { logbookHelp } from "@/lib/logbook-help";
+import { movementTypes } from "@/lib/cash-movements";
 import ImportVerification from "@/components/import-verification";
 import {LegacyWarning} from "@/components/legacy-transition";
 import { isPriceChangeEligible } from "@/lib/price-change";
@@ -1407,9 +1408,10 @@ const helpArticles: Array<{
   {
     category: "Finanzen",
     title: "Belege aus dem Belegbüro an DATEV übergeben",
-    summary: "Bestätigte Tank- und Kleinbelege von Büro und Fahrlehrern als Eingangsbelege nach DATEV Belege online.",
+    summary: "Bestätigte Belege, die nicht bar aus der Kasse bezahlt wurden, als Eingangsbelege nach DATEV Belege online.",
     steps: [
       "Zuerst im Belegbüro jeden Beleg prüfen und bestätigen (Händler, Datum, Betrag, Zahlungsart). Nur bestätigte Belege können übergeben werden.",
+      "Ging Geld aus der Bürokasse (bar bezahlt oder bar erstattet), den Beleg im Belegbüro ins Kassenbuch buchen. Er geht dann mit der Kassenübergabe an DATEV und erscheint hier nicht mehr. Bei Kartenzahlung oder Erstattung per Überweisung bleibt er ein Eingangsbeleg.",
       "Abrechnung & DATEV → DATEV → „Eingangsbelege“ öffnen und den Zeitraum (Belegdatum) wählen.",
       "Belege anhaken (höchstens 100 je Paket) und „Belegpaket erstellen“ klicken. Übergeben wird die bereinigte Ansicht ohne Hintergrund.",
       "„Belegpaket herunterladen“ und die ZIP-Datei unverändert über DATEV Belegtransfer in das Verzeichnis für Rechnungseingang senden. Bei „Nur Bilder“: ZIP entpacken und die Bilder in Belege online hochladen.",
@@ -1426,7 +1428,7 @@ const helpArticles: Array<{
     summary: "Immer genau einen Buchungsmonat verpacken, herunterladen, in DATEV prüfen und den Import bestätigen.",
     steps: [
       "Vorher prüfen: Alle Entwürfe des Monats freigegeben und alle Zahlungen zugeordnet?",
-      "Abrechnung & DATEV → DATEV, Zeitraum auf genau einen Buchungsmonat setzen, Rechnungsbelege und Bankzahlungen (ggf. Barzahlungen) anhaken.",
+      "Abrechnung & DATEV → DATEV: im Reiter „Rechnungsbelege“ die Ausgangsrechnungen, im Reiter „Kassenübergabe“ alle Kassenbewegungen und im Reiter „Eingangsbelege“ die übrigen Belege des Monats verpacken.",
       "Bestätigen, dass Berater, Mandant, Kontenrahmen, Debitorenbereich und Kontenzuordnung geprüft sind, dann „DATEV-Paket vorbereiten“. Die enthaltenen Rechnungen sind jetzt gesperrt.",
       "„Paket herunterladen“ und in DATEV hochladen bzw. auf dem mit der Kanzlei vereinbarten Weg übergeben.",
       "In DATEV Buchungsanzahl und Gesamtbetrag kontrollieren. Dann in der App „Import bestätigen“, Haken setzen, kurze DATEV-Prüfnotiz schreiben und „Bestätigung speichern“.",
@@ -1442,22 +1444,31 @@ const helpArticles: Array<{
     summary:
       "Kundenzahlungen, Teilzahlungen und Guthaben richtig buchen und quittieren.",
     steps: [
-      "Abrechnung & DATEV → Buchhaltung → Kassenbuch öffnen und bei Art „Einnahme“ einstellen.",
+      "Abrechnung & DATEV → Buchhaltung → Kassenbuch öffnen und bei Art der Kassenbewegung „Schüler-Barzahlung“ wählen.",
       "Den Kunden auswählen. Eine offene Rechnung kann optional zugeordnet werden.",
       "Betrag und Zahlungsdatum eintragen. Ist der Betrag kleiner als die Rechnung, wird eine Teilzahlung gebucht; die Rechnung bleibt mit dem Restbetrag offen.",
       "Ist der Betrag höher als der offene Rechnungsbetrag, wird nur der offene Betrag verrechnet. Der Überschuss bleibt als Kundenguthaben stehen.",
       "Ohne Rechnungszuordnung wird die gesamte Zahlung zunächst als Kundenguthaben geführt.",
       "Den automatisch gebildeten Buchungstext kontrollieren und „Barzahlung buchen & Quittung“ wählen.",
-      "Die Quittung drucken oder als PDF speichern. Die Bareinnahme erscheint vollständig im Kassenbuch.",
+      "Die Quittung drucken oder als PDF speichern. Die Bareinnahme erscheint im führenden FTG-Kassenbuch und geht mit der monatlichen Kassenübergabe an DATEV.",
     ],
     target: "billing",
     targetLabel: "Zum Kassenbuch",
   },
   {
     category: "Finanzen",
-    title: "Barausgaben direkt in DATEV erfassen",
-    summary: "DATEV führt das Kassenbuch. FTG erfasst nur Schüler-Barzahlungen und Quittungen.",
-    steps: ["Den Originalbeleg über den mit der Kanzlei vereinbarten DATEV-Zugang hochladen.","Barausgabe und Kontierung im führenden DATEV-Kassenbuch bearbeiten lassen.","In FTG keine Sachkonten, Gegenkonten oder Steuerbuchungen für diesen Vorgang erfassen."],    target: "billing",
+    title: "Barausgaben und weitere Kassenbewegungen erfassen",
+    summary: "Das FTG-Kassenbuch ist führend: jede Bargeldbewegung wird hier gebucht und monatlich an DATEV übergeben.",
+    steps: [
+      "Einmalig zur Umstellung: Kasse zählen und unter Art „Anfangsbestand (einmalig)“ den gezählten Betrag mit Datum vor allen anderen Buchungen eintragen. In DATEV denselben Betrag als Anfangsbestand der Zielkasse eintragen.",
+      "Tank- und Kleinbelege: im Belegbüro prüfen und bestätigen, dann „Ging dafür Geld aus der Bürokasse?“ ausfüllen – direkt bar bezahlt oder einem Fahrlehrer bar erstattet – und ins Kassenbuch buchen.",
+      "Andere Barausgaben (z. B. Briefmarken): Abrechnung & DATEV → Buchhaltung → Kassenbuch, Art „Barausgabe mit Beleg“, Belegnummer, Buchungstext und Foto des Belegs.",
+      "Bargeld zur Bank gebracht: „Geldtransit: Einzahlung auf die Bank“; Geld von der Bank geholt: „Geldtransit: Abhebung von der Bank“. Einzahlungsbeleg als Beleg verwenden.",
+      "Privat entnommen oder eingelegt: „Privatentnahme“ bzw. „Privateinlage“ mit Eigenbeleg (eigene fortlaufende Nummer).",
+      "Die App verhindert Buchungen, durch die der Kassenbestand negativ würde. Fehler nie löschen, sondern mit „Storno“ als Gegenbuchung korrigieren.",
+      "Einmal im Monat alle Bewegungen über DATEV → Kassenübergabe nach Kassenbuch online übergeben (siehe „Monatliche DATEV-Übergabe“).",
+    ],
+    target: "billing",
     targetLabel: "Zum Kassenbuch",
   },
   {
@@ -7337,6 +7348,7 @@ function CashbookView({
   const [form, setForm] = useState({
     entryDate: today,
     kind: "einnahme",
+    movementType: "schueler",
     amount: "",
     taxRate: "19",
     account: "1000",
@@ -7347,6 +7359,9 @@ function CashbookView({
   });
   const [paymentRequestId, setPaymentRequestId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
+  const movement = movementTypes.find((m) => m.id === form.movementType) || movementTypes[1];
+  const isStudentPayment = movement.id === "schueler";
+  const hasStart = entries.some((entry) => { try { return JSON.parse(entry.note || "{}").movementType === "anfangsbestand"; } catch { return false; } });
   const [invoiceId, setInvoiceId] = useState("");
   const [customerId, setCustomerId] = useState("");
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("student"); if (id && students.some(student => student.id === id)) setCustomerId(id); }, [students]);
@@ -7372,12 +7387,12 @@ function CashbookView({
       ...form,
       requestId: paymentRequestId,
       invoiceId,
-      customerId,
       customerName: student ? `${student.firstName} ${student.lastName}` : "",
       amountCents: Math.round(
         (Number(form.amount.replace(",", ".")) || 0) * 100,
       ),
       taxRate: Number(form.taxRate),
+      customerId: isStudentPayment ? customerId : "",
     };
     let request: RequestInit;
     if (receiptFile) {
@@ -7434,7 +7449,7 @@ function CashbookView({
       window.open(result.receiptUrl, "_blank", "noopener,noreferrer");
   }
   async function reverse(entry: CashEntry) {
-    const reason=window.prompt("Grund für die Stornierung dieser fehlerhaft erfassten Barzahlung (mindestens 5 Zeichen):");
+    const reason=window.prompt("Grund für die Stornierung dieser fehlerhaft erfassten Kassenbewegung (mindestens 5 Zeichen):");
     if(!reason||reason.trim().length<5)return;
     const date=window.prompt("Datum der Gegenbuchung (JJJJ-MM-TT). Bei bereits erfolgtem DATEV-Import muss auch dort korrigiert werden:",new Date().toLocaleDateString("sv-SE"));
     if(!date||!window.confirm("Die Fehlbuchung durch eine nachvollziehbare Gegenbuchung stornieren? Der Originaleintrag bleibt erhalten. Dies löst keine Auszahlung aus."))return;
@@ -7466,7 +7481,7 @@ function CashbookView({
       <section className="core-card billing-tool cashbook-entry">
         <div className="billing-tool-head">
           <div>
-            <h2>Schüler-Barzahlung erfassen</h2>
+            <h2>Kassenbewegung erfassen</h2>
 
           </div>
           <a className="secondary-button" href="/belege">
@@ -7480,19 +7495,24 @@ function CashbookView({
             value={form.entryDate}
             set={(value) => setForm({ ...form, entryDate: value })}
           />
-          <SelectField
-            label="Art"
-            value={form.kind}
-            options={["einnahme"]}
-            set={(value) => {
-              setForm({ ...form, kind: value });
-              if (value === "ausgabe") {
-                setInvoiceId("");
-                setCustomerId("");
-              } else setReceiptFile(null);
-            }}
-          />
-          {form.kind === "einnahme" && (
+          <label className="field-label">
+            Art der Kassenbewegung
+            <SearchableSelect
+              className="form-control"
+              value={form.movementType}
+              onChange={(event) => {
+                const next = movementTypes.find((m) => m.id === event.target.value) || movementTypes[1];
+                setForm({ ...form, movementType: next.id, kind: next.kind, taxRate: next.tax ? form.taxRate : "0" });
+                if (next.id !== "schueler") { setInvoiceId(""); setCustomerId(""); }
+              }}
+            >
+              {movementTypes.filter((m) => m.id !== "anfangsbestand" || !hasStart || form.movementType === "anfangsbestand").map((m) => (
+                <option key={m.id} value={m.id}>{m.label}</option>
+              ))}
+            </SearchableSelect>
+            <small className="field-hint">{movement.hint}</small>
+          </label>
+          {isStudentPayment && (
             <label className="field-label">
               Kunde
               <SearchableSelect
@@ -7546,7 +7566,7 @@ function CashbookView({
             value={form.amount}
             set={(value) => setForm({ ...form, amount: value })}
           />
-          {!customerId && (
+          {!isStudentPayment && movement.tax && (
             <SelectField
               label="Umsatzsteuer"
               value={form.taxRate}
@@ -7554,30 +7574,30 @@ function CashbookView({
               set={(value) => setForm({ ...form, taxRate: value })}
             />
           )}
-          {!customerId && (
+          {!isStudentPayment && movement.id !== "anfangsbestand" && (
             <Field
-              label="Gegenkonto"
+              label="Gegenkonto (optional, sonst kontiert die Kanzlei)"
               value={form.contraAccount}
               set={(value) => setForm({ ...form, contraAccount: value })}
             />
           )}
-          {!customerId && (
+          {!isStudentPayment && (
             <Field
-              label="Belegnummer"
+              label="Belegnummer *"
               value={form.receiptNo}
               set={(value) => setForm({ ...form, receiptNo: value })}
             />
           )}
-          {!customerId && (
+          {!isStudentPayment && (
             <Field
               label="Buchungstext *"
               value={form.description}
               set={(value) => setForm({ ...form, description: value })}
             />
           )}
-          {customerId && (
+          {(customerId || !isStudentPayment) && (
             <label className="cash-receipt-upload">
-              <span>Originalbeleg</span>
+              <span>{movement.upload === "pflicht" ? "Originalbeleg *" : "Originalbeleg / Eigenbeleg"}</span>
               <div>
                 <Upload size={18} />
                 <strong>{receiptFile ? receiptFile.name : "Foto oder PDF auswählen"}</strong>
@@ -7609,12 +7629,12 @@ function CashbookView({
           <button
             className="primary-button"
             disabled={
-              busy || !form.amount || !customerId
+              busy || !form.amount || (isStudentPayment ? !customerId : !form.receiptNo.trim() || !form.description.trim() || (movement.upload === "pflicht" && !receiptFile))
             }
             onClick={() => void save()}
           >
             <Plus size={16} />{" "}
-            {customerId ? "Barzahlung buchen & Quittung" : "Eintrag buchen"}
+            {isStudentPayment ? "Barzahlung buchen & Quittung" : "Kassenbewegung buchen"}
           </button>
 
         </div>
@@ -7622,7 +7642,7 @@ function CashbookView({
       <section className="core-card cash-transactions">
         <div className="finance-summary">
           <div>
-            <span>Erfasste FTG-Barbewegungen · kein DATEV-Kassenbestand</span>
+            <span>Kassenbestand laut FTG-Kassenbuch (führend)</span>
             <strong>
               {(balance / 100).toLocaleString("de-DE", {
                 style: "currency",
@@ -7654,7 +7674,7 @@ function CashbookView({
               </span>
             </div>
             <div className="cash-row-actions">
-              {entry.kind === "einnahme" && <button className="secondary-button cash-correction-button" title="Fehlbuchung stornieren" aria-label="Fehlbuchung stornieren" disabled={busy} onClick={()=>void reverse(entry)}><Trash2 size={16} /><span>Storno</span></button>}
+              {!entry.id.startsWith("storno:") && !entries.some((other) => other.id === `storno:${entry.id}`) && !(() => { try { return JSON.parse(entry.note || "{}").reversalOf; } catch { return false; } })() && <button className="secondary-button cash-correction-button" title="Fehlbuchung stornieren" aria-label="Fehlbuchung stornieren" disabled={busy} onClick={()=>void reverse(entry)}><Trash2 size={16} /><span>Storno</span></button>}
               {cashReceiptName(entry.note) ? (
                 <a
                   className="secondary-button cash-receipt-button"

@@ -1,3 +1,75 @@
-.page{min-height:100vh;max-width:none;margin:0;background:#f3f5f7;color:#252b34;font-family:Arial,Helvetica,sans-serif;padding:24px}.page *{box-sizing:border-box}.header,.upload,.grid,.notice,.error{max-width:1240px;margin-left:auto;margin-right:auto}.header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:16px;padding:18px;border:1px solid #dfe4e7;border-top:4px solid #c51d2a;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(30,38,45,.04)}.header>div{display:grid;gap:3px}.page h1{font-size:24px;line-height:1.2;margin:5px 0 2px}.page h2{font-size:16px;margin:0 0 14px}.page h3{font-size:16px}.page p{line-height:1.5;margin:7px 0}.page a{color:#b71925;font-weight:800;text-decoration:none}.page button{font:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #c51d2a;border-radius:10px;padding:10px 16px;background:#c51d2a;color:#fff;font-size:14px;font-weight:800;cursor:pointer}.page button:hover{background:#ad1723}.page button:disabled{opacity:.55;cursor:wait}.page button:focus-visible,.page input:focus-visible,.page select:focus-visible,.page textarea:focus-visible,.page a:focus-visible{outline:3px solid rgba(197,29,42,.2);outline-offset:2px}.header button,.upload button:last-of-type,.actions button:first-child{border-color:#d7dde1;background:#fff;color:#4c5661}.header button:hover,.upload button:last-of-type:hover,.actions button:first-child:hover{border-color:#c51d2a;background:#fff7f8;color:#a91926}.upload{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px;background:#fff;border:1px solid #dfe4e7;border-left:4px solid #c51d2a;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 12px rgba(30,38,45,.04)}.upload>div{flex:1;min-width:240px}.upload strong{font-size:16px}.upload p{margin:3px 0 0;color:#6d7680;font-size:13px}.grid{display:grid;grid-template-columns:minmax(290px,.82fr) minmax(0,1.55fr);gap:16px;align-items:start}.panel{background:#fff;border:1px solid #dfe4e7;border-radius:14px;padding:16px;min-width:0;scroll-margin-top:15px;box-shadow:0 3px 12px rgba(30,38,45,.04)}.page .row{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:5px;width:100%;margin-bottom:8px;background:#f8f9fa;color:#252b34;border-color:#e1e5e8;overflow-wrap:anywhere}.page .row:hover{background:#fffafa}.page .row[aria-pressed=true]{border-color:#c51d2a;background:#fff3f4;box-shadow:inset 3px 0 #c51d2a}.row span{color:#707983;font-size:13px}.row small{display:inline-flex;border-radius:999px;background:#fff1d9;padding:4px 8px;color:#805405;font-size:12px;font-weight:800}.fields{border:0;padding:0;margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:13px;min-width:0}.fields label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px;min-width:0}.fields input,.fields select,.fields textarea{font:inherit;min-height:44px;width:100%;border:1px solid #cfd5da;border-radius:10px;background:#fff;color:#252b34;padding:9px 11px}.fields textarea{min-height:80px}.fields:disabled input,.fields:disabled select,.fields:disabled textarea{color:#515b66;background:#f5f7f8;opacity:1}.preview{margin:14px 0;border:1px solid #e1e5e8;border-radius:10px;max-height:350px;overflow:auto;background:#f3f5f7;text-align:center}.preview img{max-width:100%;max-height:350px;object-fit:contain}.preview iframe{width:100%;height:320px;border:0}.notice,.error,.warning{border-radius:10px;padding:13px 15px;background:#edf8f1;border:1px solid #bddbc5;margin-top:0;margin-bottom:16px;color:#23643f;font-size:14px}.error{background:#fff1f3;border-color:#edb8c2;color:#9c1b29}.warning{background:#fff8e6;border-color:#e8d394;color:#775713}.hint{font-size:13px;color:#59616c}.actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid #e5e8ea;padding-top:14px}.booking{border-top:1px solid #ddd;margin-top:24px;padding-top:18px}.check{display:flex;gap:10px;align-items:flex-start;margin:20px 0;line-height:1.5}.check input{width:22px;height:22px;flex-shrink:0}@media(max-width:780px){.page{padding:14px}.header{align-items:stretch;flex-direction:column}.header button{width:100%}.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.panel{padding:15px}.upload{align-items:stretch;flex-direction:column}.upload button,.actions button{width:100%}}
-.statusBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.statusBar>button{min-width:40px;padding:9px;background:white;color:#485562;border-color:#d7dde1}.statusBar>span:not(:first-child){font-size:13px;color:#687484}
-.cleanButton{margin:8px 8px 8px 0;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+/* Belegbüro – an das FTG-Design der Verwaltung angeglichen (Schrift, Größen 12/13/14/15/18/22, Gewichte 400/600/700). */
+.page{min-height:100vh;margin:0;background:#f3f5f7;color:#242930;font-family:var(--ftg-font,Arial,"Helvetica Neue",Helvetica,sans-serif);font-size:14px;line-height:1.45;padding:24px}
+.page *{box-sizing:border-box}
+.header,.upload,.grid,.notice,.error{max-width:1240px;margin-left:auto;margin-right:auto}
+.page h1{margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:#1f2937}
+.page h2{margin:0 0 12px;font-size:18px;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:#1f2937}
+.page h3{font-size:15px;font-weight:700}
+.page p{margin:6px 0;line-height:1.5}
+.page a{color:#b92332;font-weight:600;text-decoration:none}
+.page a:hover{text-decoration:underline}
+
+/* Knöpfe wie primary-/secondary-button der Verwaltung */
+.page button{font:inherit;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #b92332;border-radius:6px;padding:7px 13px;background:#b92332;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+.page button:hover:not(:disabled){background:#991c29;border-color:#991c29}
+.page button:disabled{opacity:.55;cursor:not-allowed}
+.page button:focus-visible,.page input:focus-visible,.page select:focus-visible,.page textarea:focus-visible,.page a:focus-visible{outline:3px solid rgba(185,35,50,.2);outline-offset:2px}
+.header button,.upload button:last-of-type,.actions button:not(:last-child),.tool,.page a.tool{border:1px solid #cbd0d7;background:#fff;color:#343b44}
+.header button:hover:not(:disabled),.upload button:last-of-type:hover:not(:disabled),.actions button:not(:last-child):hover:not(:disabled),.page .tool:hover:not(:disabled){background:#f1f3f5;border-color:#8e98a4;color:#242930;text-decoration:none}
+
+/* Kopf und Upload als Karten mit rotem Akzent */
+.header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:16px;padding:16px 20px;border:1px solid #d5d8dd;border-left:4px solid #b92332;border-radius:8px;background:#fff;box-shadow:0 1px 2px #17202d06}
+.header>div{display:grid;gap:2px}
+.header a{font-size:13px}
+.upload{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 20px;margin-bottom:16px;background:#fff;border:1px solid #d5d8dd;border-radius:8px;box-shadow:0 1px 2px #17202d06}
+.upload>div{flex:1;min-width:240px}
+.upload strong{font-size:15px;font-weight:700}
+.upload p{margin:2px 0 0;color:#626b76;font-size:13px}
+
+.grid{display:grid;grid-template-columns:minmax(290px,.82fr) minmax(0,1.55fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid #d5d8dd;border-radius:8px;padding:18px 20px;min-width:0;scroll-margin-top:15px;box-shadow:0 1px 2px #17202d06}
+
+/* Belegliste */
+.page .row{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:4px;width:100%;margin-bottom:8px;padding:11px 13px;border:1px solid #e1e5e9;border-radius:8px;background:#fff;color:#242930;font-weight:400;overflow-wrap:anywhere}
+.page .row strong{font-size:15px;font-weight:600}
+.page .row:hover:not(:disabled){background:#f6f8fa;border-color:#cbd0d7}
+.page .row[aria-pressed=true]{border-color:#e7b8bd;background:#fff7f8;box-shadow:inset 3px 0 #b92332}
+.row span{color:#626b76;font-size:13px;font-weight:400}
+.row small{display:inline-flex;border-radius:5px;background:#fff1d9;padding:3px 7px;color:#805405;font-size:12px;font-weight:600}
+
+/* Erfassungsfelder */
+.fields{border:0;padding:0;margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;min-width:0}
+.fields label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#505964;min-width:0}
+.fields input,.fields select,.fields textarea{font:inherit;font-size:14px;font-weight:400;min-height:38px;width:100%;border:1px solid #bac2cc;border-radius:6px;background:#fff;color:#242930;padding:7px 10px}
+.fields textarea{min-height:76px}
+.fields:disabled input,.fields:disabled select,.fields:disabled textarea{color:#505964;background:#f5f7f8;opacity:1}
+
+.preview{margin:14px 0;border:1px solid #e1e5e9;border-radius:8px;max-height:360px;overflow:auto;background:#f3f5f7;text-align:center}
+.preview img{max-width:100%;max-height:360px;object-fit:contain}
+.preview iframe{width:100%;height:320px;border:0}
+
+.notice,.error,.warning{border-radius:8px;padding:11px 14px;background:#edf8f1;border:1px solid #bddbc5;margin-top:0;margin-bottom:16px;color:#23643f;font-size:14px}
+.error{background:#fff1f3;border-color:#edb8c2;color:#9c1b29}
+.warning{background:#fff8e6;border-color:#e8d394;color:#775713}
+.warning strong{font-weight:600}
+.hint{font-size:13px;color:#626b76}
+.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;border-top:1px solid #e4e7eb;padding-top:14px}
+
+/* Status und Werkzeuge über der Vorschau */
+.statusBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.statusBar>button{min-width:36px;min-height:36px;padding:7px;background:#fff;color:#485562;border-color:#cbd0d7}
+.statusBar>button:hover:not(:disabled){background:#f1f3f5;border-color:#8e98a4}
+.statusBar>span:not(:first-child){font-size:13px;color:#626b76}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 0}
+.page .tool{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:6px;font-size:14px;font-weight:600}
+.cleanButton{font-weight:600}
+
+/* Kassenbuch-Übernahme */
+.booking{margin:16px 0 0;padding:16px 18px;border:1px solid #d5d8dd;border-left:4px solid #b92332;border-radius:8px;background:#fafbfc}
+.booking>strong{display:block;font-size:15px;font-weight:700;color:#1f2937}
+.booking .fields{margin:14px 0 8px}
+.booking .actions{border-top:0;padding-top:4px}
+.check{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;grid-column:1/-1;font-weight:400!important;color:#242930!important;font-size:14px!important;line-height:1.45}
+.check input{width:18px!important;height:18px;min-height:18px!important;margin-top:2px;flex-shrink:0}
+
+@media(max-width:780px){.page{padding:14px}.header{align-items:stretch;flex-direction:column}.header button{width:100%}.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.panel{padding:15px}.upload{align-items:stretch;flex-direction:column}.upload button,.actions button{width:100%}}

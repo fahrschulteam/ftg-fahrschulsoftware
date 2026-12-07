@@ -57,7 +57,7 @@ async function handle(request:Request){try{
   const results=await db.batch([db.prepare('INSERT INTO ftg_receipt_events(id,receipt_id,owner,action,data,created_at) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),id,owner,'recropped',JSON.stringify({sha,filename}),now),db.prepare('UPDATE ftg_receipts SET filename=?,mime=?,sha=?,revision=revision+1 WHERE id=? AND owner=? AND revision=? AND status=?').bind(filename,mime,sha,id,owner,revision,'draft')]);
   if(!results[1].meta.changes)throw new UserError('Der Beleg wurde inzwischen geändert. Bitte neu laden.',409);return json({receipt:view((await db.prepare(`SELECT r.*,${receiptDatevColumn},${scanColumn} FROM ftg_receipts r WHERE r.id=? AND r.owner=?`).bind(id,owner).first<Row>())!)});
  }
- if(action==='book'&&request.method==='POST'){return json({error:'DATEV führt das Kassenbuch. Diese Barausgabe bitte direkt in DATEV erfassen; der Originalbeleg bleibt hier abrufbar.'},409);}
+ if(action==='book'&&request.method==='POST'){const row=await db.prepare("SELECT id,owner,filename,mime,data,status,revision FROM ftg_receipts WHERE id=? AND owner='office'").bind(id).first<{id:string;owner:string;filename:string;mime:string;data:string;status:string;revision:number}>();if(!row)throw new UserError('Beleg nicht gefunden.',404);const result=await bookReceipt(db,row,await request.json() as Record<string,unknown>);return json(result);}
  if(!action&&request.method==='DELETE'){
   if(row.status!=='draft')throw new UserError('Nur ein ungeprüfter Entwurf kann verworfen werden.',409);
   const raw=await request.json().catch(()=>({})) as {revision?:number};if(raw.revision!==row.revision)throw new UserError('Der Beleg wurde zwischenzeitlich geändert. Bitte neu laden.',409);

@@ -66,7 +66,7 @@ export default function DatevExportCenter(){
   <div className='datev-mode-banner'><span className='datev-mode-dot'/><div><strong>{policy.bookingExports?'DATEV mit freigegebenen Erweiterungen':'DATEV Light aktiv'}</strong><span>{policy.bookingExports?'Buchungsstapel gesondert freigegeben':'Belege und Barzahlungen übergeben · keine Buchungssätze'}</span></div><details><summary>Hinweise</summary></details></div>
   <div className='datev-area-nav' role='tablist' aria-label='DATEV-Übergabeweg'>
    <button role='tab' aria-selected={section==='invoices'} onClick={()=>setSection('invoices')}><strong>Rechnungsbelege</strong><small>PDFs für Belege online</small></button>
-   <button role='tab' aria-selected={section==='cash'} onClick={()=>setSection('cash')}><strong>Kassenübergabe</strong><small>Barzahlungen für Kassenbuch online</small></button>
+   <button role='tab' aria-selected={section==='cash'} onClick={()=>setSection('cash')}><strong>Kassenübergabe</strong><small>Kassenbuch für Kassenbuch online</small></button>
    <button role='tab' aria-selected={section==='receipts'} onClick={()=>setSection('receipts')}><strong>Eingangsbelege</strong><small>Belegbüro für Belege online</small></button>
    {policy.bookingExports&&<button role='tab' aria-selected={section==='bookings'} onClick={()=>setSection('bookings')}><strong>Buchungsstapel</strong><small>Gesondert freigegebene Erweiterung</small></button>}
   </div>
