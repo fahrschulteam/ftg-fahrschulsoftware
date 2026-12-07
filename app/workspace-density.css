@@ -389,3 +389,11 @@ body .field-info-text::after{content:"";position:absolute;top:100%;left:50%;tran
 body .field-info:hover .field-info-text,body .field-info:focus .field-info-text{opacity:1;visibility:visible}
 @media(max-width:600px){body .field-info-text{left:auto;right:-10px;transform:none}body .field-info-text::after{left:auto;right:14px;transform:none}}
 body .license-class-picker label{position:relative}body .license-class-picker label .field-info{width:18px;height:18px;font-size:12px;margin-left:6px}
+/* Zeitspalte: Platz für Zurücksetzen-Knopf, „feste Zeit“ in eigener Zeile – nichts ragt in die Klassen-Spalte */
+body .exam-day-columns,body .exam-day-row{grid-template-columns:24px 150px 116px minmax(190px,1.7fr) minmax(150px,1fr) 158px 34px}
+body .exam-day-time{min-width:0;overflow:hidden}
+body .exam-day-time small{white-space:normal;line-height:1.3}
+body .exam-day-time small em{display:block}
+body .exam-day-time .exam-day-time-input input{width:100px;flex:0 0 auto}
+body .exam-day-time .exam-day-auto{flex:0 0 28px;width:28px;height:28px}
+@container examday (max-width:880px){body .exam-day-row{grid-template-columns:24px 150px 116px 1fr 34px}}

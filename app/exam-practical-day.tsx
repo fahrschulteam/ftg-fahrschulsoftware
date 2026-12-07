@@ -50,7 +50,7 @@ export default function PracticalExamDay({ plan, candidates, students, studentMa
       <strong className="exam-day-no">{index + 1}</strong>
       <div className="exam-day-time">
         <div className="exam-day-time-input">{slot ? <input type="time" aria-label={`Startzeit Platz ${index + 1}`} value={start} disabled={locked} onChange={(e) => edit(slot.id, { startTime: e.target.value, manualStart: true })} /> : <b>{start || "—"}</b>}{slot?.manualStart && !locked && <button type="button" className="exam-day-auto" title="Startzeit wieder automatisch berechnen" aria-label="Startzeit wieder automatisch berechnen" onClick={() => edit(slot.id, { manualStart: false })}><RotateCcw size={14} /></button>}</div>
-        <small>bis {end} · {duration} Min.{slot?.manualStart && <em> · feste Zeit</em>}</small>
+        <small>bis {end} · {duration} Min.{slot?.manualStart && <em>feste Zeit</em>}</small>
       </div>
       <div className="exam-day-class">
         {slot ? <SearchableSelect aria-label={`Klasse Platz ${index + 1}`} value={slot.licenseClass} disabled={Boolean(candidate)} onChange={(e) => edit(slot.id, { licenseClass: e.target.value })}>{examClassOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</SearchableSelect> : <b>{cls}</b>}
