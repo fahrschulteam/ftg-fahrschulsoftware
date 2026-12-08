@@ -277,8 +277,7 @@ body .cash-row-actions .cash-icon-badge{display:inline-flex!important;align-item
 body .cash-row-actions .cash-icon-badge svg{position:static!important;margin:0!important}
 
 /* Büro-Handys */
-body .office-device-connect h2{display:flex;align-items:center;gap:8px}
-body .office-device-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
-body .office-device-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px}
-body .office-device-list li span{display:grid;gap:2px}
-body .office-device-list small{color:#6b7280}
+body .office-users-mail{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#4b5563;cursor:pointer}
+body .office-users-note{margin:12px 0 0;font-size:13px;color:#6d747d}
+body .connected-devices-head h3 svg{vertical-align:-3px;margin-right:6px}
+body .connected-device-list article .icon-button+.icon-button,body .connected-device-list article .icon-button+button{margin-left:-6px}

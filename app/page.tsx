@@ -104,6 +104,7 @@ import {
   Undo2,
   Ban,
   FileX,
+  ShieldCheck,
 } from "lucide-react";
 import {
   Sheet,
@@ -133,7 +134,7 @@ import {
 import { AccountingJournal, FinanceOverview, DatevReadiness } from "./finance-journal";
 import { ExamPlanner } from "./exam-planner";
 import DeviceManagement from "./device-management";
-import OfficeDeviceConnect from "@/components/office-device-connect";
+import OfficeDeviceConnect, { OfficeMyAccess } from "@/components/office-device-connect";
 import OfficeUsersAdmin from "@/components/office-users-admin";
 import ReceiptAccessSettings from "./receipt-access-settings";
 import ReceiptScanningSettings from "@/components/receipt-scanning-settings";
@@ -4592,6 +4593,7 @@ type SettingsSection =
   | "import"
   | "logbook"
   | "devices"
+  | "access"
   | "activities"
   | "outputs"
   | "automessages"
@@ -4789,9 +4791,15 @@ function SettingsView({
       icon: <Route size={18} />,
     },
     {
+      id: "access",
+      label: "Büro-Zugänge",
+      hint: "Wer die Schülerverwaltung nutzen darf",
+      icon: <ShieldCheck size={18} />,
+    },
+    {
       id: "devices",
-      label: "Gerätezuordnung",
-      hint: "Handys und Tablets",
+      label: "Fahrlehrer-Geräte",
+      hint: "Fahrlehrer-App und Beleg-App",
       icon: <Smartphone size={18} />,
     },
     {
@@ -4925,13 +4933,26 @@ function SettingsView({
             <SettingsSectionHead
               icon={<Smartphone size={20} />}
               eyebrow="Fahrlehrer-App"
-              title="Gerätezuordnung"
-              description="Mobile Geräte sicher mit einem Fahrlehrer verbinden und Zugriffe verwalten."
+              title="Fahrlehrer-Geräte"
+              description="Handys und Tablets der Fahrlehrer verbinden und die Beleg-App freigeben."
             />
-            <OfficeDeviceConnect />
-            <OfficeUsersAdmin />
-            <ReceiptAccessSettings />
             <DeviceManagement staff={staff} afterSave={afterSave} />
+            <ReceiptAccessSettings />
+          </div>
+        )}
+        {section === "access" && (
+          <div className="core-content">
+            <SettingsSectionHead
+              icon={<ShieldCheck size={20} />}
+              eyebrow="Sicherheit"
+              title="Büro-Zugänge und Anmeldung"
+              description="Wer die Schülerverwaltung benutzen darf, Ihr eigenes Passwort und angemeldete Geräte."
+            />
+            <div className="device-management">
+              <OfficeUsersAdmin />
+              <OfficeMyAccess />
+              <OfficeDeviceConnect />
+            </div>
           </div>
         )}
         {section === "activities" && (
