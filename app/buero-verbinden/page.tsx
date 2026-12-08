@@ -14,6 +14,7 @@ export default function OfficeConnectPage() {
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   return <main style={{ maxWidth: 440, margin: '48px auto', padding: '0 20px', fontFamily: 'system-ui, sans-serif' }}>
+    <style>{'html,body{background:#fff!important}'}</style>
     <img src="/ftg-logo.jpg" alt="Fahrschulteam" style={{ height: 48 }} />
     <h1 style={{ fontSize: 24, margin: '20px 0 8px' }}>Schülerverwaltung auf diesem Handy</h1>
     {done ? <p role="status"><strong>Verbunden.</strong> Die Schülerverwaltung öffnet sich …</p> : !code ? <p>Bitte den QR-Code am PC unter <strong>Einstellungen → Geräte → „Handy verbinden“</strong> scannen.</p> : <>

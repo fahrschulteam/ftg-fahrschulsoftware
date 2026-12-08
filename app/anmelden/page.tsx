@@ -20,6 +20,7 @@ export default function LoginPage() {
   }
   const field = { padding: 12, fontSize: 16, border: '1px solid #cfd3d9', borderRadius: 8, width: '100%', boxSizing: 'border-box' as const };
   return <main style={{ maxWidth: 400, margin: '56px auto', padding: '0 20px', fontFamily: 'system-ui, sans-serif', color: '#20242b' }}>
+    <style>{'html,body{background:#fff!important}'}</style>
     <img src="/ftg-logo.jpg" alt="Fahrschulteam" style={{ height: 48 }} />
     <h1 style={{ fontSize: 26, margin: '20px 0 4px' }}>Schülerverwaltung</h1>
     <p style={{ margin: '0 0 22px', color: '#5b6270' }}>{forgot ? 'Passwort festlegen oder zurücksetzen' : 'Bitte anmelden. Dieses Gerät bleibt danach angemeldet.'}</p>

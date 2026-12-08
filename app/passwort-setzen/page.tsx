@@ -14,6 +14,7 @@ export default function SetPasswordPage() {
   }
   const field = { padding: 12, fontSize: 16, border: '1px solid #cfd3d9', borderRadius: 8, width: '100%', boxSizing: 'border-box' as const };
   return <main style={{ maxWidth: 400, margin: '56px auto', padding: '0 20px', fontFamily: 'system-ui, sans-serif', color: '#20242b' }}>
+    <style>{'html,body{background:#fff!important}'}</style>
     <img src="/ftg-logo.jpg" alt="Fahrschulteam" style={{ height: 48 }} />
     <h1 style={{ fontSize: 24, margin: '20px 0 16px' }}>Passwort festlegen</h1>
     {!token ? <p>Bitte den Link aus der E-Mail öffnen oder auf der <a href="/anmelden">Anmeldeseite</a> einen neuen anfordern.</p> :
