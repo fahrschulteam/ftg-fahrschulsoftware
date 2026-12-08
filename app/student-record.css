@@ -473,3 +473,10 @@ body .student-application-panel p{margin:.3rem 0 0}
 body .student-application-panel form{display:flex;align-items:end;flex-wrap:wrap;gap:.75rem}
 body .student-record-page .student-tab-content > section.student-application-panel{border-left:1px solid #d5d8dd!important}
 body .student-record-page .student-tab-content > section.student-application-panel.is-done{border-color:#bfe3cb!important;background:#f0f9f3!important}
+
+/* Status neben dem Namen, Aktionen als Piktogramme (08.12.2026) */
+body .student-record-page .student-profile-title h1.student-profile-name { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+body .student-record-page .student-profile-title h1.student-profile-name .core-status { font-size:12px; letter-spacing:0; line-height:1; }
+body .student-record-page .student-profile-actions .student-icon-action { width:40px; height:40px; padding:0; display:inline-grid; place-items:center; }
+body .student-record-page .student-profile-actions .student-icon-action svg { margin:0; }
+body .student-record-page .student-detail-top .student-detail-brand { margin-inline-start:auto; }
