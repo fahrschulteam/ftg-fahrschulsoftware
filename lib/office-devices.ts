@@ -7,12 +7,13 @@
 import { env } from 'cloudflare:workers';
 import { hashSecret, randomSecret } from './mobile-device-auth';
 
-export const OFFICE_DEVICE_COOKIE = 'ftg_office_device';
+export const OFFICE_DEVICE_COOKIE = 'ftg_office_session';
+const IDLE_DAYS = 90; // ungenutzte Anmeldungen verfallen nach 90 Tagen
 export const OFFICE_DEVICE_SECONDS = 365 * 86400;
 const PAIRING_MINUTES = 10;
 
 function db() { if (!env.DB) throw new Error('Datenbank ist nicht verfügbar.'); return env.DB; }
-const allowed = (email: string) => (env.FTG_ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(email.trim().toLowerCase());
+export const allowed = (email: string) => (env.FTG_ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(email.trim().toLowerCase());
 
 export function officeDeviceToken(request: Request) {
   const raw = request.headers.get('cookie')?.split(';').map(x => x.trim()).find(x => x.startsWith(OFFICE_DEVICE_COOKIE + '='))?.slice(OFFICE_DEVICE_COOKIE.length + 1) || '';
@@ -29,6 +30,7 @@ export async function officeDeviceEmail(request: Request): Promise<string | null
   try {
     const row = await db().prepare('SELECT id, email, last_seen_at FROM office_devices WHERE token_hash = ?').bind(await hashSecret(token)).first<{ id: string; email: string; last_seen_at: string }>();
     if (!row || !allowed(row.email)) return null;
+    if (Date.now() - Date.parse(row.last_seen_at || '1970-01-01') > IDLE_DAYS * 86400_000) return null;
     if (Date.now() - Date.parse(row.last_seen_at || '1970-01-01') > 3600_000) await db().prepare('UPDATE office_devices SET last_seen_at = ? WHERE id = ?').bind(new Date().toISOString(), row.id).run();
     return row.email.trim().toLowerCase();
   } catch { return null; }
@@ -41,6 +43,13 @@ export async function createOfficePairing(email: string) {
     db().prepare('INSERT INTO office_device_pairings (id, email, code_hash, expires_at) VALUES (?, ?, ?, ?)').bind(id, email, await hashSecret(code), expiresAt),
   ]);
   return { code, expiresAt };
+}
+
+export async function createOfficeSession(email: string, name: string, userAgent: string) {
+  const token = randomSecret(), now = new Date().toISOString();
+  await db().prepare('INSERT INTO office_devices (id, email, token_hash, name, user_agent, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), email, await hashSecret(token), name.slice(0, 120) || 'Browser', userAgent.slice(0, 500), now, now).run();
+  return token;
 }
 
 export async function redeemOfficePairing(code: string, name: string, userAgent: string) {

@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
   // These exact routes perform their own office/Supabase authentication and CORS.
   if (/^\/api\/shared-core\/(status|state|master|prices|export|activate|freeze|verify-source)$/.test(path)) return pass();
   const allowed = env.FTG_ADMIN_EMAILS || '';
-  // Verbundenes Büro-Handy (QR-Code vom PC): gilt wie die Büro-Anmeldung der zugehörigen Person.
+  // Eigene Anmeldung (Passwort oder QR-Code vom PC): Anmelde-Cookie gilt wie die Büro-Anmeldung der zugehörigen Person.
   if (!isOfficeIdentity(headers, allowed) && !trustIncomingIdentity()) {
     const deviceEmail = await officeDeviceEmail(request);
     if (deviceEmail) { headers.set('oai-authenticated-user-email', deviceEmail); headers.set('oai-authenticated-user-id', `office-device:${deviceEmail}`); }
@@ -28,7 +28,8 @@ export async function middleware(request: NextRequest) {
     if (path.startsWith('/api/')) return NextResponse.json({ error: 'Bitte in der Verwaltung anmelden.' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
     if (headers.get('oai-authenticated-user-email')) return new NextResponse('Für dieses Konto ist die Verwaltung nicht freigegeben. Fahrschüler öffnen bitte /schueler oder ihren Einladungslink.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
     if (trustIncomingIdentity()) return NextResponse.redirect(new URL('/signin-with-chatgpt?return_to=' + encodeURIComponent(path), request.url));
-    return new NextResponse('Bitte über die Büro-Anmeldung (Cloudflare Access) öffnen.', { status: 401, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+    // Eigene Anmeldeseite (E-Mail + Passwort) statt Fehlertext.
+    return NextResponse.redirect(new URL('/anmelden?next=' + encodeURIComponent(path + request.nextUrl.search), request.url));
   }
   if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !(path === '/mcp' && office) && !(path === '/api/automation/daily' && request.method === 'POST') && !sameOriginMutation(request)) {
     return NextResponse.json({ error: 'Anfrage bitte direkt in der App ausführen.' }, { status: 403 });

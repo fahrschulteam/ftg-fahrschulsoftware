@@ -15,12 +15,12 @@ export function isPublicPortalPath(path: string, method: string): boolean {
       || /^\/adk-images\/[a-f0-9]{24}\.jpg$/.test(path) || /^\/api\/diagram-images\/[a-f0-9-]{36}$/.test(path)
       || path === '/ftg-logo.jpg' || path === '/favicon.svg'
       || /^\/(?:app-icon-(?:192|512|maskable-512)-v2\.png|apple-touch-icon-v2\.png|favicon-(?:v2\.ico|32-v2\.png))$/.test(path) || path === '/lernmaterial/Begriffsbestimmungen.pdf'
-      || path === '/buero-verbinden' || path === '/api/public-kva-prices' || path === '/api/lesson-plan' || path === '/api/portal/me'
+      || path === '/buero-verbinden' || path === '/anmelden' || path === '/passwort-setzen' || path === '/manifest-v2.webmanifest' || path === '/manifest.webmanifest' || path === '/api/public-kva-prices' || path === '/api/lesson-plan' || path === '/api/portal/me'
       || /^\/api\/portal\/invoices\/[A-Za-z0-9_-]+\/pdf$/.test(path)
       || /^\/assets\/[A-Za-z0-9_./-]+\.(js|css|woff2?|png|svg|jpg)$/.test(path)
       || /^\/_next\/static\//.test(path);
   }
-  return (method === 'POST' && (path === '/api/automation/daily' || path === '/api/public-registration' || path === '/api/portal/redeem' || path === '/api/office-devices/connect' || path === '/api/portal/logout' || path === '/api/portal/theory-checkin' || path === '/api/mobile-device-connect' || path === '/api/mobile-device-install' || path === '/api/mobile/driver' || path === '/api/mobile/sync'))
+  return (method === 'POST' && (path === '/api/automation/daily' || path === '/api/public-registration' || path === '/api/portal/redeem' || path === '/api/office-devices/connect' || path === '/api/office-auth/login' || path === '/api/office-auth/logout' || path === '/api/office-auth/reset-request' || path === '/api/office-auth/reset' || path === '/api/portal/logout' || path === '/api/portal/theory-checkin' || path === '/api/mobile-device-connect' || path === '/api/mobile-device-install' || path === '/api/mobile/driver' || path === '/api/mobile/sync'))
     || (method === 'POST' && path === '/api/receipt-mobile')
     || ((method === 'PUT' || method === 'DELETE') && path === '/api/mobile/driver');
 }
