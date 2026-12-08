@@ -9,12 +9,13 @@ export async function GET(request: Request) {
   try {
     const previewId = new URL(request.url).searchParams.get('preview');
     const preview = !!previewId && officeRequest(request);
+    if (previewId && !preview) return Response.json({error:'Vorschau nur für angemeldete Büro-Mitarbeiter (Büro-Anmeldung nicht erkannt).'},{status:401,headers:privateHeaders});
     const id = preview ? previewId : await portalStudentId(request);
     if (!id) return Response.json({error:'Bitte öffne deinen persönlichen Einladungslink.'},{status:401,headers:privateHeaders});
     const db=getDb();
     // Das Büro darf in der Vorschau auch archivierte Schüler ansehen; der Schüler selbst nicht.
     const [student]=await db.select().from(students).where(preview?eq(students.id,id):and(eq(students.id,id),ne(students.status,'archiviert'))).limit(1);
-    if (!student) return Response.json({error:'Dieser Zugang ist nicht mehr aktiv.'},{status:403,headers:privateHeaders});
+    if (!student) return Response.json({error:preview?'Vorschau: Schüler wurde nicht gefunden.':'Dieser Zugang ist nicht mehr aktiv.'},{status:403,headers:privateHeaders});
     const [events,services,dates,bills,issuer]=await Promise.all([
       db.select({id:studentEvents.id,kind:studentEvents.kind,eventDate:studentEvents.eventDate,quantity:studentEvents.quantity,durationMinutes:studentEvents.durationMinutes,topic:studentEvents.topic,instructor:studentEvents.instructor,vehicle:studentEvents.vehicle,result:studentEvents.result}).from(studentEvents).where(eq(studentEvents.studentId,id)),
       db.select({id:serviceEntries.id,description:serviceEntries.description,serviceDate:serviceEntries.serviceDate,quantity:serviceEntries.quantity,unitPriceCents:serviceEntries.unitPriceCents,taxRate:serviceEntries.taxRate,status:serviceEntries.status}).from(serviceEntries).where(eq(serviceEntries.studentId,id)),
