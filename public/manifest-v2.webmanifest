@@ -6,10 +6,6 @@
   "start_url": "/?ftg-app=v2",
   "scope": "/",
   "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone"
-  ],
   "background_color": "#f3f4f6",
   "theme_color": "#000000",
   "icons": [
