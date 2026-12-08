@@ -20,7 +20,8 @@ export async function PUT(request: Request) {
     const next = { ...current };
     if (typeof body.instructorDigest === 'boolean') next.instructorDigest = body.instructorDigest;
     if (typeof body.doubleClassFollowUp === 'boolean') next.doubleClassFollowUp = body.doubleClassFollowUp;
-    if (JSON.stringify(next) === JSON.stringify(current) && typeof body.instructorDigest !== 'boolean' && typeof body.doubleClassFollowUp !== 'boolean') return Response.json({ error: 'Ungültige Einstellung.' }, { status: 400 });
+    if (typeof body.examRequestPush === 'boolean') next.examRequestPush = body.examRequestPush;
+    if (JSON.stringify(next) === JSON.stringify(current) && typeof body.instructorDigest !== 'boolean' && typeof body.doubleClassFollowUp !== 'boolean' && typeof body.examRequestPush !== 'boolean') return Response.json({ error: 'Ungültige Einstellung.' }, { status: 400 });
     const now = new Date().toISOString(), value = JSON.stringify(next);
     await getDb().insert(appSettings).values({ key: AUTO_MESSAGES_KEY, value, updatedAt: now }).onConflictDoUpdate({ target: appSettings.key, set: { value, updatedAt: now } });
     await writeAuditLog({ entityType: 'settings', entityId: AUTO_MESSAGES_KEY, action: 'update', summary: 'Automatische Nachrichten geändert', details: { vorher: current, nachher: next }, actor: auditActor(request) }).catch(() => undefined);

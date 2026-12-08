@@ -36,3 +36,15 @@ Die Seite zeigt zusätzlich einen Probelauf ohne Versand.
   höchstens eine Nachricht je Fall, unklarer Versand wird nicht wiederholt, max. 40 je Lauf.
 
 Test: `node tests/auto-messages.cjs` (nur lokale Testdaten, simulierter Versand).
+
+## Push-Erinnerung Prüfungsanforderung (Fahrlehrer-App)
+
+- Schalter „Montags: Push-Erinnerung Prüfungsanforderung“ (ab Werk aus).
+- Montags 09:00 Uhr Berlin an alle aktiven Fahrlehrer, deren Handy Benachrichtigungen
+  eingeschaltet hat (Fahrlehrer-App → Voreinstellungen → Push-Benachrichtigungen).
+- Text: Prüfungsanforderung für in 2 Wochen, mit KW und Datum Mo–Fr.
+- `POST /api/automation/weekly-push` (gleicher Schlüssel wie der Tageslauf), aufgerufen von pg_cron
+  Job `ftg-fahrschulsoftware-montag-push` montags 07:00 und 08:00 UTC; gesendet wird nur
+  zwischen 9 und 12 Uhr Berlin und höchstens einmal je Montag (`app_settings` push:exam-request:DATUM).
+- Web Push ohne Fremdbibliothek (`lib/web-push.ts`), VAPID-Schlüssel in `app_settings` webpush:vapid.
+- Eigene Töne sind bei Web-Push technisch nicht möglich; es klingt der normale Mitteilungston.

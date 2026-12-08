@@ -17,12 +17,12 @@ export const FOLLOW_UP_AFTER_DAYS = 30;
 // erscheinen aber weiter in der Liste.
 export const FOLLOW_UP_MAX_DAYS = 120;
 
-export type AutoMessageSettings = { instructorDigest: boolean; doubleClassFollowUp: boolean };
-export const autoMessageDefaults: AutoMessageSettings = { instructorDigest: false, doubleClassFollowUp: false };
+export type AutoMessageSettings = { instructorDigest: boolean; doubleClassFollowUp: boolean; examRequestPush: boolean };
+export const autoMessageDefaults: AutoMessageSettings = { instructorDigest: false, doubleClassFollowUp: false, examRequestPush: false };
 export function parseAutoMessageSettings(value: string | undefined | null): AutoMessageSettings {
   try {
     const raw = JSON.parse(value || '{}') as Record<string, unknown>;
-    return { instructorDigest: raw.instructorDigest === true, doubleClassFollowUp: raw.doubleClassFollowUp === true };
+    return { instructorDigest: raw.instructorDigest === true, doubleClassFollowUp: raw.doubleClassFollowUp === true, examRequestPush: raw.examRequestPush === true };
   } catch { return { ...autoMessageDefaults }; }
 }
 

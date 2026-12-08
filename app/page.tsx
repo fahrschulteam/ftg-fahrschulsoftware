@@ -4670,7 +4670,7 @@ function OutputSettings({ afterSave }: { afterSave: (text: string) => Promise<vo
 }
 
 function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promise<void> }) {
-  type Settings = { instructorDigest: boolean; doubleClassFollowUp: boolean };
+  type Settings = { instructorDigest: boolean; doubleClassFollowUp: boolean; examRequestPush: boolean };
   type Preview = { today: string; digests: { staff: string; muted: boolean; students: number }[]; followUps: { student: string; studentNo: string; passedClass: string; openClasses: string[]; days: number; email: boolean; sms: boolean }[]; doubleClassCases: number };
   const [settings, setSettings] = useState<Settings | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -4692,6 +4692,7 @@ function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promi
   }
   const rows: { key: keyof Settings; title: string; when: string; info: string }[] = [
     { key: "instructorDigest", title: "Wochenhinweis an die Fahrlehrer", when: "Jeden Montag früh eine E-Mail je Fahrlehrer.", info: "Listet Fahrschüler, deren letzte Fahrstunde mindestens 14 Tage zurückliegt und die keine geplante Fahrstunde haben – mit Handynummer. Mit bestandener Praxisprüfung oder „Ausbildung abgeschlossen“ endet der Hinweis. Jeder Fahrlehrer kann ihn in seiner App unter Voreinstellungen für sich abschalten." },
+    { key: "examRequestPush", title: "Montags: Push-Erinnerung Prüfungsanforderung", when: "Jeden Montag um 9:00 Uhr auf den Handys aller Fahrlehrer.", info: "„Denk bitte an deine Prüfungsanforderung für in 2 Wochen“ mit Kalenderwoche und Datum. Kommt nur auf Handys an, auf denen der Fahrlehrer in der Fahrlehrer-App unter Voreinstellungen die Benachrichtigungen eingeschaltet hat." },
     { key: "doubleClassFollowUp", title: "Doppelklassen: Nachricht an den Fahrschüler", when: "Einmalig 30 Tage nach der bestandenen Praxisprüfung der ersten Klasse.", info: "E-Mail und SMS mit Glückwunsch und der Bitte um kurze Rückmeldung, wann die weitere Klasse starten soll. Nur wenn diese Klasse noch keine Fahrstunde hat. Fälle, deren Prüfung länger als 120 Tage zurückliegt, werden nicht mehr angeschrieben. Die Liste dazu: Auswertungen → Doppelklassen." },
   ];
   return <div className="core-content output-settings">

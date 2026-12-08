@@ -138,7 +138,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;
   if(url.pathname==='/api/lesson-plan'&&event.request.method==='GET'){event.respondWith((async()=>{const active=await readRecord('active-token');if(!active?.token)return fetch(event.request);return getData(event.request,'/api/lesson-plan',await digest(active.token));})());return;}
   if(url.pathname==='/api/mobile/driver'||url.pathname==='/api/mobile-device-session'){
-    event.respondWith((async()=>{const token=event.request.headers.get('authorization')?.replace(/^Bearer\s+/i,'')||'';if(!token)return fetch(event.request);await commit([{key:'active-token',token}]);const device=await digest(token),path=url.pathname==='/api/mobile-device-session'?'session':url.searchParams.get('path')||'';if(path.startsWith('/api/exam-plans')||path.startsWith('/api/mobile/theory-exam')){try{return await requestNetwork(event.request);}catch{return json({error:'Prüfungsplätze sind nur mit Internet verfügbar.'},503);}}
+    event.respondWith((async()=>{const token=event.request.headers.get('authorization')?.replace(/^Bearer\s+/i,'')||'';if(!token)return fetch(event.request);await commit([{key:'active-token',token}]);const device=await digest(token),path=url.pathname==='/api/mobile-device-session'?'session':url.searchParams.get('path')||'';if(path.startsWith('/api/mobile/push')){try{return await requestNetwork(event.request,15000);}catch{return json({error:'Benachrichtigungen lassen sich nur mit Internet einrichten.'},503);}}if(path.startsWith('/api/exam-plans')||path.startsWith('/api/mobile/theory-exam')){try{return await requestNetwork(event.request);}catch{return json({error:'Prüfungsplätze sind nur mit Internet verfügbar.'},503);}}
       if(event.request.method==='GET'){const r=await getData(event.request,path,device);if(path==='session'&&r.ok&&r.headers.get('x-ftg-offline')!=='1')event.waitUntil(drain());return r;}
       const task=mutationChain.then(()=>queueWrite(event.request,path,device,token,task=>event.waitUntil(task)));mutationChain=task.catch(()=>{});return task;
     })().catch(()=>json({error:'Der Gerätespeicher ist nicht verfügbar. Bitte die App erneut öffnen.'},503)));return;
@@ -161,3 +161,17 @@ self.addEventListener('message',event=>event.waitUntil((async()=>{
     event.ports[0]?.postMessage({pending:queue.length,blocked:queue.filter(q=>q.status==='blocked').length,ready:!!ready&&!ready.failures,preparedAt:ready?.completedAt||'',preparing:!!warming,items:queue.map(q=>({id:q.id,path:q.path,capturedAt:q.capturedAt,status:q.status,error:q.error,subject:q.subject||q.body.title||'',body:{...q.snapshot,...q.body}}))});
   }
 })()));
+
+/* Push-Benachrichtigungen (z. B. Montags-Erinnerung Prüfungsanforderung). */
+self.addEventListener('push',event=>{
+  let d={};try{d=event.data?event.data.json():{};}catch{d={body:event.data?event.data.text():''};}
+  const title=d.title||'Fahrschulteam',url=d.url||'/fahrlehrer';
+  event.waitUntil((async()=>{
+    await self.registration.showNotification(title,{body:d.body||'',tag:d.tag||'ftg',renotify:true,requireInteraction:true,vibrate:[120,60,120,60,400],icon:'/assets/app-icons/v5/fahrlehrer-192.png',badge:'/assets/app-icons/v5/fahrlehrer-192.png',data:{url}});
+    for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true}))client.postMessage({type:'FTG_PUSH',title,body:d.body||''});
+  })());
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();const url=new URL(event.notification.data?.url||'/fahrlehrer',self.location.origin).href;
+  event.waitUntil((async()=>{for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true}))if(new URL(client.url).pathname.startsWith('/fahrlehrer')&&'focus' in client)return client.focus();return self.clients.openWindow(url);})());
+});

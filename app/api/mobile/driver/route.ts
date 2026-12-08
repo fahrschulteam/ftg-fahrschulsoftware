@@ -8,6 +8,8 @@ import { notifyArrival } from "@/lib/arrival-sms";
 import { notifyNewDrivingAppointment } from "@/lib/appointment-sms";
 import {diagramShares,writeDiagramShare,diagramDayOverview,writeDiagramContact} from '@/lib/diagram-sharing';
 import {rawDb} from '@/db';
+import {vapidKeys} from '@/lib/web-push';
+import {testExamRequestPush} from '@/lib/exam-request-push';
 import {writeDiagramMaterial} from '@/lib/diagram-material-server';
 import {diagramReport,emailDiagramReport} from '@/lib/diagram-report';
 import { diagramFailure, readDiagram, writeDiagram } from '@/lib/diagram-server';
@@ -58,6 +60,22 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
     return Response.json(await driverExamPlans({id:staff.id,name}),{headers:{'Cache-Control':'no-store'}});
   }
   if(target.pathname.startsWith('/api/exam-plans/'))return denied('Praktische Prüflisten sind schreibgeschützt.');
+  if(target.pathname==='/api/mobile/push'){
+    // Push-Benachrichtigungen (z. B. Montags-Erinnerung Prüfungsanforderung) für dieses Gerät.
+    const raw=rawDb(),deviceId=(device as {id?:string}).id||'';
+    if(!deviceId)return denied('Nur auf dem verbundenen Gerät möglich.');
+    if(method==='GET'){const {publicKey}=await vapidKeys(raw);const n=await raw.prepare('SELECT COUNT(*) AS n FROM push_subscriptions WHERE device_id=?').bind(deviceId).first<{n:number}>();return Response.json({publicKey,subscribed:(n?.n||0)>0},{headers:{'Cache-Control':'no-store'}});}
+    const body=await request.clone().json().catch(()=>({})) as {action?:string;subscription?:{endpoint?:string;keys?:{p256dh?:string;auth?:string}}};
+    if(body.action==='subscribe'){
+      const sub=body.subscription,endpoint=String(sub?.endpoint||''),p256dh=String(sub?.keys?.p256dh||''),auth=String(sub?.keys?.auth||'');
+      if(!/^https:\/\/[^\s]{10,1000}$/.test(endpoint)||!/^[A-Za-z0-9_-]{80,100}$/.test(p256dh)||!/^[A-Za-z0-9_-]{16,30}$/.test(auth))return denied('Ungültige Push-Anmeldung.',400);
+      await raw.batch([raw.prepare('DELETE FROM push_subscriptions WHERE device_id=? AND endpoint<>?').bind(deviceId,endpoint),raw.prepare('INSERT INTO push_subscriptions(endpoint,staff_id,device_id,p256dh,auth,user_agent,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET staff_id=excluded.staff_id,device_id=excluded.device_id,p256dh=excluded.p256dh,auth=excluded.auth').bind(endpoint,staff.id,deviceId,p256dh,auth,(request.headers.get('user-agent')||'').slice(0,300),new Date().toISOString())]);
+      return Response.json({ok:true,subscribed:true});
+    }
+    if(body.action==='unsubscribe'){await raw.prepare('DELETE FROM push_subscriptions WHERE device_id=?').bind(deviceId).run();return Response.json({ok:true,subscribed:false});}
+    if(body.action==='test'){const r=await testExamRequestPush(raw,staff.id);return Response.json({ok:r.sent>0,...r});}
+    return denied('Unbekannte Aktion.',400);
+  }
 
   // Theorieprüfung: Fahrlehrer suchen Schüler (alle Standorte) und tragen sie in freie Plätze ein.
   if(target.pathname==='/api/mobile/theory-exam-students'&&method==='GET'){

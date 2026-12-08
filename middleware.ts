@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
     // Eigene Anmeldeseite (E-Mail + Passwort) statt Fehlertext.
     return NextResponse.redirect(new URL('/anmelden?next=' + encodeURIComponent(path + request.nextUrl.search), request.url));
   }
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !(path === '/mcp' && office) && !(path === '/api/automation/daily' && request.method === 'POST') && !sameOriginMutation(request)) {
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !(path === '/mcp' && office) && !((path === '/api/automation/daily' || path === '/api/automation/weekly-push') && request.method === 'POST') && !sameOriginMutation(request)) {
     return NextResponse.json({ error: 'Anfrage bitte direkt in der App ausführen.' }, { status: 403 });
   }
   const response = pass();
