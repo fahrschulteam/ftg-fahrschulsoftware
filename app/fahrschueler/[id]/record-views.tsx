@@ -63,8 +63,8 @@ export function StudentApplication({ student, reload }: { student: Student; relo
     finally { setBusy(false); }
   }
   const no = typeof student.data.applicationNo === "string" && student.data.applicationNo.trim() ? student.data.applicationNo : "";
-  return <section id="antragsverfahren" className={`student-application-panel${saved ? " is-done" : ""}`} aria-label="Antragsverfahren">
-    <div><h2>{saved ? <CheckCircle2 size={20} aria-hidden="true" /> : null}Antragsverfahren</h2><p>{saved ? `TÜV-Antrag durch seit ${date(saved)} – Schüler kann zur Prüfung vorgestellt werden.` : "TÜV-Antrag noch nicht durch – noch keine Prüfungsvorstellung möglich."}{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
+  return <section className={`student-application-panel${saved ? " is-done" : ""}`} aria-label="Status Antragsverfahren">
+    <div><p className="student-application-status">{saved ? <CheckCircle2 size={20} aria-hidden="true" /> : null}{saved ? "TÜV-Antrag durch" : "TÜV-Antrag offen"}</p><p>{saved ? `TÜV-Antrag durch seit ${date(saved)} – Schüler kann zur Prüfung vorgestellt werden.` : "TÜV-Antrag noch nicht durch – noch keine Prüfungsvorstellung möglich."}{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
     <form onSubmit={e=>{e.preventDefault();if(!busy && approvedAt && approvedAt!==saved)void save(approvedAt);}}>
       <label className="field-label">TÜV-Antrag durch am<input className="form-control" type="date" disabled={busy} value={approvedAt} onChange={e=>setApprovedAt(e.target.value)}/></label>
       <button className="primary-button" disabled={busy||!approvedAt||approvedAt===saved}>{busy?"Speichert …":"Datum speichern"}</button>

@@ -461,10 +461,11 @@ body .registration-extra-summary .record-basics-card{padding:14px 16px!important
 body .record-phases{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1100px){body .record-phases{grid-template-columns:repeat(3,minmax(0,1fr))}body .record-phase{border-bottom:1px solid #eef0f3}}
 @media(max-width:700px){body .record-phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
-body .student-application-panel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1rem;margin-top:12px;background:#fff;border:1px solid #d5d8dd;border-left:4px solid #b51c30;border-radius:.65rem;scroll-margin-top:70px}
+body .student-application-panel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1rem;margin-top:0;background:#fff;border:1px solid #d5d8dd;border-left:4px solid #b51c30;border-radius:.65rem;scroll-margin-top:70px}
 body .student-application-panel.is-done{border-left-color:#15803d;background:#f3faf5}
-body .student-application-panel h2{margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px}
-body .student-application-panel.is-done h2 svg{color:#15803d}
+body .student-application-panel .student-application-status{margin:0;font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+body .student-application-panel.is-done .student-application-status svg{color:#15803d}
+body .student-record-application{scroll-margin-top:70px}
 body .student-application-panel p{margin:.3rem 0 0}
 body .student-application-panel form{display:flex;align-items:end;flex-wrap:wrap;gap:.75rem}
 body .student-record-page .student-tab-content > section.student-application-panel{border-left:4px solid #b51c30!important}
