@@ -4,6 +4,7 @@ import { getDb } from '@/db';
 import { students, studentEvents, serviceEntries, appointments, invoices, paymentAllocations, communicationMessages } from '@/db/schema';
 import { portalStudentId, officeRequest, privateHeaders } from '@/lib/portal-auth';
 import { readInvoiceIssuer } from '@/lib/invoice-issuer';
+import { loadLegacyEvents } from '@/lib/legacy-events-load';
 
 export async function GET(request: Request) {
   try {
@@ -16,13 +17,16 @@ export async function GET(request: Request) {
     // Das Büro darf in der Vorschau auch archivierte Schüler ansehen; der Schüler selbst nicht.
     const [student]=await db.select().from(students).where(preview?eq(students.id,id):and(eq(students.id,id),ne(students.status,'archiviert'))).limit(1);
     if (!student) return Response.json({error:preview?'Vorschau: Schüler wurde nicht gefunden.':'Dieser Zugang ist nicht mehr aktiv.'},{status:403,headers:privateHeaders});
-    const [events,services,dates,bills,issuer]=await Promise.all([
+    const [currentEvents,services,dates,bills,issuer,oldEvents]=await Promise.all([
       db.select({id:studentEvents.id,kind:studentEvents.kind,eventDate:studentEvents.eventDate,quantity:studentEvents.quantity,durationMinutes:studentEvents.durationMinutes,topic:studentEvents.topic,instructor:studentEvents.instructor,vehicle:studentEvents.vehicle,result:studentEvents.result}).from(studentEvents).where(eq(studentEvents.studentId,id)),
       db.select({id:serviceEntries.id,description:serviceEntries.description,serviceDate:serviceEntries.serviceDate,quantity:serviceEntries.quantity,unitPriceCents:serviceEntries.unitPriceCents,taxRate:serviceEntries.taxRate,status:serviceEntries.status}).from(serviceEntries).where(eq(serviceEntries.studentId,id)),
       db.select({id:appointments.id,type:appointments.type,title:appointments.title,appointmentDate:appointments.appointmentDate,startTime:appointments.startTime,endTime:appointments.endTime,instructor:appointments.instructor,vehicle:appointments.vehicle,branch:appointments.branch,status:appointments.status,lessonKind:appointments.lessonKind,examKind:appointments.examKind}).from(appointments).where(eq(appointments.studentId,id)),
       db.select({id:invoices.id,invoiceNo:invoices.invoiceNo,issueDate:invoices.issueDate,dueDate:invoices.dueDate,grossAmountCents:invoices.grossAmountCents,status:invoices.status,items:invoices.items}).from(invoices).where(and(eq(invoices.studentId,id),ne(invoices.status,'entwurf'))),
-      readInvoiceIssuer()
+      readInvoiceIssuer(),
+      loadLegacyEvents(id)
     ]);
+    // Alte Fahrstunden/Theorie aus der Übernahme mitzählen (wie in der Schülerakte).
+    const events=[...currentEvents,...oldEvents.map(e=>({id:e.id,kind:e.kind,eventDate:e.eventDate,quantity:e.quantity,durationMinutes:e.durationMinutes,topic:e.topic,instructor:e.instructor,vehicle:e.vehicle,result:e.result}))];
     const paid=bills.length ? await db.select({invoiceId:paymentAllocations.invoiceId,amount:sum(paymentAllocations.amountCents)}).from(paymentAllocations).innerJoin(invoices,eq(paymentAllocations.invoiceId,invoices.id)).where(and(eq(invoices.studentId,id),ne(invoices.status,'entwurf'))).groupBy(paymentAllocations.invoiceId) : [];
     const mailNotices=bills.length?await db.select({invoiceId:communicationMessages.relatedInvoiceId,sentAt:communicationMessages.sentAt,deliveredAt:communicationMessages.deliveredAt}).from(communicationMessages).where(and(eq(communicationMessages.studentId,id),eq(communicationMessages.channel,'email'),eq(communicationMessages.status,'versendet'),eq(communicationMessages.direction,'ausgehend'),ne(communicationMessages.sentAt,''),ne(communicationMessages.relatedInvoiceId,''))):[];
     const paidByInvoice=new Map(paid.map(p=>[p.invoiceId,Number(p.amount||0)]));
