@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: "FTG Fahrschulverwaltung",
   description: "Fahrschüler, Online-Anmeldungen, Abrechnung und DATEV-Vorbereitung für das Fahrschulteam Thorsten Gels.",
   manifest: "/manifest-v2.webmanifest",
-  appleWebApp: { capable: true, title: "FTG Verwaltung", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Schülerverwaltung", statusBarStyle: "default" },
   icons: appIcons('verwaltung'),
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

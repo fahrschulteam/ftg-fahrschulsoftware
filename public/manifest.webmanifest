@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "FTG Fahrschulverwaltung",
-  "short_name": "FTG Verwaltung",
+  "name": "Schülerverwaltung",
+  "short_name": "Schülerverwaltung",
   "description": "Fahrschüler, Termine, Leistungen, Rechnungen und DATEV-Vorbereitung.",
   "start_url": "/",
   "scope": "/",
