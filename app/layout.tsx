@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   title: "FTG Fahrschulverwaltung",
   description: "Fahrschüler, Online-Anmeldungen, Abrechnung und DATEV-Vorbereitung für das Fahrschulteam Thorsten Gels.",
   manifest: "/manifest-v2.webmanifest",
-  themeColor: "#c7192b",
   appleWebApp: { capable: true, title: "FTG Verwaltung", statusBarStyle: "default" },
   icons: appIcons('verwaltung'),
 };

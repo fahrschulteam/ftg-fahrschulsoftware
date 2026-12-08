@@ -11,7 +11,7 @@
     "standalone"
   ],
   "background_color": "#f3f4f6",
-  "theme_color": "#c7192b",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/assets/app-icons/v5/verwaltung-192.png",
