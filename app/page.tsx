@@ -702,6 +702,34 @@ function studentToDraft(student: Student): StudentDraft {
 
 export default function Home() {
   const [view, setView] = useState<View>("dashboard");
+  // Vor/Zurück in der installierten App: jeder Bereichswechsel wird ein Verlaufseintrag.
+  const navIdx = useRef(0), navMax = useRef(0), navFromPop = useRef(false), navReady = useRef(false);
+  const [navCan, setNavCan] = useState({ back: false, forward: false });
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const state = event.state as { ftgView?: View; ftgIdx?: number } | null;
+      if (!state?.ftgView) return;
+      navFromPop.current = true; navIdx.current = state.ftgIdx || 0;
+      setNavCan({ back: navIdx.current > 0 || window.history.length > 1, forward: navIdx.current < navMax.current });
+      setView(state.ftgView);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (navFromPop.current) { navFromPop.current = false; return; }
+    const current = window.history.state as { ftgView?: View; ftgIdx?: number } | null;
+    if (!navReady.current) {
+      navReady.current = true;
+      navIdx.current = typeof current?.ftgIdx === "number" ? current.ftgIdx : 0;
+      navMax.current = Math.max(navMax.current, navIdx.current);
+      window.history.replaceState({ ...(current || {}), ftgView: view, ftgIdx: navIdx.current }, "");
+    } else if (current?.ftgView !== view) {
+      navIdx.current += 1; navMax.current = navIdx.current;
+      window.history.pushState({ ftgView: view, ftgIdx: navIdx.current }, "");
+    }
+    setNavCan({ back: navIdx.current > 0 || window.history.length > 1, forward: navIdx.current < navMax.current });
+  }, [view]);
   useEffect(()=>{if(new URLSearchParams(window.location.search).get('bereich')==='kalender')setView('schedule');if(new URLSearchParams(window.location.search).get('bereich')==='kasse'||new URLSearchParams(window.location.search).get('bereich')==='finanzen')setView('billing');if(new URLSearchParams(window.location.search).get('bereich')==='auswertungen'||new URLSearchParams(window.location.search).get('bereich')==='einstellungen')setView('settings');},[]);
   const [students, setStudents] = useState<Student[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -797,7 +825,7 @@ export default function Home() {
         currentUrl.searchParams.delete("editTab");
         currentUrl.searchParams.delete("editFrom");
         window.history.replaceState(
-          null,
+          window.history.state,
           "",
           `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`,
         );
@@ -1000,7 +1028,7 @@ export default function Home() {
   return (
     <main className="core-app" data-workspace={view}>
       <aside className="core-sidebar">
-        <div className="core-brand core-brand-logo">
+        <div className="core-brand core-brand-logo core-brand-home" role="button" tabIndex={0} title="Zum Dashboard" aria-label="Zum Dashboard" onClick={() => setView("dashboard")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setView("dashboard"); } }}>
           <img src="/ftg-logo.jpg" alt="Fahrschulteam" />
           <p>Verwaltung</p>
         </div>
@@ -1085,6 +1113,10 @@ export default function Home() {
             </h1>
           </div>
           <div className="core-top-actions">
+            <div className="core-history-buttons">
+              <button type="button" className="icon-button" aria-label="Zurück" title="Zurück" disabled={!navCan.back} onClick={() => window.history.back()}><ChevronLeft size={20} /></button>
+              <button type="button" className="icon-button" aria-label="Vor" title="Vor" disabled={!navCan.forward} onClick={() => window.history.forward()}><ChevronRight size={20} /></button>
+            </div>
             <FullscreenButton />
             <button type="button" className="icon-button core-header-link" aria-label="Hilfe & Lösungen" title="Hilfe & Lösungen" aria-pressed={view === "help"} onClick={() => setView("help")}><CircleHelp size={20} /></button>
             <button type="button" className="icon-button core-header-link" aria-label="Einstellungen" title="Einstellungen" aria-pressed={view === "settings"} onClick={() => setView("settings")}><Settings size={20} /></button>

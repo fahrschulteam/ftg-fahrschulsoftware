@@ -281,3 +281,8 @@ body .office-users-mail{display:flex;align-items:center;gap:8px;margin-top:12px;
 body .office-users-note{margin:12px 0 0;font-size:13px;color:#6d747d}
 body .connected-devices-head h3 svg{vertical-align:-3px;margin-right:6px}
 body .connected-device-list article .icon-button+.icon-button,body .connected-device-list article .icon-button+button{margin-left:-6px}
+
+body .core-history-buttons{display:flex;gap:4px;margin-right:6px}
+body .core-history-buttons .icon-button:disabled{opacity:.35;cursor:default}
+body .core-brand-home{cursor:pointer}
+body .core-brand-home:focus-visible{outline:2px solid #c91f2d;outline-offset:2px}
