@@ -1006,30 +1006,35 @@ export default function Home() {
             active={view === "dashboard"}
             icon={<LayoutDashboard />}
             label="Dashboard"
+            shortLabel="Start"
             onClick={() => setView("dashboard")}
           />
           <NavButton
             active={view === "students"}
             icon={<UsersRound />}
             label="Fahrschüler"
+            shortLabel="Schüler"
             onClick={() => setView("students")}
           />
           <NavButton
             active={view === "schedule"}
             icon={<CalendarDays />}
             label="Kalender"
+            shortLabel="Kalender"
             onClick={() => setView("schedule")}
           />
           <NavButton
             active={view === "examPlanning"}
             icon={<CalendarCheck2 />}
             label="Prüfungsplanung"
+            shortLabel="Prüfungen"
             onClick={() => setView("examPlanning")}
           />
           <NavButton
             active={view === "billing"}
             icon={<Calculator />}
             label="Abrechnung & DATEV"
+            shortLabel="Finanzen"
             onClick={() => window.location.assign("/?bereich=finanzen")}
           />
         </nav>
@@ -1823,12 +1828,15 @@ function NavButton({
   active,
   icon,
   label,
+  shortLabel,
   badge,
   onClick,
 }: {
   active: boolean;
   icon: React.ReactNode;
   label: string;
+  /** Kurzer Name für die Navigationsleiste am Handy. */
+  shortLabel?: string;
   badge?: number;
   onClick: () => void;
 }) {
@@ -1841,7 +1849,8 @@ function NavButton({
       onClick={onClick}
     >
       {icon}
-      <span>{label}</span>
+      <span className="nav-label-full">{label}</span>
+      <span className="nav-label-short" aria-hidden="true">{shortLabel || label}</span>
       {Boolean(badge) && <b>{badge}</b>}
     </button>
   );
