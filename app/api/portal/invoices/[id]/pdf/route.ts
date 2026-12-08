@@ -6,12 +6,13 @@ import { invoiceDocument } from '@/lib/invoice-document';
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const previewId = new URL(request.url).searchParams.get('preview');
-  const studentId = previewId && officeRequest(request) ? previewId : await portalStudentId(request);
+  const preview = !!previewId && officeRequest(request);
+  const studentId = preview ? previewId : await portalStudentId(request);
   if (!studentId) return Response.json({ error: 'Bitte melde dich im Schülerportal an.' }, { status: 401, headers: privateHeaders });
   const { id } = await context.params;
   try {
     const db = getDb();
-    const [student] = await db.select({ id: students.id }).from(students).where(and(eq(students.id, studentId), ne(students.status, 'archiviert'))).limit(1);
+    const [student] = await db.select({ id: students.id }).from(students).where(preview ? eq(students.id, studentId) : and(eq(students.id, studentId), ne(students.status, 'archiviert'))).limit(1);
     if (!student) return Response.json({ error: 'Dieser Zugang ist nicht mehr aktiv.' }, { status: 403, headers: privateHeaders });
     // Entwürfe sieht nur das Büro (Vorschau), nie der Fahrschüler.
     const office = !!previewId && officeRequest(request);

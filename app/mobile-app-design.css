@@ -109,3 +109,6 @@ body .student-app-discounts p b{color:#166534}
 .instructor-mobile-preview-hint,.instructor-mobile-inline-message{margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.35;font-weight:600}
 .instructor-mobile-preview-hint{background:#fff7ed;border:1px solid #fdba74;color:#9a3412}
 .instructor-mobile-inline-message{background:#f0fdf4;border:1px solid #86efac;color:#166534}
+
+/* Portal-Vorschau: Hinweis bei archivierten Schülern */
+body .student-app-preview-note{margin:10px 16px 0;padding:10px 14px;background:#fff7e6;border:1px solid #f0c36d;border-left:4px solid #d97706;border-radius:8px;font-size:14px;color:#5c3b00}

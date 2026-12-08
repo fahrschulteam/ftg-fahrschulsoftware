@@ -8,10 +8,12 @@ import { readInvoiceIssuer } from '@/lib/invoice-issuer';
 export async function GET(request: Request) {
   try {
     const previewId = new URL(request.url).searchParams.get('preview');
-    const id = previewId && officeRequest(request) ? previewId : await portalStudentId(request);
+    const preview = !!previewId && officeRequest(request);
+    const id = preview ? previewId : await portalStudentId(request);
     if (!id) return Response.json({error:'Bitte öffne deinen persönlichen Einladungslink.'},{status:401,headers:privateHeaders});
     const db=getDb();
-    const [student]=await db.select().from(students).where(and(eq(students.id,id),ne(students.status,'archiviert'))).limit(1);
+    // Das Büro darf in der Vorschau auch archivierte Schüler ansehen; der Schüler selbst nicht.
+    const [student]=await db.select().from(students).where(preview?eq(students.id,id):and(eq(students.id,id),ne(students.status,'archiviert'))).limit(1);
     if (!student) return Response.json({error:'Dieser Zugang ist nicht mehr aktiv.'},{status:403,headers:privateHeaders});
     const [events,services,dates,bills,issuer]=await Promise.all([
       db.select({id:studentEvents.id,kind:studentEvents.kind,eventDate:studentEvents.eventDate,quantity:studentEvents.quantity,durationMinutes:studentEvents.durationMinutes,topic:studentEvents.topic,instructor:studentEvents.instructor,vehicle:studentEvents.vehicle,result:studentEvents.result}).from(studentEvents).where(eq(studentEvents.studentId,id)),
