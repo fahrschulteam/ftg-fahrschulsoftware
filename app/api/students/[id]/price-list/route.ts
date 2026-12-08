@@ -19,6 +19,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       await db.update(students).set({ data: JSON.stringify(data), updatedAt: now }).where(eq(students.id, id));
       return Response.json({ ok: true, signedAt });
     }
+    if (payload.action === "applicationApproved") {
+      const approvedAt = clean(payload.approvedAt, 10);
+      if (approvedAt && (!/^\d{4}-\d{2}-\d{2}$/.test(approvedAt) || approvedAt > now.slice(0, 10) || Number.isNaN(Date.parse(approvedAt)))) return Response.json({ error: "Bitte das Datum eintragen, an dem der TÜV-Antrag durch war (nicht in der Zukunft)." }, { status: 400 });
+      if (approvedAt) data.applicationApprovedAt = approvedAt; else delete data.applicationApprovedAt;
+      await db.update(students).set({ data: JSON.stringify(data), updatedAt: now }).where(eq(students.id, id));
+      return Response.json({ ok: true, approvedAt });
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveFrom) || Number.isNaN(Date.parse(effectiveFrom))) return Response.json({ error: "Bitte eine gültige Preisliste auswählen." }, { status: 400 });
     const start = contractStart(data), switchDate = clean(payload.switchDate, 10), agreedAt = clean(payload.agreedAt, 10);
     if (!start || !/^\d{4}-\d{2}-\d{2}$/.test(switchDate) || !/^\d{4}-\d{2}-\d{2}$/.test(agreedAt) || Number.isNaN(Date.parse(switchDate)) || Number.isNaN(Date.parse(agreedAt)) || agreedAt < start || agreedAt > now.slice(0, 10) || switchDate < anniversary(start) || switchDate < agreedAt || payload.agreementConfirmed !== true) return Response.json({ error: "Vertragsdatum, unterschriebene Zustimmung und Stichtag nach Ablauf der Preisgarantie prüfen." }, { status: 400 });

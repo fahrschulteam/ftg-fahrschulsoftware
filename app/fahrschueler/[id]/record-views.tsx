@@ -1,4 +1,5 @@
 "use client";
+import { CheckCircle2 } from "lucide-react";
 import SearchableSelect from '@/components/searchable-select';
 import DiscountEditor from "@/components/discount-editor";
 import { contractStart, anniversary, agreedPriceList } from "@/lib/price-change";
@@ -43,6 +44,31 @@ export function StudentContract({ student, reload }: { student: Student; reload:
     <form onSubmit={e=>{e.preventDefault();if(!busy && signedAt && signedAt!==saved)void save();}}>
       <label className="field-label">Vertrag unterschrieben am<input required className="form-control" type="date" disabled={busy} value={signedAt} onChange={e=>setSignedAt(e.target.value)}/></label>
       <button className="primary-button" disabled={busy||!signedAt||signedAt===saved}>{busy?"Speichert …":"Vertragsdatum speichern"}</button>
+    </form>{error&&<p role="alert">{error}</p>}
+  </section>;
+}
+
+export function StudentApplication({ student, reload }: { student: Student; reload: () => Promise<void> }) {
+  const saved = typeof student.data.applicationApprovedAt === "string" ? student.data.applicationApprovedAt : "";
+  const [approvedAt, setApprovedAt] = useState(saved);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function save(value: string) {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/students/"+encodeURIComponent(student.id)+"/price-list", { method:"PATCH", headers:{"content-type":"application/json"}, body: JSON.stringify({ action:"applicationApproved", approvedAt:value }) });
+      if (!response.ok) throw new Error((await response.json() as {error?:string}).error || "Datum konnte nicht gespeichert werden.");
+      setApprovedAt(value); await reload();
+    } catch (e) { setError(e instanceof Error ? e.message : "Speichern fehlgeschlagen."); }
+    finally { setBusy(false); }
+  }
+  const no = typeof student.data.applicationNo === "string" && student.data.applicationNo.trim() ? student.data.applicationNo : "";
+  return <section id="antragsverfahren" className={`student-application-panel${saved ? " is-done" : ""}`} aria-label="Antragsverfahren">
+    <div><h2>{saved ? <CheckCircle2 size={20} aria-hidden="true" /> : null}Antragsverfahren</h2><p>{saved ? `TÜV-Antrag durch seit ${date(saved)} – Schüler kann zur Prüfung vorgestellt werden.` : "TÜV-Antrag noch nicht durch – noch keine Prüfungsvorstellung möglich."}{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
+    <form onSubmit={e=>{e.preventDefault();if(!busy && approvedAt && approvedAt!==saved)void save(approvedAt);}}>
+      <label className="field-label">TÜV-Antrag durch am<input className="form-control" type="date" disabled={busy} value={approvedAt} onChange={e=>setApprovedAt(e.target.value)}/></label>
+      <button className="primary-button" disabled={busy||!approvedAt||approvedAt===saved}>{busy?"Speichert …":"Datum speichern"}</button>
+      {saved && <button type="button" className="secondary-button" disabled={busy} onClick={()=>{if(confirm("Datum für das Antragsverfahren wirklich entfernen?"))void save("");}}>Entfernen</button>}
     </form>{error&&<p role="alert">{error}</p>}
   </section>;
 }
