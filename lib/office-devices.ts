@@ -3,9 +3,10 @@
 // 2. Das Handy öffnet den Link auf der öffentlichen Adresse und bekommt ein geheimes,
 //    nur dem Server lesbares Cookie (HttpOnly). In der Datenbank liegt nur der Hash.
 // 3. Die Middleware erkennt das Cookie und behandelt das Handy wie die Büro-Person,
-//    solange deren E-Mail in FTG_ADMIN_EMAILS steht und das Gerät nicht abgemeldet wurde.
+//    solange die Person freigegeben ist (FTG_ADMIN_EMAILS oder Büro-Zugänge in der App) und das Gerät nicht abgemeldet wurde.
 import { env } from 'cloudflare:workers';
 import { hashSecret, randomSecret } from './mobile-device-auth';
+import { isAllowedOffice } from './office-allowlist';
 
 export const OFFICE_DEVICE_COOKIE = 'ftg_office_session';
 const IDLE_DAYS = 90; // ungenutzte Anmeldungen verfallen nach 90 Tagen
@@ -13,7 +14,7 @@ export const OFFICE_DEVICE_SECONDS = 365 * 86400;
 const PAIRING_MINUTES = 10;
 
 function db() { if (!env.DB) throw new Error('Datenbank ist nicht verfügbar.'); return env.DB; }
-export const allowed = (email: string) => (env.FTG_ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(email.trim().toLowerCase());
+export const allowed = (email: string) => isAllowedOffice(email);
 
 export function officeDeviceToken(request: Request) {
   const raw = request.headers.get('cookie')?.split(';').map(x => x.trim()).find(x => x.startsWith(OFFICE_DEVICE_COOKIE + '='))?.slice(OFFICE_DEVICE_COOKIE.length + 1) || '';
@@ -75,4 +76,15 @@ export async function removeOfficeDevice(id: string) {
 
 export async function removeOfficeDeviceByToken(token: string) {
   await db().prepare('DELETE FROM office_devices WHERE token_hash = ?').bind(await hashSecret(token)).run();
+}
+
+export async function removeOfficeAccess(email: string) {
+  const e = email.trim().toLowerCase();
+  await db().batch([
+    db().prepare('DELETE FROM office_users WHERE email = ?').bind(e),
+    db().prepare('DELETE FROM office_devices WHERE email = ?').bind(e),
+    db().prepare('DELETE FROM office_device_pairings WHERE email = ?').bind(e),
+    db().prepare('DELETE FROM office_passwords WHERE email = ?').bind(e),
+    db().prepare('DELETE FROM office_password_resets WHERE email = ?').bind(e),
+  ]);
 }

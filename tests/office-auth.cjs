@@ -1,6 +1,6 @@
 // Eigene Büro-Anmeldung: Passwort, Sperre nach Fehlversuchen, Anmelde-Cookie, Zurücksetzen
 const fs = require('fs'), ts = require('typescript'), assert = require('node:assert/strict'), { DatabaseSync } = require('node:sqlite');
-const sqlite = new DatabaseSync(':memory:'); sqlite.exec(fs.readFileSync('drizzle/0077_office_devices.sql', 'utf8'));
+const sqlite = new DatabaseSync(':memory:'); sqlite.exec(fs.readFileSync('drizzle/0077_office_devices.sql', 'utf8')); sqlite.exec(fs.readFileSync('drizzle/0078_office_users.sql', 'utf8'));
 const stmt = (sql) => { let args = []; const s = { bind: (...a) => { args = a; return s; }, first: async () => sqlite.prepare(sql).get(...args) ?? null, all: async () => ({ results: sqlite.prepare(sql).all(...args) }), run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }) }; return s; };
 const DB = { prepare: stmt, batch: async (list) => { for (const s of list) await s.run(); } };
 const env = { DB, FTG_ADMIN_EMAILS: 'chef@fahrschulteam.info, buero@fahrschulteam.info' };
@@ -9,7 +9,9 @@ const load = (file, deps) => { const out = ts.transpileModule(fs.readFileSync(fi
 const hashSecret = async (v) => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))).toString('hex');
 const randomSecret = () => (crypto.randomUUID() + crypto.randomUUID()).replaceAll('-', '');
 const mda = { hashSecret, randomSecret };
-const devices = load('lib/office-devices.ts', { 'cloudflare:workers': { env }, './mobile-device-auth': mda });
+const allow = load('lib/office-allowlist.ts', { 'cloudflare:workers': { env } });
+const policy = load('lib/access-policy.ts', {});
+const devices = load('lib/office-devices.ts', { 'cloudflare:workers': { env }, './mobile-device-auth': mda, './office-allowlist': allow });
 const auth = load('lib/office-auth.ts', { 'cloudflare:workers': { env }, './mobile-device-auth': mda, './office-devices': devices, './brevo-mail': { sendBrevoMail: async (m) => mails.push(m) } });
 const req = (cookie) => new Request('https://x.test/', { headers: cookie ? { cookie } : {} });
 (async () => {
@@ -33,5 +35,20 @@ const req = (cookie) => new Request('https://x.test/', { headers: cookie ? { coo
   assert.equal(await devices.officeDeviceEmail(req(`ftg_office_session=${ok.token}`)), null); // aus der Liste gestrichen → kein Zugang
   await devices.removeOfficeDeviceByToken(r.token);
   assert.equal(await devices.officeDeviceEmail(req(`ftg_office_session=${r.token}`)), null);
+  // In der App vergebener Zugang: anmelden möglich, Sperren entfernt alles sofort
+  const hdr = (e) => new Headers({ 'oai-authenticated-user-email': e });
+  assert.equal(policy.isOfficeIdentity(hdr('neu@fahrschulteam.info'), env.FTG_ADMIN_EMAILS), false);
+  sqlite.prepare("INSERT INTO office_users (email, name) VALUES ('neu@fahrschulteam.info', 'Neu')").run();
+  await allow.refreshOfficeAllowList(true);
+  assert.equal(policy.isOfficeIdentity(hdr('Neu@fahrschulteam.info'), env.FTG_ADMIN_EMAILS), true);
+  assert.equal(allow.isOwner('neu@fahrschulteam.info'), false);
+  await auth.requestPasswordReset('neu@fahrschulteam.info', 'https://x.test', { name: 'Neu', by: 'buero@fahrschulteam.info' });
+  assert.match(mails.at(-1).subject, /Einladung/); assert.match(mails.at(-1).text, /7 Tage/);
+  const inv = await auth.resetPassword(mails.at(-1).text.match(/token=([a-f0-9]{64})/)[1], 'Neu-Passwort-333', 'PC', 'ua'); assert.ok(inv.token);
+  assert.equal(await devices.officeDeviceEmail(req(`ftg_office_session=${inv.token}`)), 'neu@fahrschulteam.info');
+  await devices.removeOfficeAccess('neu@fahrschulteam.info'); await allow.refreshOfficeAllowList(true);
+  assert.equal(await devices.officeDeviceEmail(req(`ftg_office_session=${inv.token}`)), null);
+  assert.equal(policy.isOfficeIdentity(hdr('neu@fahrschulteam.info'), env.FTG_ADMIN_EMAILS), false);
+  assert.ok((await auth.login('neu@fahrschulteam.info', 'Neu-Passwort-333', 'PC', 'ua')).error);
   console.log('office-auth ok');
 })().catch(e => { console.error(e); process.exit(1); });

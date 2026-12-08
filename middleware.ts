@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import { isOfficeIdentity, isPublicPortalPath, sameOriginMutation } from './lib/access-policy';
 import { trustedIdentityHeaders } from './lib/cf-access';
 import { officeDeviceEmail } from './lib/office-devices';
+import { refreshOfficeAllowList } from './lib/office-allowlist';
 
 // AUTH_MODE=chatgpt: alte ChatGPT-Sites-Umgebung (Hosting setzt die Identität).
 // Sonst: Cloudflare Access (siehe lib/cf-access.ts). Lokale Entwicklung nutzt die Test-Anmeldung.
@@ -12,6 +13,7 @@ function trustIncomingIdentity() {
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  await refreshOfficeAllowList();
   const cfg = env as { CF_ACCESS_TEAM_DOMAIN?: string; CF_ACCESS_AUD?: string };
   const headers = await trustedIdentityHeaders(request, { teamDomain: cfg.CF_ACCESS_TEAM_DOMAIN, audience: cfg.CF_ACCESS_AUD, trustIncoming: trustIncomingIdentity() });
   const pass = () => NextResponse.next({ request: { headers } });

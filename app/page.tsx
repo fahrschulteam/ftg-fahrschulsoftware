@@ -134,6 +134,7 @@ import { AccountingJournal, FinanceOverview, DatevReadiness } from "./finance-jo
 import { ExamPlanner } from "./exam-planner";
 import DeviceManagement from "./device-management";
 import OfficeDeviceConnect from "@/components/office-device-connect";
+import OfficeUsersAdmin from "@/components/office-users-admin";
 import ReceiptAccessSettings from "./receipt-access-settings";
 import ReceiptScanningSettings from "@/components/receipt-scanning-settings";
 
@@ -4928,6 +4929,7 @@ function SettingsView({
               description="Mobile Geräte sicher mit einem Fahrlehrer verbinden und Zugriffe verwalten."
             />
             <OfficeDeviceConnect />
+            <OfficeUsersAdmin />
             <ReceiptAccessSettings />
             <DeviceManagement staff={staff} afterSave={afterSave} />
           </div>

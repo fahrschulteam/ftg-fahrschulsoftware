@@ -1,12 +1,12 @@
 // Eigene Büro-Anmeldung: E-Mail + Passwort (PBKDF2-SHA-256), danach Anmelde-Cookie
-// über lib/office-devices.ts. Nur E-Mails aus FTG_ADMIN_EMAILS können sich anmelden.
+// über lib/office-devices.ts. Nur freigegebene Büro-Personen (FTG_ADMIN_EMAILS oder Büro-Zugänge in der App) können sich anmelden.
 import { env } from 'cloudflare:workers';
 import { hashSecret, randomSecret } from './mobile-device-auth';
 import { allowed, createOfficeSession } from './office-devices';
 import { sendBrevoMail } from './brevo-mail';
 
 const ITERATIONS = 100_000; // Höchstwert, den Cloudflare Workers für PBKDF2 zulässt
-const MAX_FAILURES = 5, LOCK_MINUTES = 15, RESET_MINUTES = 60;
+const MAX_FAILURES = 5, LOCK_MINUTES = 15, RESET_MINUTES = 60, INVITE_MINUTES = 7 * 24 * 60;
 export const MIN_PASSWORD = 10;
 function db() { if (!env.DB) throw new Error('Datenbank ist nicht verfügbar.'); return env.DB; }
 const norm = (e: string) => String(e || '').trim().toLowerCase();
@@ -54,14 +54,20 @@ export async function login(emailRaw: string, password: string, deviceName: stri
 }
 
 /** Schickt einen Link zum Festlegen des Passworts – nur an freigegebene Büro-Adressen. Antwortet nach außen immer gleich. */
-export async function requestPasswordReset(emailRaw: string, origin: string) {
+export async function requestPasswordReset(emailRaw: string, origin: string, invite?: { name?: string; by?: string }) {
   const email = norm(emailRaw); if (!allowed(email)) return;
+  const minutes = invite ? INVITE_MINUTES : RESET_MINUTES;
   const token = randomSecret(), now = new Date();
   await db().batch([
     db().prepare("DELETE FROM office_password_resets WHERE email = ? AND used_at = ''").bind(email),
-    db().prepare('INSERT INTO office_password_resets (id, email, token_hash, expires_at) VALUES (?, ?, ?, ?)').bind(crypto.randomUUID(), email, await hashSecret(token), new Date(now.getTime() + RESET_MINUTES * 60_000).toISOString()),
+    db().prepare('INSERT INTO office_password_resets (id, email, token_hash, expires_at) VALUES (?, ?, ?, ?)').bind(crypto.randomUUID(), email, await hashSecret(token), new Date(now.getTime() + minutes * 60_000).toISOString()),
   ]);
   const link = `${origin}/passwort-setzen?token=${token}`;
+  if (invite) {
+    await sendBrevoMail({ toEmail: email, toName: invite.name || email, subject: 'Einladung zur Schülerverwaltung', tags: ['verwaltung-einladung'],
+      text: `Hallo${invite.name ? ' ' + invite.name : ''},\n\nSie haben einen Zugang zur Schülerverwaltung des Fahrschulteams bekommen${invite.by ? ' (freigegeben von ' + invite.by + ')' : ''}.\n\nÜber diesen Link legen Sie Ihr Passwort fest und sind danach direkt angemeldet (gültig 7 Tage, nur einmal):\n\n${link}\n\nSpäter melden Sie sich hier an: ${origin}/anmelden\n\nFahrschulteam` });
+    return;
+  }
   await sendBrevoMail({ toEmail: email, toName: email, subject: 'Passwort für die Schülerverwaltung festlegen', tags: ['verwaltung-login'],
     text: `Hallo,\n\nüber diesen Link legen Sie Ihr Passwort für die Schülerverwaltung fest (gültig ${RESET_MINUTES} Minuten, nur einmal):\n\n${link}\n\nWenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren.\n\nFahrschulteam` });
 }
