@@ -305,6 +305,9 @@ body .record-phase-body small{font-size:12.5px;color:#6b7280;white-space:nowrap;
 body .record-phase.is-done .record-phase-step{background:#15803d;color:#fff}
 body .record-phase.is-done .record-phase-body strong svg{color:#15803d}
 body .record-phase.is-active .record-phase-step{background:#b51c30;color:#fff}
+/* Ohne Nummern: offen = grauer Ring, in Arbeit = roter Punkt, erledigt = grüner Haken */
+body .record-phase.is-open .record-phase-step{background:#fff;border:2px solid #d1d5db}
+body .record-phase.is-active .record-phase-step::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
 body .record-phase.is-active{box-shadow:inset 0 -3px 0 #b51c30}
 body .record-phase.is-active .record-phase-body strong svg{color:#b51c30}
 @media(max-width:900px){body .record-phases{grid-template-columns:repeat(2,minmax(0,1fr))}body .record-phase:nth-child(2){border-right:0}body .record-phase:nth-child(-n+2){border-bottom:1px solid #eef0f3}}

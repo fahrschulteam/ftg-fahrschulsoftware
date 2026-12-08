@@ -30,8 +30,8 @@ export default function RecordPhases({ data, events, services, onJump }: { data:
     { key: "pruefung", tab: "exams", title: "Prüfung", icon: <CheckCircle2 size={18} />, state: p === "bestanden" ? "done" : t || p ? "active" : "open", text: `Theorie ${resultText(t)} · Praxis ${resultText(p)}` },
   ];
   return <nav className="record-phases" aria-label="Ausbildungsablauf">
-    {phases.map((ph, i) => <a key={ph.key} href={`#${ph.anchor || "phase-" + ph.key}`} className={`record-phase is-${ph.state}`} onClick={() => onJump(ph.tab)}>
-      <span className="record-phase-step">{ph.state === "done" ? "✓" : i + 1}</span>
+    {phases.map((ph) => <a key={ph.key} href={`#${ph.anchor || "phase-" + ph.key}`} className={`record-phase is-${ph.state}`} onClick={() => onJump(ph.tab)}>
+      <span className="record-phase-step" aria-label={ph.state === "done" ? "erledigt" : ph.state === "active" ? "in Arbeit" : "offen"}>{ph.state === "done" ? "✓" : null}</span>
       <span className="record-phase-body"><strong>{ph.icon}{ph.title}</strong><small>{ph.text}</small></span>
     </a>)}
   </nav>;
