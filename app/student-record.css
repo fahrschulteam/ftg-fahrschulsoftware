@@ -480,3 +480,6 @@ body .student-record-page .student-profile-title h1.student-profile-name .core-s
 body .student-record-page .student-profile-actions .student-icon-action { width:40px; height:40px; padding:0; display:inline-grid; place-items:center; }
 body .student-record-page .student-profile-actions .student-icon-action svg { margin:0; }
 body .student-record-page .student-detail-top .student-detail-brand { margin-inline-start:auto; }
+
+/* Fehlende Preisliste: direkter Link zur Sammelzuordnung */
+body .class-training-table .price-missing-link{color:#b51c30;font-weight:600;text-decoration:underline;text-underline-offset:2px}
