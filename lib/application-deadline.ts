@@ -1,0 +1,41 @@
+// TÜV-Frist: Der Antrag (Prüfauftrag) gilt ein Jahr ab Antragsabgabe.
+// Das Büro trägt je Klasse das Datum der Antragsabgabe ein, der Fristablauf wird daraus berechnet.
+import {classData,studentClasses,type ClassStudent} from './class-training';
+
+const isoDay = /^\d{4}-\d{2}-\d{2}$/;
+export const validDay = (value: unknown): value is string => typeof value === 'string' && isoDay.test(value) && Number.isFinite(Date.parse(value + 'T12:00:00Z'));
+
+/** Gleicher Kalendertag ein Jahr später (29.02. → 28.02.). */
+export function shiftYears(day: string, years: number) {
+  const [y, m, d] = day.split('-').map(Number);
+  const last = new Date(Date.UTC(y + years, m, 0)).getUTCDate();
+  return `${y + years}-${String(m).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+export const deadlineFromSubmission = (submittedAt: string) => validDay(submittedAt) ? shiftYears(submittedAt, 1) : '';
+export const submissionFromDeadline = (deadline: string) => validDay(deadline) ? shiftYears(deadline, -1) : '';
+
+export type DeadlineState = 'expired' | 'soon' | 'running';
+export type ClassDeadline = { licenseClass: string; submittedAt: string; deadline: string; state: DeadlineState; daysLeft: number; completed: boolean };
+
+/** Warnung 8 Wochen vor Fristablauf. */
+export const DEADLINE_WARNING_DAYS = 56;
+
+export function classDeadlines(student: ClassStudent, today: string): ClassDeadline[] {
+  const fallback = validDay(student.data.applicationApprovedAt) ? student.data.applicationApprovedAt : '';
+  return studentClasses(student).map(licenseClass => {
+    const d = classData(student, licenseClass);
+    const submittedAt = validDay(d.applicationSubmittedAt) ? d.applicationSubmittedAt : fallback;
+    const deadline = deadlineFromSubmission(submittedAt);
+    const daysLeft = deadline ? Math.round((Date.parse(deadline + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000) : 0;
+    const state: DeadlineState = !deadline ? 'running' : daysLeft < 0 ? 'expired' : daysLeft <= DEADLINE_WARNING_DAYS ? 'soon' : 'running';
+    return { licenseClass, submittedAt, deadline, state, daysLeft, completed: d.completed === 'yes' };
+  });
+}
+
+/** Für die Kopfzeile: die nächste noch laufende Frist einer offenen Ausbildung, sonst die zuletzt abgelaufene. */
+export function headlineDeadline(list: ClassDeadline[]) {
+  const open = list.filter(item => item.deadline && !item.completed);
+  const running = open.filter(item => item.state !== 'expired').sort((a, b) => a.deadline.localeCompare(b.deadline));
+  if (running.length) return running[0];
+  return open.sort((a, b) => b.deadline.localeCompare(a.deadline))[0] || null;
+}

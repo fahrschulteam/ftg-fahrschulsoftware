@@ -6003,6 +6003,7 @@ function ImportCenter({
         className="import-section-heading"
       />
       <FullExportImport afterSave={afterSave} />
+      <section className="core-card import-center"><p><strong>TÜV-Fristabläufe aus Fahrschuloffice</strong> – Liste „Ausbildungsstände“ als CSV übernehmen; daraus wird je Klasse die Antragsabgabe berechnet. <a className="secondary-button" href="/einstellungen/fristablauf">Fristabläufe übernehmen</a></p></section>
       <section className="core-card import-center">
         {!headers.length ? (
           <label className="import-drop">

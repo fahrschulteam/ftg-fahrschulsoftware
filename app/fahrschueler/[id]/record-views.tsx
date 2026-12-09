@@ -1,5 +1,6 @@
 "use client";
 import { CheckCircle2 } from "lucide-react";
+import { classDeadlines, deadlineFromSubmission, headlineDeadline, type ClassDeadline } from "@/lib/application-deadline";
 import SearchableSelect from '@/components/searchable-select';
 import DiscountEditor from "@/components/discount-editor";
 import { contractStart, anniversary, agreedPriceList } from "@/lib/price-change";
@@ -49,27 +50,37 @@ export function StudentContract({ student, reload }: { student: Student; reload:
 }
 
 export function StudentApplication({ student, reload }: { student: Student; reload: () => Promise<void> }) {
-  const saved = typeof student.data.applicationApprovedAt === "string" ? student.data.applicationApprovedAt : "";
-  const [approvedAt, setApprovedAt] = useState(saved);
-  const [busy, setBusy] = useState(false);
+  // Je Klasse: Datum der Antragsabgabe eintragen – der Fristablauf (TÜV, 1 Jahr) wird automatisch berechnet.
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const list = classDeadlines(student, today);
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(list.map(item => [item.licenseClass, item.submittedAt])));
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  async function save(value: string) {
-    setBusy(true); setError("");
+  async function save(licenseClass: string, value: string) {
+    setBusy(licenseClass); setError("");
     try {
-      const response = await fetch("/api/students/"+encodeURIComponent(student.id)+"/price-list", { method:"PATCH", headers:{"content-type":"application/json"}, body: JSON.stringify({ action:"applicationApproved", approvedAt:value }) });
+      const response = await fetch("/api/students/"+encodeURIComponent(student.id)+"/class-training", { method:"PUT", headers:{"content-type":"application/json"}, body: JSON.stringify({ licenseClass, fields: { applicationSubmittedAt: value } }) });
       if (!response.ok) throw new Error((await response.json() as {error?:string}).error || "Datum konnte nicht gespeichert werden.");
-      setApprovedAt(value); await reload();
+      setValues(v => ({ ...v, [licenseClass]: value })); await reload();
     } catch (e) { setError(e instanceof Error ? e.message : "Speichern fehlgeschlagen."); }
-    finally { setBusy(false); }
+    finally { setBusy(""); }
   }
+  const head = headlineDeadline(list);
   const no = typeof student.data.applicationNo === "string" && student.data.applicationNo.trim() ? student.data.applicationNo : "";
-  return <section className={`student-application-panel${saved ? " is-done" : ""}`} aria-label="Status Antragsverfahren">
-    <div><p className="student-application-status">{saved ? <CheckCircle2 size={20} aria-hidden="true" /> : null}{saved ? "TÜV-Antrag durch" : "TÜV-Antrag offen"}</p><p>{saved ? `TÜV-Antrag durch seit ${date(saved)} – Schüler kann zur Prüfung vorgestellt werden.` : "TÜV-Antrag noch nicht durch – noch keine Prüfungsvorstellung möglich."}{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
-    <form onSubmit={e=>{e.preventDefault();if(!busy && approvedAt && approvedAt!==saved)void save(approvedAt);}}>
-      <label className="field-label">TÜV-Antrag durch am<input className="form-control" type="date" disabled={busy} value={approvedAt} onChange={e=>setApprovedAt(e.target.value)}/></label>
-      <button className="primary-button" disabled={busy||!approvedAt||approvedAt===saved}>{busy?"Speichert …":"Datum speichern"}</button>
-      {saved && <button type="button" className="secondary-button" disabled={busy} onClick={()=>{if(confirm("Datum für das Antragsverfahren wirklich entfernen?"))void save("");}}>Entfernen</button>}
-    </form>{error&&<p role="alert">{error}</p>}
+  const stateText = (item: ClassDeadline) => !item.deadline ? "Noch keine Antragsabgabe eingetragen" : item.completed ? `Ausbildung abgeschlossen · Frist war ${date(item.deadline)}` : item.state === "expired" ? `Frist abgelaufen seit ${date(item.deadline)}` : item.state === "soon" ? `Noch ${item.daysLeft} Tage – Frist läuft am ${date(item.deadline)} ab` : `Frist läuft bis ${date(item.deadline)}`;
+  return <section className={`student-application-panel${head ? " is-done" : ""}${head?.state === "expired" ? " is-expired" : head?.state === "soon" ? " is-soon" : ""}`} aria-label="Status Antragsverfahren">
+    <div><p className="student-application-status">{head ? <CheckCircle2 size={20} aria-hidden="true" /> : null}{head ? `Fristablauf ${date(head.deadline)}` : "Antrag noch nicht abgegeben"}</p><p>Der Antrag gilt beim TÜV ein Jahr ab Abgabe. Bitte je Klasse das Datum der Antragsabgabe eintragen – der Fristablauf wird automatisch berechnet.{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
+    <div className="application-deadline-list">{list.map(item => {
+      const value = values[item.licenseClass] ?? "";
+      const preview = deadlineFromSubmission(value);
+      return <form key={item.licenseClass} className={`application-deadline-row is-${item.completed ? "completed" : !item.deadline ? "empty" : item.state}`} onSubmit={e=>{e.preventDefault();if(!busy && value && value!==item.submittedAt)void save(item.licenseClass, value);}}>
+        <strong className="application-deadline-class">Klasse {item.licenseClass}</strong>
+        <label className="field-label">Antrag abgegeben am<input className="form-control" type="date" max={today} disabled={!!busy} value={value} onChange={e=>setValues(v=>({ ...v, [item.licenseClass]: e.target.value }))}/></label>
+        <div className="application-deadline-result"><span>Fristablauf</span><b>{preview ? date(preview) : "–"}</b><small>{value === item.submittedAt ? stateText(item) : value ? "Noch nicht gespeichert" : ""}</small></div>
+        <button className="primary-button" disabled={!!busy||!value||value===item.submittedAt}>{busy===item.licenseClass?"Speichert …":"Speichern"}</button>
+      </form>;
+    })}</div>
+    {error&&<p role="alert">{error}</p>}
   </section>;
 }
 

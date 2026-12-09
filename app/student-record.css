@@ -483,3 +483,30 @@ body .student-record-page .student-detail-top .student-detail-brand { margin-inl
 
 /* Fehlende Preisliste: direkter Link zur Sammelzuordnung */
 body .class-training-table .price-missing-link{color:#b51c30;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+/* Antragsverfahren: Antragsabgabe je Klasse, Fristablauf (TÜV, 1 Jahr) automatisch berechnet */
+body .student-application-panel{flex-direction:column;align-items:stretch}
+body .student-application-panel.is-soon{border-color:#f5d58a;background:#fffaeb}
+body .student-application-panel.is-expired{border-color:#f3b4bd;background:#fdf2f3}
+body .student-application-panel.is-soon .student-application-status svg{color:#b45309}
+body .student-application-panel.is-expired .student-application-status svg{color:#b51c30}
+body .application-deadline-list{display:grid;gap:8px}
+body .student-application-panel form.application-deadline-row{display:grid;grid-template-columns:110px minmax(170px,220px) minmax(200px,1fr) auto;align-items:end;gap:12px;padding:10px 12px;background:#fff;border:1px solid #e5e7eb;border-left:4px solid #15803d;border-radius:10px}
+body .student-application-panel form.application-deadline-row.is-empty{border-left-color:#d1d5db}
+body .student-application-panel form.application-deadline-row.is-soon{border-left-color:#d97706}
+body .student-application-panel form.application-deadline-row.is-expired{border-left-color:#b51c30}
+body .student-application-panel form.application-deadline-row.is-completed{border-left-color:#9ca3af;opacity:.85}
+body .application-deadline-class{align-self:center;font-size:14px;color:#1f2937}
+body .application-deadline-row .field-label{margin:0}
+body .application-deadline-result{display:grid;gap:2px;align-self:center}
+body .application-deadline-result span{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6b7280}
+body .application-deadline-result b{font-size:16px;color:#1f2937}
+body .application-deadline-row.is-expired .application-deadline-result b{color:#b51c30}
+body .application-deadline-row.is-soon .application-deadline-result b{color:#b45309}
+body .application-deadline-result small{font-size:12px;color:#6b7280}
+body .application-deadline-row button{min-height:40px}
+@media(max-width:760px){body .student-application-panel form.application-deadline-row{grid-template-columns:1fr 1fr}body .application-deadline-row button{grid-column:1/-1}}
+/* Kopfzeile: Fristablauf hervorheben */
+body .record-phase.is-deadline-soon small{color:#b45309;font-weight:700}
+body .record-phase.is-deadline-expired small{color:#b51c30;font-weight:700}
+body .record-phase.is-deadline-expired .record-phase-step{background:#b51c30;color:#fff}
