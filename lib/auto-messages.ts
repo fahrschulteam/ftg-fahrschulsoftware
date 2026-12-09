@@ -6,7 +6,9 @@
 // 2) Doppelklassen: Die erste Klasse ist praktisch bestanden, eine weitere Klasse wurde
 //    praktisch noch nicht begonnen. Liste für das Büro und – nach einem Monat –
 //    einmalige Nachricht (E-Mail und SMS) an den Fahrschüler mit Bitte um Rückmeldung.
+// 3) Fristablauf: 3 Monate vor Ablauf der TÜV-Frist einmalig eine E-Mail an den Fahrschüler.
 import { studentClasses, eventClass as classOfEvent, classData, type ClassStudent } from './class-training';
+import { classDeadlines } from './application-deadline';
 // eventClass braucht nur id/licenseClass; Menge und Dauer sind hier ohne Belang.
 const eventClass = (e: AmEvent, s: ClassStudent) => classOfEvent({ ...e, quantity: 1, durationMinutes: 0 }, s);
 
@@ -17,12 +19,12 @@ export const FOLLOW_UP_AFTER_DAYS = 30;
 // erscheinen aber weiter in der Liste.
 export const FOLLOW_UP_MAX_DAYS = 120;
 
-export type AutoMessageSettings = { instructorDigest: boolean; doubleClassFollowUp: boolean; examRequestPush: boolean };
-export const autoMessageDefaults: AutoMessageSettings = { instructorDigest: false, doubleClassFollowUp: false, examRequestPush: false };
+export type AutoMessageSettings = { instructorDigest: boolean; doubleClassFollowUp: boolean; examRequestPush: boolean; deadlineReminder: boolean };
+export const autoMessageDefaults: AutoMessageSettings = { instructorDigest: false, doubleClassFollowUp: false, examRequestPush: false, deadlineReminder: false };
 export function parseAutoMessageSettings(value: string | undefined | null): AutoMessageSettings {
   try {
     const raw = JSON.parse(value || '{}') as Record<string, unknown>;
-    return { instructorDigest: raw.instructorDigest === true, doubleClassFollowUp: raw.doubleClassFollowUp === true, examRequestPush: raw.examRequestPush === true };
+    return { instructorDigest: raw.instructorDigest === true, doubleClassFollowUp: raw.doubleClassFollowUp === true, examRequestPush: raw.examRequestPush === true, deadlineReminder: raw.deadlineReminder === true };
   } catch { return { ...autoMessageDefaults }; }
 }
 
@@ -158,4 +160,36 @@ export function followUpTexts(c: DoubleClassCase) {
 // Klasse der Ereignisse aus den Kalenderterminen übernehmen (wie in der Schülerakte).
 export function withAppointmentClasses<T extends { appointmentId?: string | null; licenseClass?: string }>(events: T[], classByAppointment: Map<string, string>): T[] {
   return events.map(e => e.licenseClass || !e.appointmentId ? e : { ...e, licenseClass: classByAppointment.get(e.appointmentId) || '' });
+}
+
+// 3) Fristablauf-Erinnerung: 3 Monate vor Ablauf der TÜV-Frist (Antrag bzw. bestandene Theorie + 1 Jahr),
+//    solange die Klasse noch nicht praktisch bestanden/abgeschlossen und die Frist noch nicht abgelaufen ist.
+export const DEADLINE_REMINDER_MONTHS = 3;
+export const deadlineReminderOn = (deadline: string) => {
+  const [y, m, d] = deadline.split('-').map(Number), month = m - DEADLINE_REMINDER_MONTHS, year = y + Math.floor((month - 1) / 12), mm = ((month - 1) % 12 + 12) % 12 + 1;
+  const last = new Date(Date.UTC(year, mm, 0)).getUTCDate();
+  return `${year}-${String(mm).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+};
+export type DeadlineReminderCase = { student: AmStudent; deadline: string; classes: string[]; theoryPassed: boolean; daysLeft: number };
+export function deadlineReminderCases(students: AmStudent[], events: AmEvent[], today: string): DeadlineReminderCase[] {
+  const byStudent = group(events), rows: DeadlineReminderCase[] = [];
+  for (const s of students) {
+    if (s.status === 'archiviert') continue;
+    const own = byStudent.get(s.id) || [], student = { licenseClass: s.licenseClass, data: parseData(s.data) }, done = classState(s, own).done;
+    const due = classDeadlines(student, today, own).filter(c => c.deadline && !c.completed && !done.has(c.licenseClass) && c.state !== 'expired' && deadlineReminderOn(c.deadline) <= today);
+    const byDeadline = new Map<string, typeof due>();
+    for (const c of due) byDeadline.set(c.deadline, [...(byDeadline.get(c.deadline) || []), c]);
+    for (const [deadline, list] of byDeadline) rows.push({ student: s, deadline, classes: list.map(c => c.licenseClass), theoryPassed: list.every(c => c.basis === 'theorie'), daysLeft: daysBetween(today, deadline) });
+  }
+  return rows.sort((a, b) => a.deadline.localeCompare(b.deadline));
+}
+export const deadlineReminderKey = (studentId: string, deadline: string) => `auto:frist:${studentId}:${deadline}`;
+export function deadlineReminderMail(c: DeadlineReminderCase) {
+  const cls = c.classes.length > 1 ? `die Klassen ${c.classes.join(' und ')}` : `die Klasse ${c.classes[0]}`;
+  const subject = `Wichtig: Ihre Prüfungsfrist endet am ${deDate(c.deadline)}`;
+  const what = c.theoryPassed
+    ? `Ihre bestandene Theorieprüfung für ${cls} ist nur noch bis zum ${deDate(c.deadline)} gültig. Bis zu diesem Tag muss die praktische Prüfung bestanden sein. Danach verfällt die Theorieprüfung und muss wiederholt werden.`
+    : `Ihr Antrag für ${cls} ist beim TÜV nur noch bis zum ${deDate(c.deadline)} gültig. Bis zu diesem Tag müssen Sie die Prüfungen bestanden haben. Danach muss der Antrag neu gestellt werden – das kostet Zeit und zusätzliche Gebühren.`;
+  const text = `Guten Tag ${c.student.firstName} ${c.student.lastName},\n\n${what}\n\nBitte melden Sie sich bei Ihrem Fahrlehrer oder bei uns im Büro, damit wir Ihre Fahrstunden und Prüfungen rechtzeitig planen können.\n\nTelefon: 0591 51403\nE-Mail: lingen@fahrschulteam.info\n\nMit freundlichen Grüßen\nIhr Fahrschulteam`;
+  return { subject, text };
 }

@@ -4679,8 +4679,8 @@ function OutputSettings({ afterSave }: { afterSave: (text: string) => Promise<vo
 }
 
 function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promise<void> }) {
-  type Settings = { instructorDigest: boolean; doubleClassFollowUp: boolean; examRequestPush: boolean };
-  type Preview = { today: string; digests: { staff: string; muted: boolean; students: number }[]; followUps: { student: string; studentNo: string; passedClass: string; openClasses: string[]; days: number; email: boolean; sms: boolean }[]; doubleClassCases: number };
+  type Settings = { instructorDigest: boolean; doubleClassFollowUp: boolean; examRequestPush: boolean; deadlineReminder: boolean };
+  type Preview = { today: string; digests: { staff: string; muted: boolean; students: number }[]; followUps: { student: string; studentNo: string; passedClass: string; openClasses: string[]; days: number; email: boolean; sms: boolean }[]; doubleClassCases: number; deadlineReminders?: { student: string; studentNo: string; classes: string[]; deadline: string; daysLeft: number; email: boolean }[] };
   const [settings, setSettings] = useState<Settings | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState("");
@@ -4703,6 +4703,7 @@ function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promi
     { key: "instructorDigest", title: "Wochenhinweis an die Fahrlehrer", when: "Jeden Montag früh eine E-Mail je Fahrlehrer.", info: "Listet Fahrschüler, deren letzte Fahrstunde mindestens 14 Tage zurückliegt und die keine geplante Fahrstunde haben – mit Handynummer. Mit bestandener Praxisprüfung oder „Ausbildung abgeschlossen“ endet der Hinweis. Jeder Fahrlehrer kann ihn in seiner App unter Voreinstellungen für sich abschalten." },
     { key: "examRequestPush", title: "Montags: Push-Erinnerung Prüfungsanforderung", when: "Jeden Montag um 9:00 Uhr auf den Handys aller Fahrlehrer.", info: "„Denk bitte an deine Prüfungsanforderung für in 2 Wochen“ mit Kalenderwoche und Datum. Kommt nur auf Handys an, auf denen der Fahrlehrer in der Fahrlehrer-App unter Voreinstellungen die Benachrichtigungen eingeschaltet hat." },
     { key: "doubleClassFollowUp", title: "Doppelklassen: Nachricht an den Fahrschüler", when: "Einmalig 30 Tage nach der bestandenen Praxisprüfung der ersten Klasse.", info: "E-Mail und SMS mit Glückwunsch und der Bitte um kurze Rückmeldung, wann die weitere Klasse starten soll. Nur wenn diese Klasse noch keine Fahrstunde hat. Fälle, deren Prüfung länger als 120 Tage zurückliegt, werden nicht mehr angeschrieben. Die Liste dazu: Auswertungen → Doppelklassen." },
+    { key: "deadlineReminder", title: "Fristablauf: E-Mail an den Fahrschüler", when: "Einmalig 3 Monate vor Ablauf der TÜV-Frist.", info: "Die Frist ist 1 Jahr ab Antragsabgabe bzw. 1 Jahr ab bestandener Theorieprüfung. Die E-Mail erklärt in einfachen Worten, bis wann die Prüfung bestanden sein muss, und bittet um Kontakt mit Fahrlehrer oder Büro. Nicht bei abgelaufener Frist, bestandener Praxisprüfung oder abgeschlossener Ausbildung." },
   ];
   return <div className="core-content output-settings">
     <SettingsSectionHead icon={<Bell size={20} />} eyebrow="Kommunikation" title="Automatische Nachrichten" description="Diese Nachrichten gehen ohne Knopfdruck raus, sobald sie eingeschaltet sind. Ein Klick auf den Schalter wird sofort gespeichert. Jeder Versand steht im Kommunikationsverlauf des Schülers." />
@@ -4716,6 +4717,8 @@ function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promi
       <h3 style={{ marginTop: 14 }}>Doppelklassen-Nachricht</h3>
       <p className="record-note">{preview.doubleClassCases} Fahrschüler in der Doppelklassen-Liste, davon {preview.followUps.length} jetzt fällig für die Nachricht.</p>
       {preview.followUps.length > 0 && <ul>{preview.followUps.slice(0, 30).map((f) => <li key={f.studentNo}>{f.student} ({f.studentNo}): {f.passedClass} bestanden vor {f.days} Tagen, offen {f.openClasses.join(", ")} · {[f.email ? "E-Mail" : "", f.sms ? "SMS" : ""].filter(Boolean).join(" + ") || "keine Kontaktdaten"}</li>)}</ul>}
+      <h3 style={{ marginTop: 14 }}>Fristablauf-E-Mail</h3>
+      {preview.deadlineReminders?.length ? <><p className="record-note">{preview.deadlineReminders.length} Fahrschüler jetzt fällig (Fristablauf in höchstens 3 Monaten), davon {preview.deadlineReminders.filter((d) => !d.email).length} ohne E-Mail-Adresse.</p><ul>{preview.deadlineReminders.slice(0, 30).map((d) => <li key={d.studentNo + d.deadline}>{d.student} ({d.studentNo}): Klasse {d.classes.join(", ")} · Fristablauf {new Date(d.deadline + "T12:00:00").toLocaleDateString("de-DE")} (noch {d.daysLeft} Tage){d.email ? "" : " · keine E-Mail-Adresse"}</li>)}</ul></> : <p className="record-note">Zurzeit kein Fahrschüler betroffen.</p>}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}><button type="button" className="secondary-button" onClick={() => void load()}>Probelauf aktualisieren</button><a className="secondary-button" href="/auswertungen/listen?kind=doubleclass">Doppelklassen-Liste öffnen</a></div>
     </section>}
   </div>;

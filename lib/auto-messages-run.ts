@@ -9,7 +9,7 @@ import { sendBrevoMail } from './brevo-mail';
 import { submitBrevoSms } from './brevo-sms';
 import { smsPhone } from './appointment-sms-format';
 import {
-  berlinToday, berlinWeekday, digestMail, doubleClassCases, followUpDue, followUpTexts, inactiveByInstructor,
+  berlinToday, berlinWeekday, deadlineReminderCases, deadlineReminderKey, deadlineReminderMail, digestMail, doubleClassCases, followUpDue, followUpTexts, inactiveByInstructor,
   parseAutoMessageSettings, parseData, withAppointmentClasses, type AutoMessageSettings,
 } from './auto-messages';
 
@@ -48,20 +48,22 @@ export async function previewAutoMessages(now = new Date()) {
   const db = getDb();
   const claims = await db.select().from(appSettings).where(like(appSettings.key, 'auto:followup:%'));
   const sent = new Set(claims.map(c => c.key));
+  const deadlineSent = new Set((await db.select().from(appSettings).where(like(appSettings.key, 'auto:frist:%'))).map(c => c.key));
   return {
     today,
     digests: digests.map(d => ({ staff: `${d.staff.firstName} ${d.staff.lastName}`, muted: digestOff.has(d.staff.id), students: d.students.length })),
     followUps: cases.filter(followUpDue).filter(c => !sent.has(followUpKey(c.student.id, c.passedDate))).map(c => ({ student: `${c.student.lastName}, ${c.student.firstName}`, studentNo: c.student.studentNo, passedClass: c.passedClass, openClasses: c.openClasses, days: c.days, email: Boolean(c.student.email), sms: Boolean(smsPhone(c.student.phone)) })),
     doubleClassCases: cases.length,
+    deadlineReminders: deadlineReminderCases(ss, es, today).filter(c => !deadlineSent.has(deadlineReminderKey(c.student.id, c.deadline))).map(c => ({ student: `${c.student.lastName}, ${c.student.firstName}`, studentNo: c.student.studentNo, classes: c.classes, deadline: c.deadline, daysLeft: c.daysLeft, email: Boolean(c.student.email.trim()) })),
   };
 }
 
 export const followUpKey = (studentId: string, passedDate: string) => `auto:followup:${studentId}:${passedDate}`;
 
 type Outcome = { status: string; providerMessageId: string };
-async function logged(studentId: string, channel: 'email' | 'sms', recipient: string, subject: string, body: string, send: () => Promise<Outcome>) {
+async function logged(studentId: string, channel: 'email' | 'sms', recipient: string, subject: string, body: string, send: () => Promise<Outcome>, related = 'auto:doppelklasse') {
   const db = getDb(), id = crypto.randomUUID(), stamp = new Date().toISOString();
-  await db.insert(communicationMessages).values({ id, studentId, channel, direction: 'ausgehend', recipient, subject, body, status: 'unklar', relatedContractId: 'auto:doppelklasse', createdAt: stamp, updatedAt: stamp });
+  await db.insert(communicationMessages).values({ id, studentId, channel, direction: 'ausgehend', recipient, subject, body, status: 'unklar', relatedContractId: related, createdAt: stamp, updatedAt: stamp });
   let outcome: Outcome = { status: 'unklar', providerMessageId: '' };
   try { outcome = await send(); } catch { /* unklarer Versand: nicht wiederholen */ }
   await db.update(communicationMessages).set({ status: outcome.status, providerMessageId: outcome.providerMessageId, sentAt: outcome.status === 'versendet' ? stamp : '', updatedAt: new Date().toISOString() }).where(eq(communicationMessages.id, id));
@@ -71,8 +73,8 @@ async function logged(studentId: string, channel: 'email' | 'sms', recipient: st
 export async function runAutoMessages({ now = new Date() }: { now?: Date } = {}) {
   const settings = await loadAutoMessageSettings();
   const today = berlinToday(now);
-  const report = { today, settings, digestsSent: 0, digestsSkipped: 0, followUpsSent: 0, followUpsSkipped: 0, alreadyProcessed: 0, failed: 0 };
-  if (!settings.instructorDigest && !settings.doubleClassFollowUp) return report;
+  const report = { today, settings, digestsSent: 0, digestsSkipped: 0, followUpsSent: 0, followUpsSkipped: 0, deadlineRemindersSent: 0, deadlineRemindersSkipped: 0, alreadyProcessed: 0, failed: 0 };
+  if (!settings.instructorDigest && !settings.doubleClassFollowUp && !settings.deadlineReminder) return report;
   const db = getDb();
   const { ss, es, as, staff, assigned, digestOff } = await loadData();
   let budget = MAX_PER_RUN;
@@ -116,6 +118,24 @@ export async function runAutoMessages({ now = new Date() }: { now?: Date } = {})
       });
       await db.update(appSettings).set({ value: JSON.stringify({ status: 'erledigt', sentOn: today, ...results }), updatedAt: new Date().toISOString() }).where(eq(appSettings.key, key));
       if (Object.values(results).includes('versendet')) report.followUpsSent++; else report.failed++;
+    }
+  }
+  // 3) Fristablauf: einmalig 3 Monate vor Ablauf der TÜV-Frist eine E-Mail an den Fahrschüler.
+  if (settings.deadlineReminder) {
+    for (const c of deadlineReminderCases(ss, es, today)) {
+      const s = c.student, email = s.email.trim();
+      if (!email) { report.deadlineRemindersSkipped++; continue; }
+      if (budget-- <= 0) break;
+      const key = deadlineReminderKey(s.id, c.deadline), stamp = new Date().toISOString();
+      const claimed = await db.insert(appSettings).values({ key, value: JSON.stringify({ status: 'sending' }), updatedAt: stamp }).onConflictDoNothing().returning({ key: appSettings.key });
+      if (!claimed.length) { report.alreadyProcessed++; continue; }
+      const mail = deadlineReminderMail(c);
+      const status = await logged(s.id, 'email', email, mail.subject, mail.text, async () => {
+        const r = await sendBrevoMail({ toEmail: email, toName: `${s.firstName} ${s.lastName}`, subject: mail.subject, text: mail.text, tags: ['ftg-fristablauf'] });
+        return { status: r.messageId ? 'versendet' : 'unklar', providerMessageId: r.messageId || '' };
+      }, 'auto:fristablauf');
+      await db.update(appSettings).set({ value: JSON.stringify({ status, sentOn: today, classes: c.classes }), updatedAt: new Date().toISOString() }).where(eq(appSettings.key, key));
+      if (status === 'versendet') report.deadlineRemindersSent++; else report.failed++;
     }
   }
   return report;
