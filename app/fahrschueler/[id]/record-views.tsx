@@ -1,6 +1,6 @@
 "use client";
 import { CheckCircle2 } from "lucide-react";
-import { classDeadlines, deadlineFromSubmission, headlineDeadline, type ClassDeadline } from "@/lib/application-deadline";
+import { applicationComplete, classDeadlines, deadlineFromSubmission, headlineDeadline, type ClassDeadline } from "@/lib/application-deadline";
 import SearchableSelect from '@/components/searchable-select';
 import DiscountEditor from "@/components/discount-editor";
 import { contractStart, anniversary, agreedPriceList } from "@/lib/price-change";
@@ -65,11 +65,11 @@ export function StudentApplication({ student, reload, events = [] }: { student: 
     } catch (e) { setError(e instanceof Error ? e.message : "Speichern fehlgeschlagen."); }
     finally { setBusy(""); }
   }
-  const head = headlineDeadline(list);
+  const head = headlineDeadline(list), complete = applicationComplete(head);
   const no = typeof student.data.applicationNo === "string" && student.data.applicationNo.trim() ? student.data.applicationNo : "";
   const stateText = (item: ClassDeadline) => !item.deadline ? "Noch keine Antragsabgabe eingetragen" : item.completed ? `Ausbildung abgeschlossen · Frist war ${date(item.deadline)}` : item.state === "expired" ? `Frist abgelaufen seit ${date(item.deadline)}` : item.state === "soon" ? `Noch ${item.daysLeft} Tage – Frist läuft am ${date(item.deadline)} ab` : `Frist läuft bis ${date(item.deadline)}`;
-  return <section className={`student-application-panel${head ? " is-done" : ""}${head?.state === "expired" ? " is-expired" : head?.state === "soon" ? " is-soon" : ""}`} aria-label="Status Antragsverfahren">
-    <div><p className="student-application-status">{head ? <CheckCircle2 size={20} aria-hidden="true" /> : null}{head ? `Fristablauf ${date(head.deadline)}` : "Antrag noch nicht abgegeben"}</p><p>Die Frist beim TÜV beträgt ein Jahr ab Antragsabgabe – nach bestandener Theorieprüfung ein Jahr ab Theorieprüfung. Bitte je Klasse das Datum der Antragsabgabe eintragen, der Fristablauf wird automatisch berechnet.{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
+  return <section className={`student-application-panel${complete ? " is-done" : ""}${head?.state === "expired" ? " is-expired" : head?.state === "soon" ? " is-soon" : ""}`} aria-label="Status Antragsverfahren">
+    <div><p className="student-application-status">{complete ? <CheckCircle2 size={20} aria-hidden="true" /> : null}{complete && head ? `Antragsverfahren abgeschlossen · Fristablauf ${date(head.deadline)}` : head ? `Antragsverfahren nicht abgeschlossen · Frist abgelaufen am ${date(head.deadline)}` : "Antragsverfahren nicht abgeschlossen · noch keine Antragsabgabe eingetragen"}</p><p>Die Frist beim TÜV beträgt ein Jahr ab Antragsabgabe – nach bestandener Theorieprüfung ein Jahr ab Theorieprüfung. Bitte je Klasse das Datum der Antragsabgabe eintragen, der Fristablauf wird automatisch berechnet.{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
     <div className="application-deadline-list">{list.map(item => {
       const value = values[item.licenseClass] ?? "";
       const preview = item.theoryPassedAt ? item.deadline : deadlineFromSubmission(value);

@@ -45,3 +45,6 @@ export function headlineDeadline(list: ClassDeadline[]) {
   if (running.length) return running[0];
   return open.sort((a, b) => b.deadline.localeCompare(a.deadline))[0] || null;
 }
+
+/** Antragsverfahren abgeschlossen = es gibt einen noch gültigen Fristablauf. Keine Antragsabgabe oder abgelaufene Frist = nicht abgeschlossen. */
+export const applicationComplete = (head: ClassDeadline | null) => !!head && head.state !== 'expired';

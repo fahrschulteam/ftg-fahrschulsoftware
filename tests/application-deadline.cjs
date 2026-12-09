@@ -9,7 +9,7 @@ const cache=new Map();function load(file){file=path.resolve(file);if(!fs.existsS
 const request=(body,method='POST')=>new Request('https://test/api',{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)}),params=id=>({params:Promise.resolve({id})});
 
 
-const {deadlineFromSubmission,submissionFromDeadline,classDeadlines,headlineDeadline}=load('lib/application-deadline.ts');
+const {deadlineFromSubmission,submissionFromDeadline,classDeadlines,headlineDeadline,applicationComplete}=load('lib/application-deadline.ts');
 const route=load('app/api/admin/application-deadlines/route.ts'),classRoute=load('app/api/students/[id]/class-training/route.ts');
 (async()=>{
  // Rechenregel: Fristablauf = Antragsabgabe + 1 Jahr (gleicher Kalendertag)
@@ -19,6 +19,10 @@ const route=load('app/api/admin/application-deadlines/route.ts'),classRoute=load
  assert.equal(headlineDeadline(list).licenseClass,'B','nächste laufende Frist einer offenen Ausbildung');
  assert.equal(headlineDeadline(classDeadlines({licenseClass:'B',data:{classTraining:{B:{applicationSubmittedAt:'2024-03-01'}}}},'2026-12-09')).state,'expired');
  assert.equal(classDeadlines({licenseClass:'B',data:{applicationApprovedAt:'2026-01-10'}},'2026-12-09')[0].deadline,'2027-01-10','bisheriges Einzeldatum gilt weiter');
+ // Abgeschlossen nur bei gültigem Fristablauf (auch kurz vor Ablauf); abgelaufen oder ohne Antrag = nicht abgeschlossen
+ assert.equal(applicationComplete(headlineDeadline(list)),true);
+ assert.equal(applicationComplete(headlineDeadline(classDeadlines({licenseClass:'B',data:{classTraining:{B:{applicationSubmittedAt:'2024-03-01'}}}},'2026-12-09'))),false);
+ assert.equal(applicationComplete(headlineDeadline(classDeadlines({licenseClass:'B',data:{}},'2026-12-09'))),false);
  // Theorie bestanden: Frist ein Jahr ab bestandener Theorieprüfung (je Klasse, nicht bestandene zählen nicht)
  const th={licenseClass:'B',data:{licenseClasses:['B','A'],classTraining:{B:{applicationSubmittedAt:'2025-03-18'},A:{applicationSubmittedAt:'2026-04-09'}}}};
  const ev=[{id:'t1',licenseClass:'B',kind:'pruefung_theorie',eventDate:'2025-02-20',result:'nicht_bestanden'},{id:'t2',licenseClass:'B',kind:'pruefung_theorie',eventDate:'2025-03-06',result:'bestanden'},{id:'t3',licenseClass:'A',kind:'pruefung_theorie',eventDate:'2026-06-01',result:'nicht bestanden'}];
