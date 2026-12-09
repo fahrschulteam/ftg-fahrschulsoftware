@@ -9,7 +9,7 @@ const cache=new Map();function load(file){file=path.resolve(file);if(!fs.existsS
 const request=(body,method='POST')=>new Request('https://test/api',{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)}),params=id=>({params:Promise.resolve({id})});
 
 
-const {deadlineFromSubmission,submissionFromDeadline,classDeadlines,headlineDeadline,applicationComplete}=load('lib/application-deadline.ts');
+const {deadlineFromSubmission,submissionFromDeadline,classDeadlines,headlineDeadline,applicationComplete,applicationSummary}=load('lib/application-deadline.ts');
 const route=load('app/api/admin/application-deadlines/route.ts'),classRoute=load('app/api/students/[id]/class-training/route.ts');
 (async()=>{
  // Rechenregel: Fristablauf = Antragsabgabe + 1 Jahr (gleicher Kalendertag)
@@ -23,6 +23,15 @@ const route=load('app/api/admin/application-deadlines/route.ts'),classRoute=load
  assert.equal(applicationComplete(headlineDeadline(list)),true);
  assert.equal(applicationComplete(headlineDeadline(classDeadlines({licenseClass:'B',data:{classTraining:{B:{applicationSubmittedAt:'2024-03-01'}}}},'2026-12-09'))),false);
  assert.equal(applicationComplete(headlineDeadline(classDeadlines({licenseClass:'B',data:{}},'2026-12-09'))),false);
+ // Praxis bestanden: grün „Prüfung bestanden“ – auch wenn die Frist abgelaufen ist; Doppelklasse: Hinweis auf die verbleibende Klasse
+ const one={licenseClass:'B',data:{classTraining:{B:{applicationSubmittedAt:'2024-01-01'}}}};
+ let sum=applicationSummary(classDeadlines(one,'2026-12-09',[{id:'p',kind:'pruefung_praxis',eventDate:'2025-06-01',result:'bestanden'}]));assert.equal(sum.complete,true);assert.equal(sum.text,'Prüfung bestanden');
+ const two={licenseClass:'B',data:{licenseClasses:['B','BE'],classTraining:{B:{applicationSubmittedAt:'2026-03-01'},BE:{applicationSubmittedAt:'2026-03-01'}}}};
+ sum=applicationSummary(classDeadlines(two,'2026-12-09',[{id:'p',licenseClass:'B',kind:'pruefung_praxis',eventDate:'2026-11-01',result:'bestanden'}]));assert.equal(sum.complete,true);assert.equal(sum.text,'B bestanden · Fristablauf 01.03.2027 · Klasse BE');assert.deepEqual(sum.remaining,['BE']);
+ sum=applicationSummary(classDeadlines(two,'2027-04-01',[{id:'p',licenseClass:'B',kind:'pruefung_praxis',eventDate:'2026-11-01',result:'bestanden'}]));assert.equal(sum.complete,false);assert.match(sum.text,/^B bestanden · Nicht abgeschlossen · Frist abgelaufen 01\.03\.2027 · Klasse BE$/);
+ sum=applicationSummary(classDeadlines({licenseClass:'B',data:{licenseClasses:['B','BE']}},'2026-12-09',[{id:'p',licenseClass:'B',kind:'pruefung_praxis',eventDate:'2026-11-01',result:'bestanden'}]));assert.equal(sum.text,'B bestanden · Nicht abgeschlossen · Klasse BE: kein Antrag');
+ sum=applicationSummary(classDeadlines(two,'2026-12-09',[{id:'p1',licenseClass:'B',kind:'pruefung_praxis',eventDate:'2026-11-01',result:'bestanden'},{id:'p2',licenseClass:'BE',kind:'pruefung_praxis',eventDate:'2026-11-20',result:'bestanden'}]));assert.equal(sum.text,'Prüfung bestanden · Klassen B, BE');
+ assert.equal(applicationSummary(classDeadlines(two,'2026-12-09',[{id:'p',licenseClass:'B',kind:'pruefung_praxis',eventDate:'2026-11-01',result:'nicht_bestanden'}])).text,'Fristablauf 01.03.2027','nicht bestanden zählt nicht');
  // Theorie bestanden: Frist ein Jahr ab bestandener Theorieprüfung (je Klasse, nicht bestandene zählen nicht)
  const th={licenseClass:'B',data:{licenseClasses:['B','A'],classTraining:{B:{applicationSubmittedAt:'2025-03-18'},A:{applicationSubmittedAt:'2026-04-09'}}}};
  const ev=[{id:'t1',licenseClass:'B',kind:'pruefung_theorie',eventDate:'2025-02-20',result:'nicht_bestanden'},{id:'t2',licenseClass:'B',kind:'pruefung_theorie',eventDate:'2025-03-06',result:'bestanden'},{id:'t3',licenseClass:'A',kind:'pruefung_theorie',eventDate:'2026-06-01',result:'nicht bestanden'}];

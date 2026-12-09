@@ -3,7 +3,7 @@
 // Jede Kachel zeigt den Stand auf einen Blick und springt zum passenden Abschnitt.
 import { BookOpenCheck, FileBadge, CheckCircle2, ClipboardSignature, ReceiptText } from "lucide-react";
 import { contractStart } from "@/lib/price-change";
-import { applicationComplete, classDeadlines, headlineDeadline } from "@/lib/application-deadline";
+import { applicationSummary, classDeadlines } from "@/lib/application-deadline";
 
 type Ev = { id?: string; licenseClass?: string; kind: string; result?: string | null; eventDate?: string };
 type Sv = { status: string; quantity: number; unitPriceCents: number; taxRate: number };
@@ -24,12 +24,10 @@ export default function RecordPhases({ data, events, services, onJump, licenseCl
   const t = last(events.filter((e) => e.kind === "pruefung_theorie")), p = last(events.filter((e) => e.kind === "pruefung_praxis"));
   // Kopfzeile: Fristablauf (TÜV, 1 Jahr ab Antragsabgabe) statt Datum der Antragsabgabe.
   const deadlines = classDeadlines({ licenseClass, data }, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }), events.map((e) => ({ id: e.id || "", licenseClass: e.licenseClass, kind: e.kind, eventDate: e.eventDate || "", result: e.result || "" })));
-  const next = headlineDeadline(deadlines), several = deadlines.filter((d) => d.deadline && !d.completed).length > 1;
-  const complete = applicationComplete(next);
-  const deadlineText = !next ? "Nicht abgeschlossen · kein Antrag" : `${next.state === "expired" ? "Nicht abgeschlossen · Frist abgelaufen" : "Fristablauf"} ${de(next.deadline)}${several ? ` · ${next.licenseClass}` : ""}`;
+  const app = applicationSummary(deadlines), next = app.head, complete = app.complete, deadlineText = app.text;
   const phases: { key: string; tab: string; anchor?: string; title: string; text: string; state: State; icon: React.ReactNode; warn?: string }[] = [
     { key: "anmeldung", tab: "overview", title: "Anmeldung", icon: <ClipboardSignature size={18} />, state: signed ? "done" : "active", text: signed ? `Vertrag vom ${de(signed)}` : "Vertrag noch nicht unterschrieben" },
-    { key: "antrag", tab: "overview", anchor: "antragsverfahren", title: "Antragsverfahren", icon: <FileBadge size={18} />, state: complete ? "done" : signed || next ? "active" : "open", warn: next?.state === "expired" ? "expired" : next?.state === "soon" ? "soon" : "", text: deadlineText },
+    { key: "antrag", tab: "overview", anchor: "antragsverfahren", title: "Antragsverfahren", icon: <FileBadge size={18} />, state: complete ? "done" : signed || next ? "active" : "open", warn: app.expired ? "expired" : complete && next?.state === "soon" ? "soon" : "", text: deadlineText },
     { key: "ausbildung", tab: "training", title: "Ausbildung", icon: <BookOpenCheck size={18} />, state: p === "bestanden" ? "done" : theory || drives ? "active" : "open", text: `${theory} Theorie · ${drives} Fahrstunden` },
     { key: "abrechnung", tab: "services", title: "Abrechnung", icon: <ReceiptText size={18} />, state: openCents ? "active" : billed ? "done" : "open", text: openCents ? `${money(openCents)} noch nicht abgerechnet` : billed ? "Alles abgerechnet" : "Noch keine Leistungen" },
     { key: "pruefung", tab: "exams", title: "Prüfung", icon: <CheckCircle2 size={18} />, state: p === "bestanden" ? "done" : t || p ? "active" : "open", text: `Theorie ${resultText(t)} · Praxis ${resultText(p)}` },
