@@ -19,6 +19,12 @@ const route=load('app/api/admin/application-deadlines/route.ts'),classRoute=load
  assert.equal(headlineDeadline(list).licenseClass,'B','nächste laufende Frist einer offenen Ausbildung');
  assert.equal(headlineDeadline(classDeadlines({licenseClass:'B',data:{classTraining:{B:{applicationSubmittedAt:'2024-03-01'}}}},'2026-12-09')).state,'expired');
  assert.equal(classDeadlines({licenseClass:'B',data:{applicationApprovedAt:'2026-01-10'}},'2026-12-09')[0].deadline,'2027-01-10','bisheriges Einzeldatum gilt weiter');
+ // Theorie bestanden: Frist ein Jahr ab bestandener Theorieprüfung (je Klasse, nicht bestandene zählen nicht)
+ const th={licenseClass:'B',data:{licenseClasses:['B','A'],classTraining:{B:{applicationSubmittedAt:'2025-03-18'},A:{applicationSubmittedAt:'2026-04-09'}}}};
+ const ev=[{id:'t1',licenseClass:'B',kind:'pruefung_theorie',eventDate:'2025-02-20',result:'nicht_bestanden'},{id:'t2',licenseClass:'B',kind:'pruefung_theorie',eventDate:'2025-03-06',result:'bestanden'},{id:'t3',licenseClass:'A',kind:'pruefung_theorie',eventDate:'2026-06-01',result:'nicht bestanden'}];
+ const tl=classDeadlines(th,'2026-01-10',ev);
+ assert.deepEqual(tl.map(x=>[x.licenseClass,x.basis,x.deadline]),[['B','theorie','2026-03-06'],['A','antrag','2027-04-09']]);
+ assert.equal(classDeadlines({licenseClass:'B',data:{}},'2026-01-10',[{id:'x',kind:'pruefung_theorie',eventDate:'2025-11-12',result:'Bestanden'}])[0].deadline,'2026-11-12','auch ohne Antragsdatum und aus der Fahrschuloffice-Übernahme');
  // Import aus Fahrschuloffice: Nr → ALT-Nummer/legacySourceId, Antragsabgabe = Fristablauf − 1 Jahr, nichts überschreiben
  sql.exec(`INSERT INTO students(id,student_no,first_name,last_name,license_class,status,data) VALUES('a','ALT-4957','Nora','Abou Dahr','B','aktiv','{"legacySourceId":"4957","licenseClasses":["B"],"classTraining":{"B":{"trainingStart":"2024-03-18"}}}'),('b','ALT-2882','Colin','Adam','B','aktiv','{"legacySourceId":"2882","licenseClasses":["A","B","BGQ-PV"],"classTraining":{"B":{"applicationSubmittedAt":"2026-01-01"}}}')`);
  const rows=[{nr:'0004957',klasse:'B',fristablauf:'06.03.2026'},{nr:'0002882',klasse:'A',fristablauf:'07.05.2027'},{nr:'0002882',klasse:'B',fristablauf:'23.06.2027'},{nr:'0002882',klasse:'BGQ-PV',fristablauf:'01.02.2027'},{nr:'0002882',klasse:'CE',fristablauf:'01.01.2027'},{nr:'0009999',klasse:'B',fristablauf:'01.01.2027'}];

@@ -49,10 +49,10 @@ export function StudentContract({ student, reload }: { student: Student; reload:
   </section>;
 }
 
-export function StudentApplication({ student, reload }: { student: Student; reload: () => Promise<void> }) {
+export function StudentApplication({ student, reload, events = [] }: { student: Student; reload: () => Promise<void>; events?: { id: string; kind: string; eventDate: string; result: string; licenseClass?: string }[] }) {
   // Je Klasse: Datum der Antragsabgabe eintragen – der Fristablauf (TÜV, 1 Jahr) wird automatisch berechnet.
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
-  const list = classDeadlines(student, today);
+  const list = classDeadlines(student, today, events);
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(list.map(item => [item.licenseClass, item.submittedAt])));
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -69,14 +69,14 @@ export function StudentApplication({ student, reload }: { student: Student; relo
   const no = typeof student.data.applicationNo === "string" && student.data.applicationNo.trim() ? student.data.applicationNo : "";
   const stateText = (item: ClassDeadline) => !item.deadline ? "Noch keine Antragsabgabe eingetragen" : item.completed ? `Ausbildung abgeschlossen · Frist war ${date(item.deadline)}` : item.state === "expired" ? `Frist abgelaufen seit ${date(item.deadline)}` : item.state === "soon" ? `Noch ${item.daysLeft} Tage – Frist läuft am ${date(item.deadline)} ab` : `Frist läuft bis ${date(item.deadline)}`;
   return <section className={`student-application-panel${head ? " is-done" : ""}${head?.state === "expired" ? " is-expired" : head?.state === "soon" ? " is-soon" : ""}`} aria-label="Status Antragsverfahren">
-    <div><p className="student-application-status">{head ? <CheckCircle2 size={20} aria-hidden="true" /> : null}{head ? `Fristablauf ${date(head.deadline)}` : "Antrag noch nicht abgegeben"}</p><p>Der Antrag gilt beim TÜV ein Jahr ab Abgabe. Bitte je Klasse das Datum der Antragsabgabe eintragen – der Fristablauf wird automatisch berechnet.{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
+    <div><p className="student-application-status">{head ? <CheckCircle2 size={20} aria-hidden="true" /> : null}{head ? `Fristablauf ${date(head.deadline)}` : "Antrag noch nicht abgegeben"}</p><p>Die Frist beim TÜV beträgt ein Jahr ab Antragsabgabe – nach bestandener Theorieprüfung ein Jahr ab Theorieprüfung. Bitte je Klasse das Datum der Antragsabgabe eintragen, der Fristablauf wird automatisch berechnet.{no ? ` · Antrags-/Prüfnummer ${no}` : ""}</p></div>
     <div className="application-deadline-list">{list.map(item => {
       const value = values[item.licenseClass] ?? "";
-      const preview = deadlineFromSubmission(value);
+      const preview = item.theoryPassedAt ? item.deadline : deadlineFromSubmission(value);
       return <form key={item.licenseClass} className={`application-deadline-row is-${item.completed ? "completed" : !item.deadline ? "empty" : item.state}`} onSubmit={e=>{e.preventDefault();if(!busy && value && value!==item.submittedAt)void save(item.licenseClass, value);}}>
         <strong className="application-deadline-class">Klasse {item.licenseClass}</strong>
         <label className="field-label">Antrag abgegeben am<input className="form-control" type="date" max={today} disabled={!!busy} value={value} onChange={e=>setValues(v=>({ ...v, [item.licenseClass]: e.target.value }))}/></label>
-        <div className="application-deadline-result"><span>Fristablauf</span><b>{preview ? date(preview) : "–"}</b><small>{value === item.submittedAt ? stateText(item) : value ? "Noch nicht gespeichert" : ""}</small></div>
+        <div className="application-deadline-result"><span>Fristablauf</span><b>{preview ? date(preview) : "–"}</b><small>{value === item.submittedAt ? stateText(item) : value ? "Noch nicht gespeichert" : ""}{item.theoryPassedAt ? ` · ab Theorieprüfung ${date(item.theoryPassedAt)}` : ""}</small></div>
         <button className="primary-button" disabled={!!busy||!value||value===item.submittedAt}>{busy===item.licenseClass?"Speichert …":"Speichern"}</button>
       </form>;
     })}</div>

@@ -1,6 +1,7 @@
 // TÜV-Frist: Der Antrag (Prüfauftrag) gilt ein Jahr ab Antragsabgabe.
+// Ist die Theorieprüfung bestanden, läuft die Frist ein Jahr ab der bestandenen Theorieprüfung.
 // Das Büro trägt je Klasse das Datum der Antragsabgabe ein, der Fristablauf wird daraus berechnet.
-import {classData,studentClasses,type ClassStudent} from './class-training';
+import {classData,eventClass,studentClasses,type ClassEvent,type ClassStudent} from './class-training';
 
 const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 export const validDay = (value: unknown): value is string => typeof value === 'string' && isoDay.test(value) && Number.isFinite(Date.parse(value + 'T12:00:00Z'));
@@ -15,20 +16,25 @@ export const deadlineFromSubmission = (submittedAt: string) => validDay(submitte
 export const submissionFromDeadline = (deadline: string) => validDay(deadline) ? shiftYears(deadline, -1) : '';
 
 export type DeadlineState = 'expired' | 'soon' | 'running';
-export type ClassDeadline = { licenseClass: string; submittedAt: string; deadline: string; state: DeadlineState; daysLeft: number; completed: boolean };
+export type ClassDeadline = { licenseClass: string; submittedAt: string; theoryPassedAt: string; basis: 'antrag' | 'theorie' | ''; deadline: string; state: DeadlineState; daysLeft: number; completed: boolean };
+type DeadlineEvent = Pick<ClassEvent, 'id' | 'kind' | 'eventDate' | 'result'> & { licenseClass?: string };
+const passed = (result: unknown) => String(result || '').trim().toLocaleLowerCase('de-DE') === 'bestanden';
 
 /** Warnung 8 Wochen vor Fristablauf. */
 export const DEADLINE_WARNING_DAYS = 56;
 
-export function classDeadlines(student: ClassStudent, today: string): ClassDeadline[] {
+export function classDeadlines(student: ClassStudent, today: string, events: DeadlineEvent[] = []): ClassDeadline[] {
   const fallback = validDay(student.data.applicationApprovedAt) ? student.data.applicationApprovedAt : '';
   return studentClasses(student).map(licenseClass => {
     const d = classData(student, licenseClass);
     const submittedAt = validDay(d.applicationSubmittedAt) ? d.applicationSubmittedAt : fallback;
-    const deadline = deadlineFromSubmission(submittedAt);
+    // Letzte bestandene Theorieprüfung dieser Klasse (auch aus der Fahrschuloffice-Übernahme).
+    const theoryPassedAt = events.filter(e => e.kind === 'pruefung_theorie' && passed(e.result) && validDay(String(e.eventDate || '').slice(0, 10)) && eventClass({ quantity: 0, durationMinutes: 0, ...e } as ClassEvent, student) === licenseClass).map(e => e.eventDate.slice(0, 10)).sort().at(-1) || '';
+    const basis = theoryPassedAt ? 'theorie' : submittedAt ? 'antrag' : '';
+    const deadline = theoryPassedAt ? shiftYears(theoryPassedAt, 1) : deadlineFromSubmission(submittedAt);
     const daysLeft = deadline ? Math.round((Date.parse(deadline + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000) : 0;
     const state: DeadlineState = !deadline ? 'running' : daysLeft < 0 ? 'expired' : daysLeft <= DEADLINE_WARNING_DAYS ? 'soon' : 'running';
-    return { licenseClass, submittedAt, deadline, state, daysLeft, completed: d.completed === 'yes' };
+    return { licenseClass, submittedAt, theoryPassedAt, basis, deadline, state, daysLeft, completed: d.completed === 'yes' };
   });
 }
 

@@ -5,7 +5,7 @@ import { BookOpenCheck, FileBadge, CheckCircle2, ClipboardSignature, ReceiptText
 import { contractStart } from "@/lib/price-change";
 import { classDeadlines, headlineDeadline } from "@/lib/application-deadline";
 
-type Ev = { kind: string; result?: string | null; eventDate?: string };
+type Ev = { id?: string; licenseClass?: string; kind: string; result?: string | null; eventDate?: string };
 type Sv = { status: string; quantity: number; unitPriceCents: number; taxRate: number };
 type State = "done" | "active" | "open";
 
@@ -23,7 +23,7 @@ export default function RecordPhases({ data, events, services, onJump, licenseCl
   const billed = services.some((s) => s.status !== "offen");
   const t = last(events.filter((e) => e.kind === "pruefung_theorie")), p = last(events.filter((e) => e.kind === "pruefung_praxis"));
   // Kopfzeile: Fristablauf (TÜV, 1 Jahr ab Antragsabgabe) statt Datum der Antragsabgabe.
-  const deadlines = classDeadlines({ licenseClass, data }, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }));
+  const deadlines = classDeadlines({ licenseClass, data }, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }), events.map((e) => ({ id: e.id || "", licenseClass: e.licenseClass, kind: e.kind, eventDate: e.eventDate || "", result: e.result || "" })));
   const next = headlineDeadline(deadlines), several = deadlines.filter((d) => d.deadline && !d.completed).length > 1;
   const deadlineText = !next ? "Antrag noch nicht abgegeben" : `${next.state === "expired" ? "Frist abgelaufen" : "Fristablauf"} ${de(next.deadline)}${several ? ` · ${next.licenseClass}` : ""}`;
   const phases: { key: string; tab: string; anchor?: string; title: string; text: string; state: State; icon: React.ReactNode; warn?: string }[] = [
