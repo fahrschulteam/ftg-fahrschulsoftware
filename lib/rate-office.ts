@@ -1,5 +1,5 @@
 export type OfficeRate = {id:string;revision?:number;sequenceNo:number;dueDate:string;amountCents:number;paidCents:number};
-export type OfficeLetter = {text:string;deadline:string;amountCents:number;dueDate:string;recipient:string;preparedOn:string};
+export type OfficeLetter = {text:string;deadline:string;amountCents:number;dueDate:string;recipient:string;preparedOn:string;kind?:'reminder'|'dunning';subject?:string;address?:string;reference?:string};
 export type OfficeEvent = {at:string;actor:string;action:string;note:string;deadline?:string;letter?:OfficeLetter;channel?:string;sentOn?:string};
 export type OfficeCase = {events:OfficeEvent[]};
 export type OfficeStorage = {key:string;value:string;updatedAt:string};
@@ -11,8 +11,14 @@ export function rateOfficeWorkflow(rate:OfficeRate,plan:{status:string;pausedUnt
  const prefix=`rate-reminder:${rate.id}:${rate.revision?rate.revision+':':''}`;
  const deliveries=['email','sms'].map(channel=>records.get(prefix+channel)).filter((v):v is OfficeStorage=>!!v);
  const accepted=deliveries.filter(r=>{try{return JSON.parse(r.value).status==='versendet'&&r.updatedAt.slice(0,10)<=today;}catch{return false;}}).map(r=>r.updatedAt.slice(0,10)).sort();
- const reminderOn=accepted[0]||'',reviewOn=reminderOn?plusOfficeDays(reminderOn,7):'';
- const last=events.at(-1),sent=[...events].reverse().find(e=>e.action==='sent'),draft=[...events].reverse().find(e=>e.action==='draft');
+ // Auch eine vom Büro versendete Erinnerung (Brief oder E-Mail) zählt als Erinnerung.
+ const manual=events.filter(e=>e.action==='reminder').map(e=>(e.sentOn||e.at).slice(0,10));
+ const reminderOn=[...accepted,...manual].sort()[0]||'';
+ // Büroprüfung frühestens 7 Tage nach der ersten Erinnerung bzw. nach Ablauf der zuletzt gesetzten Erinnerungsfrist.
+ const reminderDeadline=events.filter(e=>e.action==='reminder'&&e.deadline).map(e=>e.deadline as string).sort().at(-1)||'';
+ const reviewOn=reminderOn?[plusOfficeDays(reminderOn,7),reminderDeadline?plusOfficeDays(reminderDeadline,1):''].sort().at(-1) as string:'';
+ const reminderLetter=[...events].reverse().find(e=>e.action==='reminder')?.letter||null,daysOverdue=Math.floor((Date.parse(today)-Date.parse(rate.dueDate))/86400000);
+ const last=events.filter(e=>e.action!=='reminder').at(-1),sent=[...events].reverse().find(e=>e.action==='sent'),draft=[...events].reverse().find(e=>e.action==='draft');
  const amountCents=Math.max(0,rate.amountCents-rate.paidCents);
  let stage='overdue',label='Erinnerung prüfen',next='Zahlungsstand und Erinnerungsversand prüfen';
  if(!amountCents){stage='paid';label='Bezahlt';next='Kein weiterer Schritt';}
@@ -25,7 +31,8 @@ export function rateOfficeWorkflow(rate:OfficeRate,plan:{status:string;pausedUnt
  else if(sent?.deadline){stage=sent.deadline<today?'decision':'deadline';label=stage==='decision'?'Frist abgelaufen':'Zahlungsfrist läuft';next=stage==='decision'?'Weitere Schritte entscheiden':`Zahlung bis ${sent.deadline} abwarten`;}
  else if(reminderOn&&reviewOn<=today){stage='office';label='Büro muss handeln';next='Zahlung prüfen und Mahnung vorbereiten';}
  else if(reminderOn){stage='reminded';label='Erinnerung versendet';next=`Büroprüfung ab ${reviewOn}`;}
- const needsOffice=['office','decision','draft'].includes(stage);
- return {stage,label,next,needsOffice,reminderOn,reviewOn,amountCents,deadline:sent?.deadline||'',draft:draft?.letter||null,events,version:saved?.value||''};
+ else if(daysOverdue>=7){stage='overdue';label='Erinnerung senden';next='Zahlungserinnerung als Brief oder E-Mail senden';}
+ const needsOffice=['office','decision','draft'].includes(stage)||(stage==='overdue'&&daysOverdue>=7);
+ return {stage,label,next,needsOffice,reminderOn,reviewOn,amountCents,deadline:sent?.deadline||'',draft:draft?.letter||null,reminderLetter,events,version:saved?.value||''};
 }
 export type RateOfficeWorkflow=ReturnType<typeof rateOfficeWorkflow>;

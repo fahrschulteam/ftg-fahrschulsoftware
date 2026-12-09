@@ -1,15 +1,20 @@
 import {and,eq,inArray,like} from 'drizzle-orm';
 import {getDb} from '@/db';
-import {appSettings,installmentAgreements,installmentSchedule,installmentAgreementInvoices,invoices,students} from '@/db/schema';
+import {appSettings,communicationMessages,installmentAgreements,installmentSchedule,installmentAgreementInvoices,invoices,students} from '@/db/schema';
 import {allocateRates,installmentPaidTotal,berlinToday,validDay} from '@/lib/installment-control';
 import {officeKey,parseOfficeCase,rateOfficeWorkflow,type OfficeEvent,type OfficeLetter} from '@/lib/rate-office';
 import {auditActor} from '@/lib/audit-log';
+import {readInvoiceIssuer} from '@/lib/invoice-issuer';
+import {installmentPaymentReference} from '@/lib/installment-reference';
+import {rateLetter} from '@/lib/rate-letters';
+import {sendBrevoMail} from '@/lib/brevo-mail';
+const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const fail=(error:string,status=400)=>Response.json({error},{status});
 const clean=(v:unknown,n=2000)=>typeof v==='string'?v.trim().slice(0,n):'';
 export async function POST(request:Request){
  try{
   const b=await request.json() as Record<string,unknown>,db=getDb(),today=berlinToday(),action=clean(b.action,30);
-  if(!['draft','sent','hold','handoff'].includes(action))return fail('Aktion auswählen.');
+  if(!['reminder','draft','sent','email','hold','handoff'].includes(action))return fail('Aktion auswählen.');
   const [plan]=await db.select().from(installmentAgreements).where(eq(installmentAgreements.id,clean(b.planId,80)));
   if(!plan)return fail('Vereinbarung nicht gefunden.',404);
   if(plan.status!=='aktiv'||(plan.pausedUntil&&plan.pausedUntil>=today))return fail('Die Vereinbarung ist nicht aktiv. Bitte zuerst die Absprache prüfen.',409);
@@ -31,22 +36,54 @@ export async function POST(request:Request){
   if(Number(b.amountCents)!==flow.amountCents)return fail('Der offene Betrag hat sich geändert. Bitte aktualisieren.',409);
   const note=clean(b.note),now=new Date().toISOString();
   const event:OfficeEvent={at:now,actor:auditActor(request),action,note};
-  if(action==='draft'){
+  // Brief/E-Mail-Text im FTG-Stil (gleicher Text für Brief und E-Mail).
+  async function buildLetter(kind:'reminder'|'dunning',deadline:string):Promise<OfficeLetter>{
+   const [student]=await db.select().from(students).where(eq(students.id,plan.studentId));
+   const issuer=await readInvoiceIssuer(),reference=installmentPaymentReference(plan),studentNo=student?.studentNo||'';
+   const {subject,text}=rateLetter({kind,recipientName:plan.recipientName,studentNo,paymentReference:reference,sequenceNo:rate!.sequenceNo,dueDate:rate!.dueDate,amountCents:flow.amountCents,deadline,issuer});
+   return {kind,subject,text,address:plan.recipientAddress,reference:studentNo||reference,deadline,amountCents:flow.amountCents,dueDate:rate!.dueDate,recipient:plan.recipientName,preparedOn:today};
+  }
+  // E-Mail versenden und im Kommunikationsverlauf des Schülers festhalten.
+  async function mail(letter:OfficeLetter,email:string){
+   const id=crypto.randomUUID(),stamp=new Date().toISOString();
+   const result=await sendBrevoMail({toEmail:email,toName:plan.recipientName,subject:letter.subject||'Ratenvereinbarung',text:letter.text,tags:['ftg-ratenzahlung']});
+   if(!result.messageId)throw Error('Der Versand wurde vom Mail-Anbieter nicht bestätigt. Bitte im Kommunikationsverlauf prüfen, bevor erneut gesendet wird.');
+   try{await db.insert(communicationMessages).values({id,studentId:plan.studentId,channel:'email',direction:'ausgehend',recipient:email,subject:letter.subject||'',body:letter.text,status:'versendet',providerMessageId:result.messageId,relatedContractId:'rate:'+plan.id,sentAt:stamp,createdAt:stamp,updatedAt:stamp});}catch{/* Verlaufseintrag ist zusätzlich; der Vorgang selbst wird unten gespeichert. */}
+   return result.messageId;
+  }
+  if(action==='reminder'){
+   if(!['overdue','reminded','office'].includes(flow.stage))return fail('Für diese Rate läuft bereits eine Mahnung oder Klärung.',409);
+   const deadline=clean(b.deadline,10),channel=clean(b.channel,30);
+   if(!validDay(deadline)||deadline<=today)return fail('Eine zukünftige Zahlungsfrist für die Erinnerung auswählen.');
+   if(!plan.recipientName)return fail('Name des Zahlungspflichtigen ergänzen.');
+   if(channel==='Brief'&&!plan.recipientAddress)return fail('Für den Brief die Anschrift des Zahlungspflichtigen ergänzen.');
+   const letter=await buildLetter('reminder',deadline);
+   event.letter=letter;event.deadline=deadline;event.channel=channel;event.sentOn=today;
+   if(channel==='E-Mail'){
+    const email=clean(b.email,240);if(!emailPattern.test(email))return fail('Eine gültige E-Mail-Adresse eintragen.');
+    try{const id=await mail(letter,email);event.note=`E-Mail an ${email} · Nachrichten-ID ${id}`+(note?` · ${note}`:'');}catch(e){return fail((e as Error).message||'E-Mail konnte nicht versendet werden.',502);}
+   }else if(channel==='Brief'){event.note='Brief erstellt (Druck / PDF)'+(note?` · ${note}`:'');}
+   else return fail('Versandweg auswählen.');
+  }else if(action==='email'){
+   const letter=flow.draft,email=clean(b.email,240);
+   if(flow.stage!=='draft'||!letter||letter.amountCents!==flow.amountCents||letter.dueDate!==rate.dueDate||letter.recipient!==plan.recipientName||letter.deadline<=today)return fail('Bitte einen aktuellen Mahnungsentwurf vorbereiten.',409);
+   if(!letter.subject)return fail('Dieser Entwurf stammt aus der alten Vorlage. Bitte „Entwurf neu vorbereiten“ klicken.',409);
+   if(!emailPattern.test(email))return fail('Eine gültige E-Mail-Adresse eintragen.');
+   try{const id=await mail(letter,email);event.action='sent';event.note=`E-Mail an ${email} · Nachrichten-ID ${id}`;}catch(e){return fail((e as Error).message||'E-Mail konnte nicht versendet werden.',502);}
+   event.letter=letter;event.deadline=letter.deadline;event.channel='E-Mail';event.sentOn=today;
+  }else if(action==='draft'){
    if(!flow.reminderOn||flow.reviewOn>today)return fail('Nach der Erinnerung läuft noch die siebentägige Wartezeit.',409);
    if(!['office','draft','decision'].includes(flow.stage))return fail('Bitte zunächst die laufende Frist oder Klärung abwarten.',409);
    const deadline=clean(b.deadline,10);if(!validDay(deadline)||deadline<=today)return fail('Eine zukünftige Zahlungsfrist auswählen.');
    if(!plan.recipientName||!plan.recipientAddress)return fail('Name und Anschrift des Zahlungspflichtigen ergänzen.');
-   const [student]=await db.select().from(students).where(eq(students.id,plan.studentId));
-   const euro=(flow.amountCents/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
-   const format=(day:string)=>new Date(day+'T12:00:00Z').toLocaleDateString('de-DE',{timeZone:'Europe/Berlin'});
-   const text=`Fahrschulteam Thorsten Gels\nRheiner Str. 158 · 49809 Lingen (Ems)\n\n${plan.recipientName}\n${plan.recipientAddress}\n\n${format(today)}\n\nMahnung zur Ratenvereinbarung · ${student?.studentNo||plan.id}\n\nGuten Tag,\n\nfür die Rate ${rate.sequenceNo}, fällig am ${format(rate.dueDate)}, sind nach unserem geprüften Zahlungsstand noch ${euro} offen. Trotz unserer Zahlungserinnerung ist der Rückstand weiterhin vorhanden.\n\nBitte zahlen Sie den rückständigen Betrag von ${euro} bis zum ${format(deadline)} auf das in Ihrer Vereinbarung angegebene Konto. Verwenden Sie dabei den vereinbarten Verwendungszweck.\n\nSollte die Zahlung bereits erfolgt sein, teilen Sie uns bitte Zahlungsdatum und Verwendungszweck mit. Bei Rückfragen oder Zahlungsschwierigkeiten melden Sie sich bitte bei uns.\n\nDiese Mahnung betrifft ausschließlich die genannte fällige Rate. Die übrigen vereinbarten Fälligkeiten bleiben unverändert.\n\nMit freundlichen Grüßen\nFahrschulteam Thorsten Gels`;
-   const letter:OfficeLetter={text,deadline,amountCents:flow.amountCents,dueDate:rate.dueDate,recipient:plan.recipientName,preparedOn:today};
+   const letter=await buildLetter('dunning',deadline);
    event.letter=letter;event.deadline=deadline;
   }else if(action==='sent'){
    const letter=flow.draft,sentOn=clean(b.sentOn,10),channel=clean(b.channel,30);
    if(flow.stage!=='draft'||!letter||letter.amountCents!==flow.amountCents||letter.dueDate!==rate.dueDate||letter.recipient!==plan.recipientName)return fail('Bitte einen aktuellen Mahnungsentwurf vorbereiten.',409);
    if(!validDay(sentOn)||sentOn>today||sentOn<letter.preparedOn||letter.deadline<=today)return fail('Versanddatum und Zahlungsfrist prüfen.');
-   if(!['Brief','E-Mail','Persönlich übergeben'].includes(channel)||!note)return fail('Versandweg und Versandnachweis bzw. Referenz angeben.');
+   if(channel==='Brief'&&!note)event.note=note||'Brief per Post versendet';
+   if(!['Brief','E-Mail','Persönlich übergeben'].includes(channel)||!event.note)return fail('Versandweg und Versandnachweis bzw. Referenz angeben.');
    event.letter=letter;event.deadline=letter.deadline;event.channel=channel;event.sentOn=sentOn;
   }else if(action==='hold'){
    const deadline=clean(b.deadline,10);if(!validDay(deadline)||deadline<=today||!note)return fail('Absprache und zukünftige Wiedervorlage eintragen.');
@@ -57,6 +94,6 @@ export async function POST(request:Request){
   const state=parseOfficeCase(prior?.value),value=JSON.stringify({events:[...state.events,event]});
   const changed=prior?await db.update(appSettings).set({value,updatedAt:now}).where(and(eq(appSettings.key,key),eq(appSettings.value,prior.value))).returning({key:appSettings.key}):await db.insert(appSettings).values({key,value,updatedAt:now}).onConflictDoNothing().returning({key:appSettings.key});
   if(!changed.length)return fail('Parallel wurde eine Änderung gespeichert. Bitte aktualisieren.',409);
-  return Response.json({ok:true,message:action==='draft'?'Entwurf gespeichert. Noch nicht versendet.':action==='sent'?'Versand dokumentiert.':'Entscheidung dokumentiert.'});
+  return Response.json({ok:true,message:action==='reminder'?(event.channel==='E-Mail'?'Zahlungserinnerung per E-Mail versendet.':'Zahlungserinnerung als Brief erstellt.'):action==='email'?'Mahnung per E-Mail versendet.':action==='draft'?'Entwurf gespeichert. Noch nicht versendet.':action==='sent'?'Versand dokumentiert.':'Entscheidung dokumentiert.'});
  }catch{return fail('Der Vorgang konnte nicht gespeichert werden.',500);}
 }
