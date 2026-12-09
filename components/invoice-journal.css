@@ -19,3 +19,14 @@ body .invoice-journal .invoice-journal-filters input[type=date]{padding-left:8px
 body .invoice-journal .invoice-journal-filters>button{white-space:nowrap;height:40px}
 @container (max-width:820px){body .invoice-journal .invoice-journal-filters{grid-template-columns:repeat(2,minmax(0,1fr))}body .invoice-journal .invoice-journal-filters>label:first-child{grid-column:1/-1}}
 body .invoice-journal .invoice-journal-filters>label{overflow:hidden;text-overflow:ellipsis}
+
+/* Sortierbare Spaltenköpfe – gut lesbar und klar erkennbar (überschreibt widersprüchliche Altregeln: weiße Schrift auf hellgrauem Grund) */
+body .invoice-journal .invoice-journal-scroll table thead th{background:#f3f4f6!important;color:#374151!important;border-bottom:2px solid #d1d5db!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:700!important;padding:0!important;white-space:nowrap}
+body .invoice-journal .invoice-journal-scroll table thead th button{display:flex;align-items:center;gap:8px;width:100%;padding:14px 20px;color:#374151!important;font:inherit;font-weight:700;text-transform:none;background:none;border:0;cursor:pointer;text-align:left;transition:background-color .15s,color .15s}
+body .invoice-journal .invoice-journal-scroll table thead th.is-right button{justify-content:flex-end}
+body .invoice-journal .invoice-journal-scroll table thead th button:hover{background:#e5e7eb;color:#111827!important}
+body .invoice-journal .invoice-journal-sort{margin-left:0!important;font-size:9px;line-height:1;letter-spacing:-1px;color:#9ca3af;transition:color .15s}
+body .invoice-journal .invoice-journal-scroll table thead th button:hover .invoice-journal-sort{color:#6b7280}
+body .invoice-journal .invoice-journal-scroll table thead th.is-sorted{background:#fdf2f3!important;border-bottom-color:#c81c30!important}
+body .invoice-journal .invoice-journal-scroll table thead th.is-sorted button{color:#a51425!important}
+body .invoice-journal .invoice-journal-scroll table thead th.is-sorted .invoice-journal-sort{color:#c81c30;font-size:11px;letter-spacing:0}

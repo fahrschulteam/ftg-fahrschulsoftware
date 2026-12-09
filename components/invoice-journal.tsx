@@ -1,6 +1,6 @@
 "use client";
 import SearchableSelect from '@/components/searchable-select';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./invoice-journal.css";
 
 type Invoice = { pdfExport?: {status:string;package_no:string;created_at:string;confirmed_at:string} | null; id: string; invoiceNo: string; studentId: string; recipient: string; issueDate: string; createdAt: string; dueDate: string; grossAmountCents: number; paidCents?: number; openCents?: number; status: string; datevStatus: string };
@@ -19,21 +19,30 @@ export function transferLabel(status: string, pdfStatus?:string) {
   if(pdfStatus==='exported') return 'PDF exportiert';
   return status === "übertragen" ? "Übertragen" : ["fehler", "fehlgeschlagen"].includes(status) ? "Fehler" : "Noch nicht exportiert";
 }
+const SORT_KEYS=["number","date","due","recipient","amount","payment","transfer"];
+const PAYMENT_ORDER=["Entwurf","Offen","Teilweise bezahlt","Bezahlt","Storniert"];
+const TRANSFER_ORDER=["Fehler","Noch nicht exportiert","PDF exportiert","DATEV-Übernahme bestätigt","Übertragen"];
 export default function InvoiceJournal<T extends Invoice>({invoices,students,onOpen}: {invoices:T[];students:Student[];onOpen:(invoice:T)=>void}) {
   const [search,setSearch]=useState("");
   const [payment,setPayment]=useState("");
   const [transfer,setTransfer]=useState("");
   const [from,setFrom]=useState("");
   const [to,setTo]=useState("");
+  // Sortierung: Standard = neueste Rechnung oben; die zuletzt gewählte Sortierung bleibt im Browser gespeichert.
   const [sort,setSort]=useState({key:"date",direction:-1});
+  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("ftg-invoice-journal-sort")||"null");if(saved&&SORT_KEYS.includes(saved.key)&&(saved.direction===1||saved.direction===-1))setSort(saved);}catch{}},[]);
+  const changeSort=(key:string)=>{const next={key,direction:sort.key===key?-sort.direction:1};setSort(next);try{localStorage.setItem("ftg-invoice-journal-sort",JSON.stringify(next));}catch{}};
   const person=(i:Invoice)=>students.find(s=>s.id===i.studentId);
   const recipient=(i:Invoice)=>i.recipient || [person(i)?.firstName,person(i)?.lastName].filter(Boolean).join(" ") || "Unbekannt";
+  const lastName=(i:Invoice)=>person(i)?.lastName || recipient(i).split(" ").slice(-1)[0];
   const date=(i:Invoice)=>i.issueDate || i.createdAt.slice(0,10);
   const rows=invoices.filter(i=>(!payment||paymentLabel(i)===payment)&&(!transfer||transferLabel(i.datevStatus,i.pdfExport?.status)===transfer)&&(!from||date(i)>=from)&&(!to||date(i)<=to)&&(!search||[i.invoiceNo,recipient(i),person(i)?.studentNo].join(" ").toLocaleLowerCase("de").includes(search.toLocaleLowerCase("de")))).sort((a,b)=>{
-    const value=(i:Invoice):string|number=>sort.key==="number"?i.invoiceNo:sort.key==="recipient"?recipient(i):sort.key==="amount"?i.grossAmountCents:sort.key==="payment"?paymentLabel(i):sort.key==="transfer"?transferLabel(i.datevStatus,i.pdfExport?.status):date(i);
-    const x=value(a),y=value(b);return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"de",{numeric:true}))*sort.direction;
+    const value=(i:Invoice):string|number=>sort.key==="number"?i.invoiceNo:sort.key==="recipient"?lastName(i)+" "+recipient(i):sort.key==="amount"?i.grossAmountCents:sort.key==="payment"?PAYMENT_ORDER.indexOf(paymentLabel(i)):sort.key==="transfer"?TRANSFER_ORDER.indexOf(transferLabel(i.datevStatus,i.pdfExport?.status)):sort.key==="due"?(i.dueDate||"9999-12-31"):date(i);
+    const compare=(x:string|number,y:string|number)=>typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"de",{numeric:true,sensitivity:"base"});
+    // Bei Gleichstand: neuere Rechnung (höhere Nummer) zuerst – so bleibt die Reihenfolge immer gleich.
+    return compare(value(a),value(b))*sort.direction || compare(b.invoiceNo,a.invoiceNo);
   });
-  const heading=(key:string,label:string)=><th scope="col" aria-sort={sort.key===key?(sort.direction===1?"ascending":"descending"):"none"}><button type="button" onClick={()=>setSort({key,direction:sort.key===key?-sort.direction:1})}>{label} <span aria-hidden="true">{sort.key===key?(sort.direction===1?"↑":"↓"):"↕"}</span></button></th>;
+  const heading=(key:string,label:string,align?:"right")=>{const active=sort.key===key;return <th scope="col" className={`${active?"is-sorted":""} ${align==="right"?"is-right":""}`} aria-sort={active?(sort.direction===1?"ascending":"descending"):"none"}><button type="button" title={`Nach „${label}“ sortieren`} onClick={()=>changeSort(key)}><span>{label}</span><span className="invoice-journal-sort" aria-hidden="true">{active?(sort.direction===1?"▲":"▼"):"▲▼"}</span></button></th>;};
   return <section className="core-card invoice-journal">
     <div className="invoice-journal-filters">
       <label>Suche<input type="search" placeholder="Rechnung, Empfänger, Schülernummer" value={search} onChange={e=>setSearch(e.target.value)}/></label>
@@ -44,7 +53,7 @@ export default function InvoiceJournal<T extends Invoice>({invoices,students,onO
       <button type="button" className="secondary-button" onClick={()=>{setSearch("");setPayment("");setTransfer("");setFrom("");setTo("");}}>Zurücksetzen</button>
     </div>
     <p className="invoice-journal-count" aria-live="polite">{rows.length} von {invoices.length} Rechnungen</p>
-    <div className="invoice-journal-scroll"><table><thead><tr>{heading("number","Rechnung")}{heading("date","Datum")}{heading("recipient","Empfänger")}{heading("amount","Betrag")}{heading("payment","Zahlungsstatus")}{heading("transfer","DATEV-Übergabe")}</tr></thead><tbody>{rows.map(i=><tr key={i.id}>
+    <div className="invoice-journal-scroll"><table><thead><tr>{heading("number","Rechnung")}{heading("date","Datum")}{heading("recipient","Empfänger")}{heading("amount","Betrag","right")}{heading("payment","Zahlungsstatus")}{heading("transfer","DATEV-Übergabe")}</tr></thead><tbody>{rows.map(i=><tr key={i.id}>
       <td><button type="button" className="invoice-journal-open" onClick={()=>onOpen(i)}>{i.invoiceNo}</button></td>
       <td>{new Date(date(i)+"T12:00:00").toLocaleDateString("de-DE")}<small>Fällig: {i.dueDate?new Date(i.dueDate+"T12:00:00").toLocaleDateString("de-DE"):"—"}</small></td>
       <td><strong>{recipient(i)}</strong><small>{person(i)?.studentNo}</small></td>
