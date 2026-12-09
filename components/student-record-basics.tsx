@@ -6,7 +6,10 @@ import {contractStart} from "@/lib/price-change";
 import {displayName} from "@/lib/display-labels";
 
 type Student={id:string;birthDate:string;data:Record<string,unknown>};
-type Appointment={id:string;studentId:string;appointmentDate:string;startTime:string;endTime:string;licenseClass:string;type:string;instructor:string;status:string};
+type Appointment={id:string;studentId:string;appointmentDate:string;startTime:string;endTime:string;licenseClass:string;type:string;instructor:string;status:string;examKind?:string;lessonKind?:string};
+// Termintyp lesbar (mit Umlauten), Prüfungen nach Art unterschieden.
+const appointmentLabel=(a:Appointment)=>a.type==='pruefung'?(a.examKind==='theoretisch'?'Theorieprüfung':a.examKind==='praktisch'?'Praktische Prüfung':'Prüfung'):({fahrstunde:'Fahrstunde',theorie:'Theorieunterricht',kurs:'Kurs',sonstiges:'Termin'} as Record<string,string>)[a.type]||displayName(a.type);
+const dayTile=(iso:string)=>{const d=new Date(iso+'T12:00:00');return {weekday:d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''),day:d.toLocaleDateString('de-DE',{day:'2-digit'}),month:d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')};};
 const value=(v:unknown)=>typeof v==="string"&&v.trim()?v:"Nicht hinterlegt";
 const date=(v:unknown)=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}/.test(v)?new Date(v.slice(0,10)+"T12:00:00").toLocaleDateString("de-DE"):value(v);
 
@@ -30,6 +33,6 @@ export default function StudentRecordBasics({student,children}:{student:Student;
    <div><dt>Datenschutz</dt><dd>{d.privacyConsent?"Bestätigt":"Noch offen"}</dd></div>
    <div><dt>Kontaktfreigabe</dt><dd>{d.contactConsent?"Erteilt":"Nicht erteilt"}</dd></div>
   </dl>{children&&<div className="record-basics-extra">{children}</div>}</article>
-  <article className="detail-card record-appointments-card"><div className="record-card-heading"><h3><CalendarDays size={18}/>Nächste Termine</h3><a href="/?bereich=kalender">Kalender öffnen ↗</a></div>{error?<p role="alert">{error}</p>:appointments===null?<p className="record-empty">Termine werden geladen …</p>:next.length?<ol className="record-appointments">{next.map(a=><li key={a.id}><strong>{date(a.appointmentDate)}{a.startTime?" · "+a.startTime+(a.endTime?"–"+a.endTime:""):""}</strong><span>{displayName(a.type)}{a.licenseClass?" · Klasse "+a.licenseClass:""}{a.instructor?" · "+a.instructor:""}</span></li>)}</ol>:<p className="record-empty">Keine bevorstehenden Termine eingetragen.</p>}</article>
+  <article className="detail-card record-appointments-card"><div className="record-card-heading"><h3><span className="record-appointments-icon"><CalendarDays size={18}/></span>Nächste Termine</h3><a className="record-appointments-link" href="/?bereich=kalender">Kalender öffnen<span aria-hidden="true">↗</span></a></div>{error?<p role="alert">{error}</p>:appointments===null?<p className="record-empty">Termine werden geladen …</p>:next.length?<ol className="record-appointments">{next.map(a=>{const t=dayTile(a.appointmentDate);return <li key={a.id} className={a.type==='pruefung'?'is-exam':''}><span className="record-appointment-date" aria-label={date(a.appointmentDate)}><small>{t.weekday}</small><b>{t.day}</b><small>{t.month}</small></span><span className="record-appointment-body"><strong>{appointmentLabel(a)}{a.startTime?<em>{a.startTime+(a.endTime?"–"+a.endTime:"")} Uhr</em>:null}</strong><span>{[date(a.appointmentDate),a.licenseClass?"Klasse "+a.licenseClass:"",a.instructor].filter(Boolean).join(" · ")}</span></span></li>;})}</ol>:<p className="record-empty">Keine bevorstehenden Termine eingetragen.</p>}</article>
  </div>;
 }
