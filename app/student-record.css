@@ -510,3 +510,57 @@ body .application-deadline-row button{min-height:40px}
 body .record-phase.is-deadline-soon small{color:#b45309;font-weight:700}
 body .record-phase.is-deadline-expired small{color:#b51c30;font-weight:700}
 body .record-phase.is-deadline-expired .record-phase-step{background:#b51c30;color:#fff}
+
+/* Chronologie der Schülerakte */
+body .student-timeline{display:grid;gap:14px}
+body .student-timeline .chrono-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}
+body .chrono-filters{display:flex;flex-wrap:wrap;gap:8px}
+body .chrono-filters button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 12px;border:1px solid #d1d5db;border-radius:999px;background:#fff;color:#374151;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+body .chrono-filters button span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f3f4f6;color:#6b7280;font-size:11px;font-weight:700;box-sizing:border-box}
+body .chrono-filters button.is-active{background:#b51c30;border-color:#b51c30;color:#fff}
+body .chrono-filters button.is-active span{background:rgba(255,255,255,.22);color:#fff}
+body .chrono-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+body .chrono-actions input{flex:1;min-width:220px;max-width:420px}
+body .chrono-actions a{display:inline-flex;align-items:center;gap:8px}
+body .timeline-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body .timeline-month{margin:14px 0 4px;font-size:13px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:#6b7280}
+body .timeline-card{position:relative;display:flex;gap:12px;padding:12px 14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px}
+body .timeline-dot{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f3f4f6;color:#4b5563;margin-top:2px}
+body .timeline-item.cat-nachricht .timeline-dot,body .timeline-item.cat-raten .timeline-dot{background:#fdf2f3;color:#b51c30}
+body .timeline-item.cat-zahlung .timeline-dot{background:#e2f4e9;color:#14723d}
+body .timeline-item.tone-ok .timeline-card{border-left:4px solid #15803d}
+body .timeline-item.tone-warn .timeline-card{border-left:4px solid #d97706}
+body .timeline-item.tone-bad .timeline-card{border-left:4px solid #b51c30}
+body .timeline-body{flex:1;min-width:0;display:grid;gap:4px}
+body .timeline-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#6b7280}
+body .timeline-badge{padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#4b5563;font-weight:700;font-size:11px}
+body .timeline-title{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+body .timeline-title strong{font-size:14px;color:#1f2937}
+body .timeline-title b{font-size:14px;color:#1f2937;white-space:nowrap}
+body .timeline-title b.is-negative{color:#b51c30}
+body .timeline-detail{margin:0;font-size:13px;color:#4b5563;overflow-wrap:anywhere}
+body .timeline-toggle{justify-self:start;display:inline-flex;align-items:center;gap:5px;padding:2px 0;border:0;background:none;color:#a51425;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+body .timeline-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+body .timeline-proof{display:grid;gap:10px;margin-top:6px;padding:12px;border-radius:8px;background:#f9fafb;border:1px solid #eef0f3}
+body .timeline-proof dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;margin:0}
+body .timeline-proof dt{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6b7280}
+body .timeline-proof dd{margin:0;font-size:13px;color:#1f2937;overflow-wrap:anywhere}
+body .timeline-proof-content{padding:10px 12px;background:#fff;border:1px solid #e5e7eb;border-radius:6px}
+body .timeline-proof-content strong{display:block;margin-bottom:6px;font-size:13px}
+body .timeline-proof-content p{margin:0;white-space:pre-line;font-size:13px;line-height:1.5;color:#374151}
+body .timeline-proof .secondary-button{justify-self:start;display:inline-flex;align-items:center;gap:6px}
+/* Druckansicht (Nachweis) */
+body .timeline-print{max-width:210mm;margin:20px auto;padding:16mm;background:#fff;color:#111;font:11pt/1.4 Arial,Helvetica,sans-serif}
+body .timeline-print-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+body .timeline-print-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;font-size:9pt;text-align:right;color:#374151}
+body .timeline-print-head img{height:46px}
+body .timeline-print h1{margin:18px 0 10px;font-size:16pt}
+body .timeline-print-facts{border-collapse:collapse;margin-bottom:14px;font-size:10pt}
+body .timeline-print-facts th{text-align:left;padding:2px 16px 2px 0;color:#6b7280;font-weight:600}
+body .timeline-print-list{list-style:none;margin:0;padding:0}
+body .timeline-print-list>li{padding:8px 0;border-top:1px solid #e5e7eb;break-inside:avoid}
+body .timeline-print-row{display:grid;grid-template-columns:34mm 30mm 1fr auto;gap:8px;align-items:baseline;font-size:10pt}
+body .timeline-print-row span{color:#6b7280;font-size:9pt}
+body .timeline-print .timeline-proof{margin:6px 0 0 34mm;background:#fafafa}
+body .timeline-print-foot{margin-top:16px;font-size:8.5pt;color:#6b7280}
+@media print{@page{size:A4;margin:14mm}body .timeline-print{margin:0;padding:0;max-width:none}body .timeline-print .no-print{display:none}body .timeline-print .timeline-proof-content{break-inside:auto}}
