@@ -25,6 +25,17 @@ Die Seite zeigt zusätzlich einen Probelauf ohne Versand.
   zusätzlich `data.smsAppointmentsOptOut`.
 - Jeder Versand steht im Kommunikationsverlauf des Schülers.
 
+## Fristablauf-E-Mail an den Fahrschüler
+
+- Schalter „Fristablauf: E-Mail an den Fahrschüler“ (ab Werk aus).
+- Fristablauf je Klasse = Antragsabgabe + 1 Jahr; nach bestandener Theorieprüfung = Theorieprüfung + 1 Jahr
+  (`lib/application-deadline.ts`).
+- Einmalig ab 3 Monate vor Fristablauf (Schlüssel `auto:frist:<Schüler>:<Frist>`); mehrere Klassen mit
+  gleicher Frist in einer E-Mail. Nicht bei abgelaufener Frist, bestandener Praxisprüfung,
+  abgeschlossener Ausbildung oder archivierten Schülern. Ohne E-Mail-Adresse: nur im Probelauf sichtbar.
+
+Test: `node tests/deadline-reminder.cjs`.
+
 ## Täglicher Lauf
 
 - `POST /api/automation/daily` auf der Portal-Adresse, nur mit dem Schlüssel aus
