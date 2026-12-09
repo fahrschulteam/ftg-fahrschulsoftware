@@ -1778,7 +1778,7 @@ function HelpView({ setView }: { setView: (view: View) => void }) {
           .includes(needle)),
   );
   return (
-    <div className="help-portal">
+    <div className="core-content help-portal">
       <section className="core-card help-hero">
         <div>
           <span className="help-kicker">
@@ -1799,24 +1799,33 @@ function HelpView({ setView }: { setView: (view: View) => void }) {
           />
         </label>
       </section>
-      <div className="help-categories" aria-label="Hilfethemen">
-        {categories.map((item) => (
-          <button
-            key={item}
-            className={category === item ? "is-active" : ""}
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-      <div className="help-results-head">
-        <div>
-          <BookOpenCheck size={20} />
-          <strong>{visible.length} Lösungen</strong>
+      <section className="core-card help-toolbar">
+        <div className="help-categories" aria-label="Hilfethemen">
+          {categories.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={category === item ? "is-active" : ""}
+              aria-pressed={category === item}
+              onClick={() => setCategory(item)}
+            >
+              {item}
+              <span className="help-category-count">
+                {item === "Alle"
+                  ? helpArticles.length
+                  : helpArticles.filter((article) => article.category === item).length}
+              </span>
+            </button>
+          ))}
         </div>
-        <span>Schritt für Schritt</span>
-      </div>
+        <div className="help-results-head">
+          <div>
+            <BookOpenCheck size={18} />
+            <strong>{visible.length} {visible.length === 1 ? "Lösung" : "Lösungen"}</strong>
+          </div>
+          <span>Zum Aufklappen auf eine Lösung klicken – Schritt für Schritt erklärt</span>
+        </div>
+      </section>
       <div className="help-grid">
         {visible.map((article) => (
           <details className="core-card help-article" key={article.title}>

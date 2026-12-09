@@ -1,0 +1,43 @@
+/* Hilfe & Lösungen – an das Design der übrigen Verwaltung angepasst (gleiche Ränder, Karten, Schriftgrößen) */
+body .core-content.help-portal{display:grid;gap:14px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+body .core-content.help-portal>*{min-width:0;box-sizing:border-box}
+
+/* Kopfbereich wie die anderen Seitenköpfe: weiße Karte, rote Kante links */
+body .help-portal .help-hero{background:#fff!important;border:1px solid #dfe3e8!important;border-left:4px solid #b51c30!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;padding:20px 24px!important;gap:24px!important;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr)!important}
+body .help-portal .help-kicker{font-size:11px;font-weight:700;letter-spacing:.07em;color:#b51c30}
+body .help-portal .help-hero h2{margin:6px 0 4px!important;font-size:22px!important;font-weight:750!important;color:#1f2937!important;letter-spacing:-.01em}
+body .help-portal .help-hero p{font-size:14px;color:#6b7280}
+body .help-portal .help-search{min-height:46px;border-radius:10px;border-color:#d1d5db;box-shadow:none;padding:0 14px}
+body .help-portal .help-search:focus-within{border-color:#b51c30;box-shadow:0 0 0 3px rgba(181,28,48,.12)}
+body .help-portal .help-search input{font-size:14px}
+
+/* Filterleiste: eine Karte mit Innenabstand, Knöpfe brechen um statt abgeschnitten zu werden */
+body .help-portal .help-toolbar{display:grid;gap:12px;padding:14px 16px!important;background:#fff!important;border:1px solid #dfe3e8!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important}
+body .help-portal .help-categories{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important;padding:0!important}
+body .help-portal .help-categories button{display:inline-flex;align-items:center;gap:7px;min-height:34px!important;padding:6px 12px!important;border:1px solid #d1d5db!important;border-radius:999px!important;background:#fff!important;color:#374151!important;font-size:13px!important;font-weight:600!important;line-height:1.2;transition:background-color .15s,border-color .15s,color .15s}
+body .help-portal .help-categories button:hover{background:#f3f4f6!important;border-color:#9ca3af!important}
+body .help-portal .help-categories button.is-active{background:#b51c30!important;border-color:#b51c30!important;color:#fff!important}
+body .help-portal .help-categories button:focus-visible{outline:2px solid #b51c30;outline-offset:2px}
+body .help-portal .help-category-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f3f4f6;color:#6b7280;font-size:11px;font-weight:700;box-sizing:border-box}
+body .help-portal .help-categories button.is-active .help-category-count{background:rgba(255,255,255,.22);color:#fff}
+body .help-portal .help-results-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding-top:12px;border-top:1px solid #eef0f3;color:#6b7280;font-size:13px}
+body .help-portal .help-results-head>div{gap:8px;color:#1f2937;font-size:14px}
+body .help-portal .help-results-head svg{color:#b51c30}
+
+/* Lösungskarten: gleiche Kanten wie die Leiste darüber */
+body .help-portal .help-grid{gap:12px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+body .help-portal .help-article{background:#fff!important;border:1px solid #dfe3e8!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;transition:border-color .15s,box-shadow .15s}
+body .help-portal .help-article:hover{border-color:#c4c9d0!important;box-shadow:0 4px 12px rgba(16,24,40,.06)!important}
+body .help-portal .help-article[open]{border-color:#b51c30!important}
+body .help-portal .help-article summary{min-height:0!important;padding:18px 20px!important;align-items:flex-start!important}
+body .help-portal .help-article summary>svg{margin-top:2px}
+body .help-portal .help-article summary span{color:#b51c30;font-size:11px;font-weight:700}
+body .help-portal .help-article summary strong{font-size:16px;font-weight:700;color:#1f2937}
+body .help-portal .help-article summary p{color:#6b7280}
+body .help-portal .help-article-body{padding:0 20px 18px!important}
+
+@media(max-width:760px){
+ body .help-portal .help-hero{grid-template-columns:1fr!important;padding:16px!important}
+ body .help-portal .help-grid{grid-template-columns:1fr}
+ body .help-portal .help-toolbar{padding:12px!important}
+}

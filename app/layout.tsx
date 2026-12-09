@@ -13,6 +13,7 @@ import "./workspace-density.css";
 import "./workspace-design.css";
 import "./mobile-app-design.css";
 import "./verwaltung-handy.css";
+import "./help-portal.css";
 export const metadata: Metadata = {
   title: "FTG Fahrschulverwaltung",
   description: "Fahrschüler, Online-Anmeldungen, Abrechnung und DATEV-Vorbereitung für das Fahrschulteam Thorsten Gels.",
