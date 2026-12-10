@@ -195,3 +195,9 @@ body:has(.driver-fixed-viewport) .registration-sheet .mobile-participants span {
 .driver-install-banner .primary-button{width:100%;margin-top:4px;min-height:44px}
 .driver-install-close{position:absolute;top:8px;right:8px;border:0;background:none;padding:6px;color:#6b7280}
 .driver-install-banner li svg{display:inline-block!important;vertical-align:-2px;margin:0 2px}
+
+/* Bußgeldkatalog (eingebettet aus dem FTG Unterrichtsrechner) */
+.instructor-mobile-app .instructor-bussgeld {display:flex;flex-direction:column;gap:6px;margin:0 -2px;}
+.instructor-mobile-app .instructor-bussgeld iframe {display:block;width:100%;height:calc(100dvh - 230px);min-height:480px;border:1px solid #e3e1dd;border-radius:14px;background:#f3f2f0;}
+.instructor-mobile-app .instructor-bussgeld-note {margin:0 4px 90px;font-size:12px;line-height:1.4;color:#687482;}
+.instructor-mobile-app .instructor-bussgeld-note a {color:#b81928;font-weight:650;}
