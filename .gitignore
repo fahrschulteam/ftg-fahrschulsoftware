@@ -54,3 +54,7 @@ next-env.d.ts
 *.sqlite3
 /backups/
 /site.tar.gz
+
+# Nachtsicherungen und Zugang des Büro-PCs (Ordner 57)
+Backups/
+Backup-Programm/zugang.json

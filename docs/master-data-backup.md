@@ -23,7 +23,7 @@ Jeder tatsächliche Abschnitt erhält SHA-256 und wird im zweiten Durchlauf voll
 
 Die Sicherung ist ausdrücklich **keine atomare Momentaufnahme** über alle Leseanfragen und die Dateiablage. Vor einem Systemwechsel ruhiges Wartungsfenster, Belegverknüpfungen und laufende Funktionen in einer getrennten Cloud-Umgebung prüfen. Prüfsummen belegen Integrität, keine digitale Urheberschaft.
 
-Grenzen: 95 Anwendungstabellen, 10.000 Originaldateien, maximal 10.002 ZIP-Einträge insgesamt, 1 GiB Archiv-Nutzdaten, 32 MiB je Original, 8 MiB je kodiertem Datenabschnitt, 16 MiB Schema-Metadaten. Virtuelle Tabellen oder nicht verlustfrei lesbare Strukturen verlangen einen gesonderten Export. Bei Überschreitung Abbruch, keine gekürzte Sicherung. Keine automatische periodische Sicherung eingerichtet.
+Grenzen: 95 Anwendungstabellen, 10.000 Originaldateien, maximal 10.002 ZIP-Einträge insgesamt, 1 GiB Archiv-Nutzdaten, 32 MiB je Original, 8 MiB je kodiertem Datenabschnitt, 16 MiB Schema-Metadaten. Virtuelle Tabellen oder nicht verlustfrei lesbare Strukturen verlangen einen gesonderten Export. Bei Überschreitung Abbruch, keine gekürzte Sicherung. Automatische Nachtsicherung: siehe docs/nachtsicherung.md.
 
 ## Lokaler Wiederherstellungstest
 

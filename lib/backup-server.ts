@@ -2,6 +2,8 @@ import {canonicalJson,sha256} from './master-review-contract';
 import {backupZipStream,type BackupZipEntry} from './backup-zip-stream';
 type BackupDb=Pick<D1Database,'prepare'|'batch'>;
 const rowsPerPart=2000;
+// Nachtsicherungen liegen in derselben Ablage, gehören aber nie selbst in eine Sicherung.
+export const BACKUP_PREFIX='nightly-backups/';
 const quote=(s:string)=>'"'+s.replace(/"/g,'""')+'"';
 const schemaSql="SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL AND substr(name,1,7)<>'sqlite_' AND substr(name,1,4)<>'_cf_' ORDER BY type,name";
 type SchemaRow={type:string;name:string;tbl_name:string;sql:string};
@@ -12,7 +14,7 @@ export async function backupInventory(db:BackupDb,bucket:R2Bucket){
  const schema=(await db.prepare(schemaSql).all<SchemaRow>()).results;
  const tables=schema.filter(x=>x.type==='table');if(!tables.length||tables.length>95||tables.some(t=>/CREATE\s+VIRTUAL\s+TABLE/i.test(t.sql)))throw Error('Datenbankumfang erfordert einen gesonderten Export; keine verkürzte Sicherung.');
  const objects:ReturnType<typeof objectMeta>[]=[];let cursor:string|undefined;
- do{const page=await bucket.list({cursor,limit:1000,include:['httpMetadata','customMetadata']} as R2ListOptions & {include:('httpMetadata'|'customMetadata')[]});objects.push(...page.objects.map(objectMeta));if(objects.length>10000)throw Error('Mehr als 10.000 Dateien; gesonderter Export erforderlich.');cursor=page.truncated?page.cursor:undefined;if(page.truncated&&!cursor)throw Error('Dateiliste unvollständig.');}while(cursor);
+ do{const page=await bucket.list({cursor,limit:1000,include:['httpMetadata','customMetadata']} as R2ListOptions & {include:('httpMetadata'|'customMetadata')[]});objects.push(...page.objects.filter(o=>!o.key.startsWith(BACKUP_PREFIX)).map(objectMeta));if(objects.length>10000)throw Error('Mehr als 10.000 Dateien; gesonderter Export erforderlich.');cursor=page.truncated?page.cursor:undefined;if(page.truncated&&!cursor)throw Error('Dateiliste unvollständig.');}while(cursor);
  const bytes=objects.reduce((n,x)=>n+x.size,0);if(bytes>1024*1024*1024||objects.some(x=>x.size>32*1024*1024))throw Error('Dateibestand über Exportgrenze (1 GiB gesamt / 32 MiB je Datei); keine gekürzte Sicherung.');
  const counts=(await db.batch(tables.map(t=>db.prepare(`SELECT COUNT(*) AS count FROM ${quote(t.name)}`)))).map(r=>r.results[0] as {count:number});
 

@@ -24,7 +24,7 @@ export function isPublicPortalPath(path: string, method: string): boolean {
       || /^\/assets\/[A-Za-z0-9_./-]+\.(js|css|woff2?|png|svg|jpg)$/.test(path)
       || /^\/_next\/static\//.test(path);
   }
-  return (method === 'POST' && (path === '/api/automation/daily' || path === '/api/automation/weekly-push' || path === '/api/public-registration' || path === '/api/portal/redeem' || path === '/api/office-devices/connect' || path === '/api/office-auth/login' || path === '/api/office-auth/logout' || path === '/api/office-auth/reset-request' || path === '/api/office-auth/reset' || path === '/api/portal/logout' || path === '/api/portal/theory-checkin' || path === '/api/mobile-device-connect' || path === '/api/mobile-device-install' || path === '/api/mobile/driver' || path === '/api/mobile/sync'))
+  return (method === 'POST' && (path === '/api/automation/daily' || path === '/api/automation/weekly-push' || path === '/api/automation/backup' || path === '/api/public-registration' || path === '/api/portal/redeem' || path === '/api/office-devices/connect' || path === '/api/office-auth/login' || path === '/api/office-auth/logout' || path === '/api/office-auth/reset-request' || path === '/api/office-auth/reset' || path === '/api/portal/logout' || path === '/api/portal/theory-checkin' || path === '/api/mobile-device-connect' || path === '/api/mobile-device-install' || path === '/api/mobile/driver' || path === '/api/mobile/sync'))
     || (method === 'POST' && path === '/api/receipt-mobile')
     || ((method === 'PUT' || method === 'DELETE') && path === '/api/mobile/driver');
 }
