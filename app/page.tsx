@@ -2063,7 +2063,17 @@ function Dashboard({
       </div>
       {counts.owner && <section className="core-card owner-weekly-dashboard">
         <CardHead title="Inhaber-Wochenübersicht" subtitle={`Seit ${counts.owner.weekStart ? new Date(`${counts.owner.weekStart}T12:00:00Z`).toLocaleDateString("de-DE") : "Montag"}`} />
-        <div className="owner-weekly-metrics"><div><span>Neue Schüler</span><strong>{counts.owner.newStudents}</strong></div><div><span>Erledigte Termine</span><strong>{counts.owner.completedAppointments}</strong></div><div><span>Prüfungen bestanden</span><strong>{counts.owner.passedExams} / {counts.owner.exams}</strong></div><div><span>Rechnungen</span><strong>{(counts.owner.invoicedCents/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"})}</strong></div><div><span>Zahlungseingänge</span><strong>{(counts.owner.receivedCents/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"})}</strong></div><div><span>Neue Leistungen, noch nicht abgerechnet</span><strong>{(counts.owner.unbilledCents/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"})}</strong></div></div>
+        <div className="owner-weekly-metrics">{([
+          ["Neue Schüler", String(counts.owner.newStudents), "students", "", "Zur Fahrschülerliste"],
+          ["Erledigte Termine", String(counts.owner.completedAppointments), "schedule", "", "Zum Terminkalender"],
+          ["Prüfungen bestanden", `${counts.owner.passedExams} / ${counts.owner.exams}`, "examPlanning", "", "Zur Prüfungsplanung"],
+          ["Rechnungen", (counts.owner.invoicedCents/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"}), "billing", "invoices", "Zum Rechnungsjournal"],
+          ["Zahlungseingänge", (counts.owner.receivedCents/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"}), "billing", "payments", "Zu Zahlungseingänge & Bank"],
+          ["Neue Leistungen, noch nicht abgerechnet", (counts.owner.unbilledCents/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"}), "billing", "run", "Zum Rechnungslauf"],
+        ] as [string, string, View, string, string][]).map(([label, value, target, financeTab, hint]) => {
+          const open = () => { if (financeTab) { try { window.sessionStorage.setItem("ftgFinanceTab", financeTab); } catch {} } setView(target); };
+          return <div key={label} role="button" tabIndex={0} className="owner-metric-link" title={hint} aria-label={`${label}: ${value} – ${hint}`} onClick={open} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } }}><span>{label}</span><strong>{value}</strong></div>;
+        })}</div>
         <OwnerFollowUps items={counts.owner.attention} />
       </section>}
       <section className="core-card">
@@ -6659,7 +6669,7 @@ function BillingView({
   const [bookingEnabled,setBookingEnabled]=useState(false);
   useEffect(()=>{fetch('/api/datev/policy',{cache:'no-store'}).then(async r=>{if(r.ok){const p=await r.json() as {bookingExports:boolean};setBookingEnabled(p.bookingExports===true);}}).catch(()=>{});},[]);
   const [financeTab, setFinanceTab] = useState("overview");
-  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get('bereich')==='kasse')setFinanceTab('cash');if(params.get('bereich')==='finanzen'){const tab=params.get('ansicht');if(tab&&['payments','cash','datev','installments','dunning'].includes(tab))setFinanceTab(tab);}},[]);
+  useEffect(()=>{try{const wanted=window.sessionStorage.getItem('ftgFinanceTab');if(wanted){window.sessionStorage.removeItem('ftgFinanceTab');setFinanceTab(wanted);return;}}catch{}const params=new URLSearchParams(window.location.search);if(params.get('bereich')==='kasse')setFinanceTab('cash');if(params.get('bereich')==='finanzen'){const tab=params.get('ansicht');if(tab&&['payments','cash','datev','installments','dunning'].includes(tab))setFinanceTab(tab);}},[]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
