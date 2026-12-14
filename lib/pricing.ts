@@ -24,7 +24,9 @@ const categories = [
 ] as const;
 
 function id(profile: string, category: string) { return `${profile}-${category}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
-export function defaultPrices() { return rows.flatMap((row) => categories.map(({ category, description, priceIndex, bookOnEnrollment, sortOrder }) => { const gross = category === "unfallversicherung" ? 5 : priceIndex === null ? 0 : row[priceIndex]; return { id: id(row[0], category), profile: row[0], category, description, grossAmountCents: Math.round(gross * 100), taxRate: category === "lernmaterial" ? 7 : 19, source: "FTG Preisliste 2025.xlsx", effectiveFrom: "2025-01-01", active: priceIndex === null ? true : gross > 0, bookOnEnrollment, sortOrder, updatedAt: new Date().toISOString() }; })); }
+// Nutzfahrzeugklassen sind umsatzsteuerfrei (§ 4 Nr. 21 UStG), siehe Migration 0080.
+const NUTZFAHRZEUG_STEUERFREI = new Set(["C", "CE", "C1", "C1E", "T", "D", "DE", "D1", "D1E"]);
+export function defaultPrices() { return rows.flatMap((row) => categories.map(({ category, description, priceIndex, bookOnEnrollment, sortOrder }) => { const gross = category === "unfallversicherung" ? 5 : priceIndex === null ? 0 : row[priceIndex]; return { id: id(row[0], category), profile: row[0], category, description, grossAmountCents: Math.round(gross * 100), taxRate: NUTZFAHRZEUG_STEUERFREI.has(row[0] as string) ? 0 : category === "lernmaterial" ? 7 : 19, source: "FTG Preisliste 2025.xlsx", effectiveFrom: "2025-01-01", active: priceIndex === null ? true : gross > 0, bookOnEnrollment, sortOrder, updatedAt: new Date().toISOString() }; })); }
 let catalogReady: Promise<void> | undefined;
 async function seedPriceCatalog() {
   const db = getDb();

@@ -26,6 +26,8 @@ export async function PUT(request: Request) {
     if (shared) { const current=await readInvoiceIssuer(); if (['name','street','city','phone','email'].some(k=>issuer[k as keyof typeof issuer]!==current[k as keyof typeof current])) return Response.json({error:'Bitte gemeinsame Firmenangaben unter Gemeinsame Stammdaten speichern.',url:'/shared-core/index.html'},{status:409}); }
     if (!issuer.name || !issuer.street || !issuer.city) return Response.json({ error: 'Name und vollständige Anschrift der Fahrschule fehlen.' }, { status: 400 });
     if (issuer.taxId && !/^[A-Za-z0-9/ .-]{6,30}$/.test(issuer.taxId)) return Response.json({ error: 'Bitte Steuernummer oder USt-IdNr. prüfen.' }, { status: 400 });
+    issuer.eInvoice = issuer.eInvoice === 'aus' ? 'aus' : 'an';
+    if (!issuer.taxExemptNote || !issuer.passThroughNote || !issuer.azavNote) return Response.json({ error: 'Bitte alle drei Hinweise für Positionen ohne Umsatzsteuer ausfüllen.' }, { status: 400 });
     const iban = issuer.iban.replace(/\s/g, '').toUpperCase();
     if (iban && !validIban(iban)) return Response.json({ error: 'Die IBAN ist ungültig. Bitte Zahl und Prüfziffern kontrollieren.' }, { status: 400 });
     issuer.iban = iban.replace(/.{4}(?=.)/g, '$& ');

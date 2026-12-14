@@ -1,20 +1,28 @@
 import {DIN5008,mm,dinIban} from './din-5008';
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import * as fontkitModule from '@pdf-lib/fontkit';
+import { invoiceFontBold, invoiceFontRegular } from './invoice-pdfa-assets';
+import { finishInvoicePdfA } from './invoice-pdfa';
+import { zeroRateNotes } from './zugferd-xml';
 import type { InvoiceIssuer } from './invoice-issuer';
 import { groupInvoiceLines, type InvoiceLine } from './invoice-lines';
 
-type Invoice = { invoiceNo: string; recipient: string; recipientAddress: string; issueDate: string; serviceDate: string; dueDate: string; items: string; netAmountCents: number; taxAmountCents: number; grossAmountCents: number; status: string };
+type Invoice = { licenseClass?: string; invoiceNo: string; recipient: string; recipientAddress: string; issueDate: string; serviceDate: string; dueDate: string; items: string; netAmountCents: number; taxAmountCents: number; grossAmountCents: number; status: string };
 const money = (cents: number) => (cents / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const date = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split('-').reverse().join('.') : value || '–';
-const printable = (value: string) => value.replace(/[\u2013\u2014]/g, '-').replace(/\u2022/g, '·').replace(/\u00a0/g, ' ').replace(/[^\x20-\x7E\xA0-\xFF\u20AC\n]/g, '?');
+const printable = (value: string) => value.replace(/[\u2013\u2014]/g, '-').replace(/\u2022/g, '·').replace(/\u00a0/g, ' ').replace(/[^\x20-\x7E\xA0-\xFF\u20AC\u2018-\u201E\n]/g, '?') /* eingebettete Schrift: deutsche Anführungszeichen möglich */;
 
-export async function portalInvoicePdf(invoice: Invoice, issuer: InvoiceIssuer, logoBytes: Uint8Array): Promise<Uint8Array> {
-  const pdf = await PDFDocument.create();
+// eInvoiceXml: eingebettete E-Rechnung (ZUGFeRD). Ohne XML entsteht trotzdem eine PDF/A-3 mit eingebetteten Schriften.
+export async function portalInvoicePdf(invoice: Invoice, issuer: InvoiceIssuer, logoBytes: Uint8Array, eInvoiceXml?: { name: string; xml: string }): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create({ updateMetadata: false });
+  // UMD-Paket: je nach Bundler liegt fontkit unter .default oder direkt im Modul.
+  pdf.registerFontkit(((fontkitModule as unknown as { default?: unknown }).default ?? fontkitModule) as Parameters<typeof pdf.registerFontkit>[0]);
   const logo = await pdf.embedJpg(logoBytes);
-  const regular = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  // Schriften werden eingebettet (PDF/A); Liberation Sans hat dieselben Maße wie Helvetica.
+  const regular = await pdf.embedFont(invoiceFontRegular(), { subset: true });
+  const bold = await pdf.embedFont(invoiceFontBold(), { subset: true });
   const red = rgb(.75, .08, .15), charcoal = rgb(.14, .17, .20), gray = rgb(.38, .43, .48);
-  const pale = rgb(.96, .97, .98), border = rgb(.85, .87, .89), white = rgb(1, 1, 1);
+  const pale = rgb(.96, .97, .98), border = rgb(.85, .87, .89), headGray = rgb(.89, .90, .92);
   const W = mm(DIN5008.width), H = mm(DIN5008.height), L = mm(DIN5008.left), R = W - mm(DIN5008.right);
   let page!: PDFPage, y = 0, pageNo = 0;
   function write(value: string, x: number, baseline: number, size = 10, font: PDFFont = regular, color = charcoal) {
@@ -58,11 +66,12 @@ export async function portalInvoicePdf(invoice: Invoice, issuer: InvoiceIssuer, 
     right(`Seite ${pageNo}`, R, 25, 8, regular, gray);
   }
   function tableHead() {
-    page.drawRectangle({ x: L, y: y - 31, width: R - L, height: 31, color: charcoal });
-    write('LEISTUNG', L + 12, y - 20, 8.5, bold, white);
-    right('MENGE', 348, y - 20, 8.5, bold, white);
-    right('NETTO / ST.', 447, y - 20, 8.5, bold, white);
-    right('BRUTTO', R - 12, y - 20, 8.5, bold, white);
+    // Tabellenkopf in leichtem Grau mit dunkler Schrift (Wunsch 14.12.2026).
+    page.drawRectangle({ x: L, y: y - 31, width: R - L, height: 31, color: headGray });
+    write('LEISTUNG', L + 12, y - 20, 8.5, bold, charcoal);
+    right('MENGE', 348, y - 20, 8.5, bold, charcoal);
+    right('NETTO / ST.', 447, y - 20, 8.5, bold, charcoal);
+    right('BRUTTO', R - 12, y - 20, 8.5, bold, charcoal);
     y -= 31;
   }
   function newPage(continued = false) {
@@ -150,10 +159,11 @@ export async function portalInvoicePdf(invoice: Invoice, issuer: InvoiceIssuer, 
   page.drawLine({ start: { x: 340, y: y - 31 }, end: { x: R - 12, y: y - 31 }, thickness: .7, color: border });
   write('Rechnungsbetrag', 340, y - 53, 10, bold, charcoal); right(money(invoice.grossAmountCents), R - 12, y - 53, 12, bold, red);
   y -= 107;
+  // Hinweise zu Positionen ohne Umsatzsteuer: je Position passend (Gebühren, § 4 Nr. 21, AZAV).
+  for (const note of rates.has(0) ? zeroRateNotes(invoice.items, issuer, invoice.licenseClass) : []) { if (y < 170) newPage(); for (const line of wrap(note, R - L, 9, bold)) { write(line, L, y, 9, bold, charcoal); y -= 13; } y -= 3; }
   if (y > 170) write('Bitte bei der Überweisung die Rechnungsnummer als Verwendungszweck angeben.', L, y, 9, regular, gray);
+  if (eInvoiceXml && y - 14 > 170) write('Diese Rechnung enthält die Rechnungsdaten zusätzlich als E-Rechnung (ZUGFeRD, EN 16931).', L, y - 14, 7.5, regular, gray);
   footer();
-  pdf.setTitle(`Rechnung ${invoice.invoiceNo}`);
-  pdf.setAuthor(issuer.name);
-  pdf.setSubject('FTG Geschäftsbriefprofil nach DIN 5008:2020, Form B');
+  await finishInvoicePdfA(pdf, { title: `Rechnung ${invoice.invoiceNo}`, author: issuer.name, subject: 'FTG Geschäftsbriefprofil nach DIN 5008:2020, Form B', invoiceNo: invoice.invoiceNo }, eInvoiceXml);
   return pdf.save();
 }

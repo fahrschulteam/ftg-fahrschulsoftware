@@ -1,0 +1,46 @@
+// E-Rechnung (ZUGFeRD / EN 16931): Inhalt der eingebetteten XML-Daten.
+const fs=require('node:fs'),Module=require('node:module'),path=require('node:path'),ts=require('typescript'),assert=require('node:assert/strict');
+const file=path.resolve('lib/zugferd-xml.ts'),m=new Module(file,module);m.filename=file;m.paths=module.paths;m._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {zugferdXml,splitAddress,zeroRateNote,zeroRateNotes,isExemptTrainingClass}=m.exports;
+const issuer={name:'Fahrschulteam Thorsten Gels',street:'Rheiner Str. 158',city:'49809 Lingen (Ems)',phone:'0591 51403',email:'lingen@fahrschulteam.info',taxId:'61/123/45678',bankName:'Bank',iban:'DE02 2805 0100 0000 0000 00',bic:'BRLADE21LER',accountHolder:'',eInvoice:'an',taxExemptNote:'Umsatzsteuerfrei nach § 4 Nr. 21 UStG'};
+const items=[{description:'BKF-Weiterbildung <Modul 1> & Eco',quantity:2,unitPriceCents:12605.042016806723,taxRate:19},{description:'Rabatt',quantity:1,unitPriceCents:-1000,taxRate:19},{description:'AZAV-Maßnahme',quantity:1,unitPriceCents:50000,taxRate:0}];
+const base={invoiceNo:'RE-2027-0000001',recipient:'Spedition Müller & Söhne GmbH',recipientAddress:'z. Hd. Buchhaltung\nLindenstraße 12\n49808 Lingen (Ems)',issueDate:'2027-01-04',serviceDate:'2027-01-02',dueDate:'2027-01-18',items:JSON.stringify(items),netAmountCents:74210,taxAmountCents:4600,grossAmountCents:78810};
+const xml=zugferdXml(base,issuer);
+assert.match(xml,/<ram:TypeCode>380<\/ram:TypeCode>/);
+assert.match(xml,/urn:cen\.eu:en16931:2017/);
+assert.match(xml,/Müller &amp; Söhne/);assert.match(xml,/&lt;Modul 1&gt;/);
+assert.match(xml,/<ram:ID schemeID="FC">61\/123\/45678<\/ram:ID>/,'Steuernummer');
+assert.match(xml,/<ram:SellerTradeParty><ram:ID>61\/123\/45678<\/ram:ID>/,'Verkäuferkennung ohne USt-IdNr. (BR-CO-26)');
+assert.match(xml,/<ram:BilledQuantity unitCode="C62">-1<\/ram:BilledQuantity>/,'Rabatt als negative Menge');
+assert.match(xml,/<ram:ExemptionReason>Umsatzsteuerfrei nach § 4 Nr\. 21 UStG<\/ram:ExemptionReason><ram:BasisAmount>500\.00<\/ram:BasisAmount><ram:CategoryCode>E<\/ram:CategoryCode>/);
+assert.match(xml,/<ram:GrandTotalAmount>788\.10<\/ram:GrandTotalAmount>/);
+assert.match(xml,/<ram:IBANID>DE02280501000000000000<\/ram:IBANID>/);
+assert.match(xml,/<ram:LineOne>z\. Hd\. Buchhaltung<\/ram:LineOne><ram:LineTwo>Lindenstraße 12<\/ram:LineTwo>/);
+const vat=zugferdXml(base,{...issuer,taxId:'DE 123456789'});
+assert.match(vat,/<ram:ID schemeID="VA">DE123456789<\/ram:ID>/);assert.doesNotMatch(vat,/<ram:SellerTradeParty><ram:ID>/);
+const storno={...base,invoiceNo:'ST-2027-0000001',documentType:'storno',items:JSON.stringify(items.map(i=>({...i,quantity:-Math.abs(i.quantity)}))),netAmountCents:-76210,taxAmountCents:-4790,grossAmountCents:-81000};
+// Rabattzeile im Storno: Preis negativ, Menge negativ → wird positiv gerechnet; Summen daher separat bestimmen.
+const s2={...storno,items:JSON.stringify(items.filter(i=>i.unitPriceCents>0).map(i=>({...i,quantity:-i.quantity}))),netAmountCents:-75210,taxAmountCents:-4790,grossAmountCents:-80000};
+const sx=zugferdXml(s2,issuer,'RE-2027-0000001');
+assert.match(sx,/<ram:TypeCode>381<\/ram:TypeCode>/);assert.match(sx,/<ram:GrandTotalAmount>800\.00<\/ram:GrandTotalAmount>/);assert.match(sx,/<ram:IssuerAssignedID>RE-2027-0000001<\/ram:IssuerAssignedID>/);
+assert.throws(()=>zugferdXml(s2,issuer),/Ursprüngliche Rechnungsnummer/);
+assert.throws(()=>zugferdXml({...base,grossAmountCents:1},issuer),/Positionssummen/);
+assert.throws(()=>zugferdXml({...base,recipientAddress:'Lindenstraße 12'},issuer),/PLZ und Ort/);
+assert.throws(()=>zugferdXml(base,{...issuer,taxId:''}),/Steuernummer/);
+assert.deepEqual(splitAddress('A','A\nWeg 1\n49809 Lingen'),{postcode:'49809',city:'Lingen',lines:['Weg 1']});
+// Hinweise bei 0 %: Gebühren (Klasse B) ≠ § 4 Nr. 21 (nur C, CE, C1, C1E, T, D-Klassen) ≠ AZAV.
+const notes={taxExemptNote:'P4',passThroughNote:'DP',azavNote:'AZ'};
+assert.equal(zeroRateNote('Ausnahmegenehmigung BF 17',notes,'B'),'DP');
+assert.equal(zeroRateNote('Zusendung Führerschein',notes,'CE'),'DP');
+assert.equal(zeroRateNote('Übungsfahrt',notes,'CE'),'P4');
+assert.equal(zeroRateNote('Übungsfahrt',notes,'B'),'DP');
+assert.equal(zeroRateNote('Grundbetrag Klasse CE',notes,'B'),'P4');assert.equal(zeroRateNote('Grundbetrag Klasse B',notes,'CE'),'DP');assert.equal(zeroRateNote('Fahrschüler-Unfallversicherung',notes,'C'),'P4');
+assert.equal(zeroRateNote('AZAV-Gesamtmaßnahme · BKF',notes,'B'),'AZ');
+assert.equal(zeroRateNote('Storno zu RE-1: AZAV-Gesamtmaßnahme',notes,'B'),'AZ');
+for(const c of ['C','CE','C1','C1E','T','D','DE','D1','D1E','B/CE','C1E, D1E'])assert.ok(isExemptTrainingClass(c),c);
+for(const c of ['B','BE','B197','A2','L','AM',''])assert.ok(!isExemptTrainingClass(c),c);
+const bItems=JSON.stringify([{description:'Grundbetrag Klasse B',quantity:1,unitPriceCents:58403,taxRate:19},{description:'Ausnahmegenehmigung BF 17',quantity:1,unitPriceCents:770,taxRate:0},{description:'Zusendung Führerschein',quantity:1,unitPriceCents:500,taxRate:0}]);
+assert.deepEqual(zeroRateNotes(bItems,notes,'B'),['DP']);
+const bx=zugferdXml({...base,items:bItems,netAmountCents:59673,taxAmountCents:11097,grossAmountCents:70770},issuer,'','B');
+assert.match(bx,/<ram:ExemptionReason>Durchlaufende Posten/);assert.doesNotMatch(bx,/§ 4 Nr\. 21/);
+console.log('PASS E-Rechnung: Rechnung, Rabatt, steuerfreie Position, Storno mit Bezug, USt-IdNr./Steuernummer, Fehlermeldungen.');
