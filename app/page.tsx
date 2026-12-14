@@ -46,6 +46,7 @@ import {
   tuevFeeSource,
 } from "@/lib/tuev-fees";
 import InvoiceRequestPanel from "@/components/invoice-request-panel";
+import InvoiceDispatchPanel, { InvoiceDispatchSettingsCard } from "@/components/invoice-dispatch";
 
 import TimeCalendar, { type CalendarEntry } from "@/components/time-calendar";
 import { useEffect, useState, useRef, type ReactNode } from "react";
@@ -1235,6 +1236,7 @@ export default function Home() {
                   setMessage(text);
                   await reload();
                 }}
+                refreshQuietly={() => reload({ silent: true })}
               />
             )}
             {view === "help" && <HelpView setView={setView} />}
@@ -4719,6 +4721,7 @@ function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promi
     <SettingsSectionHead icon={<Bell size={20} />} eyebrow="Kommunikation" title="Automatische Nachrichten" description="Diese Nachrichten gehen ohne Knopfdruck raus, sobald sie eingeschaltet sind. Ein Klick auf den Schalter wird sofort gespeichert. Jeder Versand steht im Kommunikationsverlauf des Schülers." />
     {error && <p className="record-note" role="alert">{error}</p>}
     <section className="core-card output-settings-group"><header><div><h2>Nachrichten</h2><p>Ab Werk ausgeschaltet</p></div></header><div className="output-settings-list">{rows.map((row) => <div key={row.key}><span><strong>{row.title}</strong><small>{row.when}</small><small>{row.info}</small></span><Switch checked={Boolean(settings?.[row.key])} disabled={!settings || Boolean(saving)} onCheckedChange={(value) => void change(row.key, value)} aria-label={`${row.title} ein- oder ausschalten`} /></div>)}</div></section>
+    <InvoiceDispatchSettingsCard />
     {preview && <section className="core-card" style={{ padding: 20, marginTop: 18 }}>
       <h2>Probelauf ohne Versand · Stand {new Date(preview.today + "T12:00:00").toLocaleDateString("de-DE")}</h2>
       <p className="record-note">So sähe der nächste Lauf aus. Es wird nichts verschickt.</p>
@@ -6604,12 +6607,14 @@ function BillingView({
   onNew,
   onOpen,
   afterChange,
+  refreshQuietly,
 }: {
   students: Student[];
   invoices: Invoice[];
   onNew: () => void;
   onOpen: (invoice: Invoice) => void;
   afterChange: (text: string) => Promise<void>;
+  refreshQuietly?: () => Promise<void>;
 }) {
   const defaultRun: InvoiceRunSettings = {
     periodEnabled: true,
@@ -6655,6 +6660,7 @@ function BillingView({
   const runKey=JSON.stringify(runSettings);
   const runUpdating=!runReady||runSaved!==runKey;
   const [runSelection, setRunSelection] = useState<string[]>([]);
+  const [dispatchKey, setDispatchKey] = useState(0);
   const [datevSettings, setDatevSettings] = useState(defaultDatev);
   const [datevSelection, setDatevSelection] = useState<string[]>([]);
   const [datevTypes, setDatevTypes] = useState<string[]>(["invoices"]);
@@ -6754,8 +6760,9 @@ function BillingView({
         await loadBillingTools();
       } else {
         setRunSelection([]);
+        setDispatchKey((n) => n + 1);
         await afterChange(
-          `${result.count ?? 0} Rechnungsentwürfe wurden angelegt und müssen noch freigegeben werden.`,
+          `${result.count ?? 0} Rechnungsentwürfe wurden angelegt. Unten unter „Entwürfe freigeben und versenden“ gesammelt verschicken.`,
         );
         await loadBillingTools();
       }
@@ -7298,6 +7305,7 @@ function BillingView({
               )}
             </div>
           </section>
+          <InvoiceDispatchPanel refreshKey={dispatchKey} onDone={async () => { await refreshQuietly?.(); await loadBillingTools(); }} />
         </TabsContent>
         <TabsContent value="invoices">
           <div className="view-toolbar">

@@ -3,6 +3,8 @@ import { getDb } from '@/db';
 import { communicationMessages, invoices, students } from '@/db/schema';
 import { sendBrevoMail } from '@/lib/brevo-mail';
 import { invoiceDocument } from '@/lib/invoice-document';
+import { readInvoiceIssuer } from '@/lib/invoice-issuer';
+import { firstInvoiceMail, repeatInvoiceMail } from '@/lib/invoice-dispatch';
 import { officeRequest, privateHeaders } from '@/lib/portal-auth';
 
 async function details(request: Request, id: string) {
@@ -33,9 +35,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const result = await details(request, (await params).id);
   if ('error' in result) return Response.json({ error: result.error }, { status: result.status, headers: privateHeaders });
-  const { db, invoice, student, recipient } = result;
-  const subject = `Rechnung ${invoice.invoiceNo} · Fahrschulteam Thorsten Gels`;
-  const body = `Guten Tag,\n\nanbei erhalten Sie die Rechnung ${invoice.invoiceNo} erneut als PDF.\n\nMit freundlichen Grüßen\nFahrschulteam Thorsten Gels`;
+  const { db, invoice, student, recipient, lastMail } = result;
+  // „erneut“ nur, wenn diese Rechnung schon einmal per E-Mail rausging.
+  const mail = lastMail ? repeatInvoiceMail(invoice.invoiceNo) : firstInvoiceMail(invoice, (await readInvoiceIssuer()).eInvoice !== 'aus');
+  const subject = mail.subject, body = mail.text;
   const now = new Date().toISOString();
   let status = 'versendet', providerMessageId = '', failure = '';
   try {
