@@ -1,6 +1,6 @@
 // Eigene Büro-Anmeldung: Passwort, Sperre nach Fehlversuchen, Anmelde-Cookie, Zurücksetzen
 const fs = require('fs'), ts = require('typescript'), assert = require('node:assert/strict'), { DatabaseSync } = require('node:sqlite');
-const sqlite = new DatabaseSync(':memory:'); sqlite.exec(fs.readFileSync('drizzle/0077_office_devices.sql', 'utf8')); sqlite.exec(fs.readFileSync('drizzle/0078_office_users.sql', 'utf8'));
+const sqlite = new DatabaseSync(':memory:'); sqlite.exec(fs.readFileSync('drizzle/0077_office_devices.sql', 'utf8')); sqlite.exec(fs.readFileSync('drizzle/0078_office_users.sql', 'utf8')); sqlite.exec(fs.readFileSync('drizzle/0081_office_blocks.sql', 'utf8'));
 const stmt = (sql) => { let args = []; const s = { bind: (...a) => { args = a; return s; }, first: async () => sqlite.prepare(sql).get(...args) ?? null, all: async () => ({ results: sqlite.prepare(sql).all(...args) }), run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }) }; return s; };
 const DB = { prepare: stmt, batch: async (list) => { for (const s of list) await s.run(); } };
 const env = { DB, FTG_ADMIN_EMAILS: 'chef@fahrschulteam.info, buero@fahrschulteam.info' };
@@ -50,5 +50,14 @@ const req = (cookie) => new Request('https://x.test/', { headers: cookie ? { coo
   assert.equal(await devices.officeDeviceEmail(req(`ftg_office_session=${inv.token}`)), null);
   assert.equal(policy.isOfficeIdentity(hdr('neu@fahrschulteam.info'), env.FTG_ADMIN_EMAILS), false);
   assert.ok((await auth.login('neu@fahrschulteam.info', 'Neu-Passwort-333', 'PC', 'ua')).error);
+  // Sperren gilt auch für Hauptzugänge und lässt sich wieder aufheben (Passwort bleibt erhalten)
+  sqlite.prepare("INSERT INTO office_blocks (email, blocked_by) VALUES ('buero@fahrschulteam.info', 'chef@fahrschulteam.info')").run();
+  await allow.refreshOfficeAllowList(true);
+  assert.equal(policy.isOfficeIdentity(hdr('buero@fahrschulteam.info'), env.FTG_ADMIN_EMAILS), false);
+  assert.ok((await auth.login('buero@fahrschulteam.info', 'Neues-Passwort-22', 'PC', 'ua')).error);
+  sqlite.prepare("DELETE FROM office_blocks WHERE email = 'buero@fahrschulteam.info'").run();
+  await allow.refreshOfficeAllowList(true);
+  assert.equal(policy.isOfficeIdentity(hdr('buero@fahrschulteam.info'), env.FTG_ADMIN_EMAILS), true);
+  assert.ok((await auth.login('buero@fahrschulteam.info', 'Neues-Passwort-22', 'PC', 'ua')).token);
   console.log('office-auth ok');
 })().catch(e => { console.error(e); process.exit(1); });

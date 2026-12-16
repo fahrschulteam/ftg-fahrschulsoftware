@@ -2,6 +2,9 @@
 export function isOfficeIdentity(headers: Headers, allowedEmails: string): boolean {
   const email = headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
   if (!email) return false;
+  // Gesperrte Personen (auch Hauptzugänge) haben keinen Zugriff.
+  const store = (globalThis as { __ftgOfficeUsers?: { emails?: Set<string>; blocked?: Set<string> } }).__ftgOfficeUsers;
+  if (store?.blocked?.has(email)) return false;
   if (allowedEmails.split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(email)) return true;
   // In der App vergebene Büro-Zugänge (lib/office-allowlist.ts, von der Middleware aktuell gehalten).
   const extra = (globalThis as { __ftgOfficeUsers?: { emails?: Set<string> } }).__ftgOfficeUsers?.emails;
