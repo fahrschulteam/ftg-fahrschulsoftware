@@ -11182,3 +11182,5 @@ button.data-row:hover {
 .owner-weekly-metrics > .owner-metric-link:active { transform:translateY(0); box-shadow:none; }
 @media (hover:none) { .owner-weekly-metrics > .owner-metric-link::after { opacity:.55; } }
 
+/* Ratenvereinbarung: Abschnitte nicht zerteilen, Unterschriften nie allein auf einer Seite */
+.agreement-contract-sheet .agreement-closing{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;page-break-inside:avoid}

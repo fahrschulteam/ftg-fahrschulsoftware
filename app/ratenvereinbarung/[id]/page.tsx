@@ -24,7 +24,7 @@ export default function InstallmentAgreementPrintPage() {
   if (!agreement) return <main className="agreement-loading">Die Ratenvereinbarung wurde nicht gefunden.</main>;
 
   return <main className="installment-agreement-page">
-    <div className="agreement-actions no-print"><a href="/?bereich=finanzen&ansicht=installments"><ArrowLeft size={17} /> Zurück zur Verwaltung</a><span>A4 · Arial · Vertrag und Unterschriften auf Seite 1, Ratenplan ab Seite 2. Druckmaßstab 100 %, Browser-Kopf-/Fußzeilen aus.</span><button onClick={() => window.print()}><Printer size={17} /> Drucken / als PDF sichern</button></div>
+    <div className="agreement-actions no-print"><a href="/?bereich=finanzen&ansicht=installments"><ArrowLeft size={17} /> Zurück zur Verwaltung</a><span>A4 · Arial · Vertrag mit Unterschriften am Ende (bei Mithaftung ggf. 2 Seiten), Ratenplan als Anlage. Druckmaßstab 100 %, Browser-Kopf-/Fußzeilen aus.</span><button onClick={() => window.print()}><Printer size={17} /> Drucken / als PDF sichern</button></div>
     <InstallmentAgreementDocument agreement={agreement}/>
   </main>;
 }
