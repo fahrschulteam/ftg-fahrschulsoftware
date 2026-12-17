@@ -4,7 +4,7 @@
 // ein Fehler bei einem Schüler hält die übrigen nicht auf.
 import { useEffect, useState } from "react";
 import { CheckCircle2, Mail, MessageSquareText, Send, Smartphone, TriangleAlert } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import FeatureSwitchCard, { FeatureSwitchGrid } from "@/components/feature-switch-card";
 import { channelResultLabel, type ChannelResult, type InvoiceDispatchSettings } from "@/lib/invoice-dispatch";
 
 type Draft = { id: string; invoiceNo: string; issueDate: string; grossAmountCents: number; recipient: string; studentName: string; studentNo: string; email: string; phone: string; smsReady: boolean };
@@ -163,9 +163,9 @@ export function InvoiceDispatchSettingsCard() {
     { key: "portal", title: "Hinweis „Neue Rechnung“ in der Fahrschüler-App", when: "Beim Sammelversand nach dem Rechnungslauf.", info: "Der Schüler sieht auf der Startseite seiner App 30 Tage lang „Neue Rechnung“ mit Nummer und Betrag und kommt per Tipp zu „Leistungen & Finanzen“." },
     { key: "sms", title: "SMS an den Fahrschüler", when: "Beim Sammelversand nach dem Rechnungslauf.", info: "Kurze SMS: „Deine Rechnung … ist da“ mit Betrag. Braucht eine gültige Handynummer und Brevo-Guthaben; jede SMS kostet Guthaben." },
   ];
-  return <section className="core-card output-settings-group" style={{ marginTop: 18 }}>
-    <header><div><h2>Rechnungsversand nach dem Sammellauf</h2><p>Ab Werk eingeschaltet · gilt für „Entwürfe freigeben und versenden“</p></div></header>
-    {error && <p className="record-note" role="alert" style={{ margin: 12 }}>{error}</p>}
-    <div className="output-settings-list">{rows.map((row) => <div key={row.key}><span><strong>{row.title}</strong><small>{row.when}</small><small>{row.info}</small></span><Switch checked={Boolean(settings?.[row.key])} disabled={!settings || Boolean(saving)} onCheckedChange={(value) => void change(row.key, value)} aria-label={`${row.title} ein- oder ausschalten`} /></div>)}</div>
-  </section>;
+  const icons = { email: <Mail size={20} />, portal: <Smartphone size={20} />, sms: <MessageSquareText size={20} /> } as Record<string, React.ReactNode>;
+  return <>
+    {error && <p className="record-note" role="alert">{error}</p>}
+    <FeatureSwitchGrid title="Rechnungsversand nach dem Sammellauf" subtitle="Ab Werk eingeschaltet · gilt für „Entwürfe freigeben und versenden“">{rows.map((row) => <FeatureSwitchCard key={row.key} icon={icons[row.key]} title={row.title} where={row.when} on={settings ? Boolean(settings[row.key]) : null} disabled={Boolean(saving)} onChange={(value) => void change(row.key, value)} text={row.info} />)}</FeatureSwitchGrid>
+  </>;
 }

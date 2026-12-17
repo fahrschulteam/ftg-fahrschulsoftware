@@ -50,6 +50,7 @@ import InvoiceDispatchPanel, { InvoiceDispatchSettingsCard } from "@/components/
 
 import TimeCalendar, { type CalendarEntry } from "@/components/time-calendar";
 import RideAlongPanel, { fetchApi } from "@/components/ride-along-panel";
+import { installmentTermsText } from "@/lib/installment-terms";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -129,6 +130,7 @@ import {
 import {DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator} from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
+import FeatureSwitchCard, { FeatureSwitchGrid } from "@/components/feature-switch-card";
 import {
   InstallmentAndReminderCenter,
   PaymentCenter,
@@ -2693,10 +2695,17 @@ function RegistrationSettings() {
   return <div className="core-content output-settings">
     <SettingsSectionHead icon={<Globe2 size={20} />} eyebrow="Online-Anmeldung" title="Online-Anmeldung" description="Hinweise, die Bewerber im Anmeldeformular sehen." />
     {notice && <p className="record-note" role="status">{notice}</p>}
-    <section className="core-card output-settings-group"><header><div><h2>Ratenzahlung</h2><p>Erscheint, sobald im Formular „Ratenzahlung“ gewählt wird</p></div></header><div className="output-settings-list">
-      <div><span><strong>Bedingungen anzeigen und bestätigen lassen</strong><small>Bewerber bzw. Eltern sehen: Raten werden im Voraus gezahlt (gefahren wird im Rahmen des Gezahlten) · Mindestrate pro Monat · bleiben Raten aus, kann die Ausbildung ruhen · die Ratenzahlung ist zinslos. Die Anmeldung lässt sich erst absenden, wenn das Häkchen „Bedingungen gelesen“ gesetzt ist und die gewünschte Rate die Mindestrate erreicht.</small></span><Switch checked={Boolean(terms?.enabled)} disabled={!terms || saving} onCheckedChange={(enabled) => terms && void save({ ...terms, enabled })} aria-label="Bedingungen zur Ratenzahlung anzeigen" /></div>
-      <div><span><strong>Mindestrate pro Monat</strong><small>Betrag in Euro, z. B. 300. 0 = keine Mindestrate.</small></span><span style={{ display: "flex", gap: 8, alignItems: "center" }}><input className="form-control" style={{ width: 110 }} inputMode="numeric" value={rate} disabled={!terms || saving || !terms.enabled} onChange={(e) => setRate(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} aria-label="Mindestrate pro Monat in Euro" /><span>€</span><button type="button" className="secondary-button" disabled={!terms || saving || !terms.enabled || !Number.isFinite(min) || min === terms.minRateEur} onClick={() => terms && void save({ ...terms, minRateEur: min })}>Speichern</button></span></div>
-    </div></section>
+    <FeatureSwitchGrid title="Ratenzahlung" subtitle="Erscheint, sobald im Anmeldeformular „Ratenzahlung“ gewählt wird">
+      <FeatureSwitchCard icon={<FileText size={20} />} title="Bedingungen anzeigen" where="Online-Anmeldung · Rechnung und Zahlung" on={terms ? terms.enabled : null} disabled={saving} onChange={(enabled) => terms && void save({ ...terms, enabled })} text="Bewerber bzw. Eltern sehen die Bedingungen zur Ratenzahlung und müssen sie mit einem Häkchen bestätigen." points={["Ohne Häkchen kein Absenden", "Bestätigung wird mit der Anmeldung gespeichert", "Rate unter der Mindestrate wird abgelehnt"]} />
+      <FeatureSwitchCard icon={<ReceiptText size={20} />} title="Mindestrate pro Monat" where="Gilt für neue Online-Anmeldungen" text="Betrag in Euro. 0 = keine Mindestrate. Der Text im Formular passt sich automatisch an.">
+        <div className="feature-switch-input"><input className="form-control" inputMode="numeric" value={rate} disabled={!terms || saving || !terms.enabled} onChange={(e) => setRate(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} aria-label="Mindestrate pro Monat in Euro" /><span>€</span><button type="button" className="primary-button" disabled={!terms || saving || !terms.enabled || !Number.isFinite(min) || min === terms.minRateEur} onClick={() => terms && void save({ ...terms, minRateEur: min })}>Speichern</button></div>
+        {terms && !terms.enabled && <small className="feature-switch-muted">Erst „Bedingungen anzeigen“ einschalten.</small>}
+      </FeatureSwitchCard>
+      <FeatureSwitchCard icon={<Globe2 size={20} />} title="So sieht es der Bewerber" where="Vorschau des Hinweises im Formular">
+        <div className={`feature-switch-preview${terms?.enabled ? "" : " is-off"}`}><strong>Bedingungen zur Ratenzahlung</strong><ul>{installmentTermsText(terms || { enabled: true, minRateEur: 300 }).map((line) => <li key={line}>{line}</li>)}</ul></div>
+        {terms && !terms.enabled && <small className="feature-switch-muted">Zurzeit ausgeschaltet – der Hinweis erscheint nicht.</small>}
+      </FeatureSwitchCard>
+    </FeatureSwitchGrid>
   </div>;
 }
 
@@ -2735,12 +2744,7 @@ function CalendarSettings() {
   return <div className="core-content output-settings">
     <SettingsSectionHead icon={<CalendarDays size={20} />} eyebrow="Kalender" title="Kalender und Fahrstunden" description="Bedienung des Wochenkalenders, Beifahrten in Bildungsmaßnahmen und Hinweise für Fahrlehrer." />
     {error && <p className="record-note" role="alert">{error}</p>}
-    <div className="feature-switch-grid">{cards.map((card) => <section key={card.key} className={`core-card feature-switch-card${card.on ? " is-on" : ""}`}>
-      <header><span className="feature-switch-icon">{card.icon}</span><div><h2>{card.title}</h2><p>{card.where}</p></div><Switch checked={Boolean(card.on)} disabled={card.on === null || saving} onCheckedChange={card.set} aria-label={card.title} /></header>
-      <p className="feature-switch-text">{card.text}</p>
-      <ul>{card.points.map((point) => <li key={point}>{point}</li>)}</ul>
-      <footer>{card.on === null ? "Wird geladen …" : card.on ? "Eingeschaltet" : "Ausgeschaltet"}</footer>
-    </section>)}</div>
+    <FeatureSwitchGrid>{cards.map((card) => <FeatureSwitchCard key={card.key} icon={card.icon} title={card.title} where={card.where} on={card.on} disabled={saving} onChange={card.set} text={card.text} points={card.points} />)}</FeatureSwitchGrid>
   </div>;
 }
 
@@ -4795,16 +4799,16 @@ function AutoMessageSettings({ afterSave }: { afterSave: (text: string) => Promi
     if (!r.ok) { setSettings(previous); await afterSave(j.error || "Einstellung konnte nicht gespeichert werden."); }
     setSaving("");
   }
-  const rows: { key: keyof Settings; title: string; when: string; info: string }[] = [
-    { key: "instructorDigest", title: "Wochenhinweis an die Fahrlehrer", when: "Jeden Montag früh eine E-Mail je Fahrlehrer.", info: "Listet Fahrschüler, deren letzte Fahrstunde mindestens 14 Tage zurückliegt und die keine geplante Fahrstunde haben – mit Handynummer. Mit bestandener Praxisprüfung oder „Ausbildung abgeschlossen“ endet der Hinweis. Jeder Fahrlehrer kann ihn in seiner App unter Voreinstellungen für sich abschalten." },
-    { key: "examRequestPush", title: "Montags: Push-Erinnerung Prüfungsanforderung", when: "Jeden Montag um 9:00 Uhr auf den Handys aller Fahrlehrer.", info: "„Denk bitte an deine Prüfungsanforderung für in 2 Wochen“ mit Kalenderwoche und Datum. Kommt nur auf Handys an, auf denen der Fahrlehrer in der Fahrlehrer-App unter Voreinstellungen die Benachrichtigungen eingeschaltet hat." },
-    { key: "doubleClassFollowUp", title: "Doppelklassen: Nachricht an den Fahrschüler", when: "Einmalig 30 Tage nach der bestandenen Praxisprüfung der ersten Klasse.", info: "E-Mail und SMS mit Glückwunsch und der Bitte um kurze Rückmeldung, wann die weitere Klasse starten soll. Nur wenn diese Klasse noch keine Fahrstunde hat. Fälle, deren Prüfung länger als 120 Tage zurückliegt, werden nicht mehr angeschrieben. Die Liste dazu: Auswertungen → Doppelklassen." },
-    { key: "deadlineReminder", title: "Fristablauf: E-Mail an den Fahrschüler", when: "Einmalig 3 Monate vor Ablauf der TÜV-Frist.", info: "Die Frist ist 1 Jahr ab Antragsabgabe bzw. 1 Jahr ab bestandener Theorieprüfung. Die E-Mail erklärt in einfachen Worten, bis wann die Prüfung bestanden sein muss, und bittet um Kontakt mit Fahrlehrer oder Büro. Nicht bei abgelaufener Frist, bestandener Praxisprüfung oder abgeschlossener Ausbildung." },
+  const rows: { key: keyof Settings; icon: React.ReactNode; title: string; when: string; info: string }[] = [
+    { key: "instructorDigest", icon: <Mail size={20} />, title: "Wochenhinweis an die Fahrlehrer", when: "Jeden Montag früh eine E-Mail je Fahrlehrer.", info: "Listet Fahrschüler, deren letzte Fahrstunde mindestens 14 Tage zurückliegt und die keine geplante Fahrstunde haben – mit Handynummer. Mit bestandener Praxisprüfung oder „Ausbildung abgeschlossen“ endet der Hinweis. Jeder Fahrlehrer kann ihn in seiner App unter Voreinstellungen für sich abschalten." },
+    { key: "examRequestPush", icon: <Smartphone size={20} />, title: "Montags: Push-Erinnerung Prüfungsanforderung", when: "Jeden Montag um 9:00 Uhr auf den Handys aller Fahrlehrer.", info: "„Denk bitte an deine Prüfungsanforderung für in 2 Wochen“ mit Kalenderwoche und Datum. Kommt nur auf Handys an, auf denen der Fahrlehrer in der Fahrlehrer-App unter Voreinstellungen die Benachrichtigungen eingeschaltet hat." },
+    { key: "doubleClassFollowUp", icon: <Bell size={20} />, title: "Doppelklassen: Nachricht an den Fahrschüler", when: "Einmalig 30 Tage nach der bestandenen Praxisprüfung der ersten Klasse.", info: "E-Mail und SMS mit Glückwunsch und der Bitte um kurze Rückmeldung, wann die weitere Klasse starten soll. Nur wenn diese Klasse noch keine Fahrstunde hat. Fälle, deren Prüfung länger als 120 Tage zurückliegt, werden nicht mehr angeschrieben. Die Liste dazu: Auswertungen → Doppelklassen." },
+    { key: "deadlineReminder", icon: <Clock3 size={20} />, title: "Fristablauf: E-Mail an den Fahrschüler", when: "Einmalig 3 Monate vor Ablauf der TÜV-Frist.", info: "Die Frist ist 1 Jahr ab Antragsabgabe bzw. 1 Jahr ab bestandener Theorieprüfung. Die E-Mail erklärt in einfachen Worten, bis wann die Prüfung bestanden sein muss, und bittet um Kontakt mit Fahrlehrer oder Büro. Nicht bei abgelaufener Frist, bestandener Praxisprüfung oder abgeschlossener Ausbildung." },
   ];
   return <div className="core-content output-settings">
     <SettingsSectionHead icon={<Bell size={20} />} eyebrow="Kommunikation" title="Automatische Nachrichten" description="Diese Nachrichten gehen ohne Knopfdruck raus, sobald sie eingeschaltet sind. Ein Klick auf den Schalter wird sofort gespeichert. Jeder Versand steht im Kommunikationsverlauf des Schülers." />
     {error && <p className="record-note" role="alert">{error}</p>}
-    <section className="core-card output-settings-group"><header><div><h2>Nachrichten</h2><p>Ab Werk ausgeschaltet</p></div></header><div className="output-settings-list">{rows.map((row) => <div key={row.key}><span><strong>{row.title}</strong><small>{row.when}</small><small>{row.info}</small></span><Switch checked={Boolean(settings?.[row.key])} disabled={!settings || Boolean(saving)} onCheckedChange={(value) => void change(row.key, value)} aria-label={`${row.title} ein- oder ausschalten`} /></div>)}</div></section>
+    <FeatureSwitchGrid title="Nachrichten" subtitle="Ab Werk ausgeschaltet · jeder Versand steht im Kommunikationsverlauf">{rows.map((row) => <FeatureSwitchCard key={row.key} icon={row.icon} title={row.title} where={row.when} on={settings ? Boolean(settings[row.key]) : null} disabled={Boolean(saving)} onChange={(value) => void change(row.key, value)} text={row.info} />)}</FeatureSwitchGrid>
     <InvoiceDispatchSettingsCard />
     {preview && <section className="core-card" style={{ padding: 20, marginTop: 18 }}>
       <h2>Probelauf ohne Versand · Stand {new Date(preview.today + "T12:00:00").toLocaleDateString("de-DE")}</h2>
