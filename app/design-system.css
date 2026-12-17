@@ -107,3 +107,6 @@ main.core-app :is(.vehicle-calendar-filters > button, .filter-chip, .chip-button
   main.core-app .settings-view > .settings-tabs [role=tab] { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 0 12px !important; gap: 8px !important; }
   main.core-app .settings-view > .settings-tabs [role=tab] span { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip-path: none !important; white-space: nowrap; }
 }
+@media (min-width: 1100px) {
+  main.core-app .settings-view > .settings-tabs [role=tab][id$="-trigger-overview"] { display: none !important; }
+}

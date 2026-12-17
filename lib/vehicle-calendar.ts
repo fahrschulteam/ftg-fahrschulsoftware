@@ -53,7 +53,24 @@ export async function vehicleCalendar(from: string, to: string, db: D1 = rawDb()
     bookings: (bookings.results || []).map((b) => ({ ...(b as unknown as VehicleBooking), isExam: Boolean(b.isExam), note: String(b.note || "") })),
     blocks: blocks.results || [],
     lessons: lessons.results || [],
+    usage: await vehicleUsage(from, db),
   };
+}
+
+const shiftDay = (iso: string, days: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
+/** Wie stark jedes Fahrzeug genutzt wird (Buchungen + Fahrstunden/Prüfungen, 8 Wochen zurück bis 4 Wochen voraus).
+ *  Damit stehen im Fahrzeugkalender die meistgenutzten Fahrzeuge je Kategorie vorn – stabil, ohne tägliches Springen. */
+export async function vehicleUsage(around: string, db: D1 = rawDb()): Promise<Record<string, number>> {
+  const from = shiftDay(around, -56), to = shiftDay(around, 28);
+  try {
+    const [b, l] = await Promise.all([
+      db.prepare("SELECT vehicle_id AS id, COUNT(*) AS n FROM vehicle_bookings WHERE booking_date BETWEEN ? AND ? GROUP BY vehicle_id").bind(from, to).all<{ id: string; n: number }>(),
+      db.prepare("SELECT v.id AS id, COUNT(*) AS n FROM appointments a JOIN vehicles v ON v.plate = a.vehicle WHERE a.vehicle <> '' AND a.appointment_date BETWEEN ? AND ? AND a.status NOT IN ('abgesagt', 'nicht_erschienen') GROUP BY v.id").bind(from, to).all<{ id: string; n: number }>(),
+    ]);
+    const usage: Record<string, number> = {};
+    for (const r of [...(b.results || []), ...(l.results || [])]) usage[r.id] = (usage[r.id] || 0) + Number(r.n || 0);
+    return usage;
+  } catch { return {}; }
 }
 
 /** Prüft, ob ein Fahrzeug im Zeitfenster frei ist. Liefert eine Fehlermeldung oder "" (frei). */

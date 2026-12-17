@@ -12,7 +12,7 @@ type Vehicle = { id: string; plate: string; name: string; vehicleType: string; g
 type Booking = { id: string; vehicleId: string; staffId: string; staffName: string; bookingDate: string; startTime: string; endTime: string; licenseClass: string; note: string; isExam: boolean };
 type Block = { id: string; vehicleId: string; fromDate: string; toDate: string; reason: string; note: string };
 type Lesson = { id: string; vehicleId: string; date: string; startTime: string; endTime: string; instructor: string; type: string; licenseClass: string };
-type Data = { vehicles: Vehicle[]; bookings: Booking[]; blocks: Block[]; lessons: Lesson[] };
+type Data = { vehicles: Vehicle[]; bookings: Booking[]; blocks: Block[]; lessons: Lesson[]; usage?: Record<string, number> };
 type Person = { id: string; name: string };
 type Draft = { id?: string; vehicleId: string; staffId: string; bookingDate: string; startTime: string; endTime: string; licenseClass: string; note: string; isExam: boolean };
 
@@ -61,7 +61,11 @@ export default function VehicleCalendar({ api, mode, staff = [], me, documentUrl
 
   const types = useMemo(() => [...(favorites.length ? [MINE] : []), "Alle", ...new Set(data.vehicles.map(groupOf))], [data.vehicles, favorites.length]);
   const bookable = favorites.length ? data.vehicles.filter((v) => favorites.includes(v.plate)) : data.vehicles;
-  const shown = data.vehicles.filter((v) => typeFilter === "Alle" || (typeFilter === MINE ? favorites.includes(v.plate) : groupOf(v) === typeFilter));
+  // Je Kategorie die meistgenutzten Fahrzeuge zuerst (Nutzung der letzten 8 und nächsten 4 Wochen); bei „Alle“ bleiben die Kategorien in ihrer Reihenfolge.
+  const groupOrder = (v: Vehicle) => types.indexOf(groupOf(v));
+  const used = (v: Vehicle) => data.usage?.[v.id] || 0;
+  const shown = data.vehicles.filter((v) => typeFilter === "Alle" || (typeFilter === MINE ? favorites.includes(v.plate) : groupOf(v) === typeFilter))
+    .map((v, i) => ({ v, i })).sort((a, b) => (typeFilter === "Alle" ? groupOrder(a.v) - groupOrder(b.v) : 0) || used(b.v) - used(a.v) || a.i - b.i).map((x) => x.v);
   const selected = data.vehicles.find((v) => v.id === vehicleId) || shown[0];
   const byId = (id: string) => data.vehicles.find((v) => v.id === id);
   const canEdit = (b: Booking) => mode === "office" || b.staffId === me?.id || b.staffName === me?.name;

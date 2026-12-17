@@ -5010,6 +5010,17 @@ function SettingsView({
       icon: <Clock3 size={18} />,
     },
   ];
+  // Am PC steht links ein Menü mit allen Bereichen. Dann wäre die Übersicht doppelt –
+  // deshalb öffnet dort direkt der erste Bereich, und „Übersicht“ entfällt im Menü.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1100px)");
+    const first = menu.find((item) => item.id !== "overview")?.id;
+    const apply = () => { if (wide.matches && first) setSection((current) => (current === "overview" ? first : current)); };
+    apply();
+    wide.addEventListener("change", apply);
+    return () => wide.removeEventListener("change", apply);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <Tabs
       value={section}
