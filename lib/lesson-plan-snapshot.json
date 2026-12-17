@@ -1,5 +1,5 @@
 {
-  "importedAt": "2026-09-19T14:02:57.671Z",
+  "importedAt": "2026-12-17T11:52:39.594Z",
   "plan": {
     "topics": {
       "1": "Persönliche Voraussetzungen",
@@ -228,6 +228,10 @@
         "id": "darme",
         "name": "Darme (Hauptstelle)",
         "adr": "Rheiner Str. 158, 49809 Lingen",
+        "ausfall": [
+          "2026-11-16",
+          "2026-11-17"
+        ],
         "arten": [
           {
             "id": "b",

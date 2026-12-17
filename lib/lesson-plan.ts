@@ -1,5 +1,5 @@
 export type LessonType = { id: string; label: string; zeit: string; tage: number[]; ferienTage: number[]; anker: string; ankerIdx: number; geprueft: boolean };
-export type LessonLocation = { id: string; name: string; adr: string; arten: LessonType[] };
+export type LessonLocation = { id: string; name: string; adr: string; arten: LessonType[]; ausfall?: string[] };
 export type LessonPlan = { topics: Record<string, string>; cycles: Record<string, (string | number)[]>; holidays: string[][]; locations: LessonLocation[] };
 export const PLAN_SOURCE = 'https://unterrichtsplan.netlify.app/';
 
@@ -73,7 +73,11 @@ export function holidaysForYear(year: number) {
   return result;
 }
 export type Lesson = { date: string; topic: string | number; title: string; time: string; vacation: boolean };
-export function lessonsBetween(plan: LessonPlan, kind: LessonType, from: string, to: string): Lesson[] {
+// Gleiche Regeln wie unterrichtsplan.netlify.app (istUnterrichtstag): Feiertage, einmaliger Ausfall je Standort,
+// Weihnachtspause 23.12.–03.01. an allen Standorten, in Schulferien nur die Ferien-Wochentage.
+export const isYearEndBreak = (iso: string) => { const md = iso.slice(5); return md >= '12-23' || md <= '01-03'; };
+export function lessonsBetween(plan: LessonPlan, kind: LessonType, from: string, to: string, location?: Pick<LessonLocation, 'ausfall'>): Lesson[] {
+  const cancelled = new Set(Array.isArray(location?.ausfall) ? location!.ausfall.filter(d => typeof d === 'string') : []);
   const out: Lesson[] = [], cycle = plan.cycles[kind.id];
   let index = kind.ankerIdx;
   const end = new Date(to + 'T12:00:00Z');
@@ -83,7 +87,7 @@ export function lessonsBetween(plan: LessonPlan, kind: LessonType, from: string,
   for (let year = startYear; year <= endYear; year++) Object.assign(holidayMap, holidaysForYear(year));
   for (const d = new Date(kind.anker + 'T12:00:00Z'); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     const iso = dateISO(d), weekday = d.getUTCDay(), vacation = plan.holidays.some(([a,b]) => iso >= a && iso <= b);
-    if (!kind.tage.includes(weekday) || holidayMap[iso] || (vacation && !kind.ferienTage.includes(weekday))) continue;
+    if (!kind.tage.includes(weekday) || holidayMap[iso] || cancelled.has(iso) || isYearEndBreak(iso) || (vacation && !kind.ferienTage.includes(weekday))) continue;
     if (iso >= from) out.push({ date: iso, topic: cycle[index], title: plan.topics[cycle[index]] || String(cycle[index]), time: kind.zeit, vacation });
     index = (index + 1) % cycle.length;
   }

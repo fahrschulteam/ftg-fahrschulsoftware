@@ -33,7 +33,7 @@ export default function StudentLessonPlan({ branch,onBook,compactHeader=false,hi
   const kind = location && (location.arten.find(item => item.id === typeId) || location.arten[0]);
   const year = Number(today.slice(0,4));
   const horizon = `${year + (Number(today.slice(5,7)) >= 7 ? 1 : 0)}-12-31`;
-  const lessons = useMemo(() => plan && kind ? lessonsBetween(plan,kind,`${year}-01-01`,horizon) : [], [plan,kind,year,horizon]);
+  const lessons = useMemo(() => plan && kind ? lessonsBetween(plan,kind,`${year}-01-01`,horizon,location) : [], [plan,kind,location,year,horizon]);
   const currentLessons = lessons.filter(item => item.date.startsWith(month));
   const upcoming = lessons.filter(item => item.date >= today).slice(0,6);
   const [calendarYear, calendarMonth] = month.split('-').map(Number);
