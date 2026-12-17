@@ -8,6 +8,7 @@ import { getDb } from '@/db';
 import { appSettings } from '@/db/schema';
 import { AUTOMATION_TOKEN_KEY } from '@/lib/auto-messages-run';
 import { listNightlyBackups, nightlyBackupStep, nightlyBackupZip } from '@/lib/nightly-backup';
+import { recordPickup } from '@/lib/backup-status';
 
 const BACKUP_DOWNLOAD_TOKEN_KEY = 'backup_download_token';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -41,6 +42,8 @@ export async function POST(request: Request) {
     if (body.action === 'list') return Response.json({ backups: (await listNightlyBackups(env.DOCUMENTS)).complete }, { headers });
     if (body.action === 'download') {
       const stream = await nightlyBackupZip(env.DOCUMENTS, String(body.id || ''));
+      // Abholung durch den Büro-PC für die Anzeige „Datensicherung“ vermerken (nur mit dem PC-Sicherungsschlüssel)
+      if (!automation) await recordPickup(String(body.id || '')).catch(() => {});
       return new Response(stream, { headers: { ...headers, 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="FTG-Sicherung_${body.id}.zip"` } });
     }
     return Response.json({ error: 'Unbekannte Aktion.' }, { status: 400, headers });

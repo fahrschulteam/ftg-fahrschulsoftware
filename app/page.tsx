@@ -107,7 +107,7 @@ import {
   Undo2,
   Ban,
   FileX,
-  ShieldCheck, FileWarning } from "lucide-react";
+  ShieldCheck, FileWarning, HardDriveDownload } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -141,6 +141,7 @@ import OfficeDeviceConnect, { OfficeMyAccess } from "@/components/office-device-
 import OfficeUsersAdmin from "@/components/office-users-admin";
 import VehicleCalendar from "@/components/vehicle-calendar";
 import StaffSyncCard from "@/components/staff-sync-card";
+import BackupStatusPanel, { BackupWarning } from "@/components/backup-status";
 
 async function officeVehicleApi<T>(url: string, method = "GET", body?: unknown): Promise<T> {
   const response = await fetch(url, { method, cache: "no-store", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -2061,6 +2062,7 @@ function Dashboard({
     .slice(0, 8);
   return (
     <div className="core-content dashboard-workspace">
+      <BackupWarning />
       <div className="dashboard-command"><div><h2>Heute im Blick</h2><p>{new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Berlin"})}</p></div><div className="dashboard-actions">
         <button className="primary-button" onClick={onNewStudent}>
           <UserPlus size={17} /> Fahrschüler erfassen
@@ -4781,6 +4783,7 @@ type SettingsSection =
   | "registration"
   | "outputs"
   | "automessages"
+  | "backup"
   | "audit";
 
 function AuditLogSettings() {
@@ -5004,6 +5007,12 @@ function SettingsView({
       icon: <CalendarDays size={18} />,
     },
     {
+      id: "backup",
+      label: "Datensicherung",
+      hint: "Nachtsicherung und Abholung durch den Büro-PC",
+      icon: <HardDriveDownload size={18} />,
+    },
+    {
       id: "activities",
       label: "Tätigkeitsvorlagen",
       hint: `${templates.length} Vorlagen`,
@@ -5142,6 +5151,12 @@ function SettingsView({
               </button>
             </section>
           </div>
+        )}
+        {section === "backup" && (
+          <>
+            <SettingsSectionHead icon={<HardDriveDownload size={20} />} eyebrow="Sicherheit" title="Datensicherung" description="Stand der Nachtsicherung und der Abholung durch den Büro-PC." />
+            <BackupStatusPanel />
+          </>
         )}
         {section === "devices" && (
           <div className="core-content">
