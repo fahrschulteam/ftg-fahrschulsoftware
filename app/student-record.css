@@ -11,7 +11,7 @@
  body .student-record-page .student-profile-title>span { display:block; margin-top:8px; color:var(--record-muted); font-size:14px; }
  body .student-record-page>.legacy-warning { max-width:1560px; margin:0 auto 24px; border-radius:10px; box-shadow:none; }
  body .student-record-workspace { display:grid; grid-template-columns:214px minmax(0,1fr); gap:30px; max-width:1560px; margin:20px auto 0; align-items:start; }
- body .student-record-nav { position:sticky; top:16px; display:flex; flex-direction:column; gap:4px; padding:16px 10px; background:#fff; border:1px solid var(--record-line); border-radius:12px; }
+ body .student-record-nav { position:sticky; top:16px; display:flex; flex-direction:column; gap:4px; padding:16px 10px; background:#fff; border:1px solid var(--record-line); border-radius:var(--ds-r-card); }
  body .student-record-nav-label { color:var(--record-muted); font-size:10px; font-weight:750; letter-spacing:.12em; text-transform:uppercase; padding:2px 10px 12px; }
  body .student-record-nav>a { display:flex; align-items:center; gap:9px; padding:10px; border-radius:7px; color:#54616c; font-size:12px; line-height:1.3; font-weight:600; text-decoration:none; }
  body .student-record-nav>a svg { flex-shrink:0; color:#87909a; }
@@ -25,7 +25,7 @@
  body .student-record-back { display:flex; align-items:center; min-height:36px; color:var(--record-muted); font-size:12px; text-decoration:none; white-space:nowrap; }
  body .student-record-back:hover { color:var(--record-red); }
  body .student-record-page .student-tab-content { display:grid; gap:14px; padding:0; min-width:0; }
- body .student-record-page .detail-card { padding:20px; border:1px solid var(--record-line); border-radius:12px; box-shadow:0 2px 4px #25313c03; background:#fff; min-width:0; }
+ body .student-record-page .detail-card { padding:20px; border:1px solid var(--record-line); border-radius:var(--ds-r-card); box-shadow:0 2px 4px #25313c03; background:#fff; min-width:0; }
  body .student-record-page .detail-card h2, body .student-record-page .detail-card h3 { font-size:15px; line-height:1.4; font-weight:700; margin:0 0 14px; }
  body .student-record-page .detail-card h3 svg { color:var(--record-muted); }
  body .student-record-page .record-table-wrap { max-width:100%; overflow-x:auto; border:1px solid var(--record-line); border-radius:10px; background:#fff; }
@@ -38,8 +38,8 @@
  body .student-record-page .training-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
  body .student-record-page .training-toolbar h2 { font-size:14px; color:var(--record-muted); }
  body .student-record-page .training-toolbar p { margin:0; color:var(--record-muted); font-size:13px; }
- body .student-record-page .primary-button { background:var(--record-red); border-radius:8px; box-shadow:none; font-weight:650; }
- body .student-record-page .secondary-button { border-radius:8px; box-shadow:none; font-weight:600; }
+ body .student-record-page .primary-button { background:var(--record-red); border-radius:var(--ds-r); box-shadow:none; font-weight:700; }
+ body .student-record-page .secondary-button { border-radius:var(--ds-r); box-shadow:none; font-weight:700; }
  body .student-record-page button:focus-visible, body .student-record-page a:focus-visible, body .student-record-page summary:focus-visible { outline:3px solid #b91c3245; outline-offset:3px; }
  body .record-basics-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
  body .record-basics-card h3, body .record-appointments-card h3 { display:flex; gap:8px; align-items:center; }
@@ -118,7 +118,7 @@
  body .student-record-page .student-record-section-number{display:none}
  body .student-record-page .student-record-back{min-height:30px;font-size:12px}
  body .student-record-page .student-tab-content{gap:10px}
- body .student-record-page .detail-card{padding:12px;min-height:0;border-radius:9px}
+ body .student-record-page .detail-card{padding:12px;min-height:0;border-radius:var(--ds-r-card)}
  body .student-record-page .detail-card :is(h2,h3){font-size:16px;margin-bottom:8px}
  body .student-record-page .record-basics-grid{gap:10px;align-items:start}
  body .student-record-page .record-facts{gap:8px 18px}
@@ -135,7 +135,7 @@
  body .student-record-page .student-contact-card-head small{grid-column:2;font-size:13px}
  body .student-record-page .student-contact-card-head .contact-icon{width:32px;height:32px;min-width:32px;border-radius:8px}
  body .student-record-page .student-contact-card-head .contact-icon svg{width:18px;height:18px}
- body .student-record-page .student-contact-main-action{width:auto;min-height:36px;margin:0;padding:6px 10px;font-size:14px;white-space:nowrap;border-radius:7px}
+ body .student-record-page .student-contact-main-action{width:auto;min-height:32px;margin:0;padding:0 12px;font-size:13px;font-weight:700;white-space:nowrap;border-radius:8px}
  body .student-record-page .record-invitation-head{margin-bottom:10px}
  body .student-record-page .record-invitation-body{gap:14px}
  @media(max-width:700px){

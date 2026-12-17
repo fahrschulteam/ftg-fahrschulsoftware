@@ -17,33 +17,35 @@
   --ds-red-dark: #a3141f;  /* Rot für Text auf Weiß */
   --ds-dark: #262b33;      /* aktiver Reiter */
 }
+/* Handy: größere Tippflächen */
+@media (max-width: 760px) { :root { --ds-h: 44px; --ds-h-sm: 36px; } }
 /* Bereiche, für die die Regeln gelten */
 main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog] { --ds-on: 1; }
 
 /* ---------- Knöpfe ---------- */
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(.primary-button, .secondary-button) {
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(.primary-button, .secondary-button) {
   box-sizing: border-box; min-height: var(--ds-h); height: auto; padding: 0 16px; gap: 8px;
   border-radius: var(--ds-r); font-size: var(--ds-fs); font-weight: 700; line-height: 1.2; box-shadow: none;
 }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) .primary-button { background: var(--ds-red); border-color: var(--ds-red); color: #fff; }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) .primary-button:hover:not(:disabled) { background: #ae1824; border-color: #ae1824; }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) .secondary-button { background: #fff; border: 1px solid #cfd5dc; color: var(--ds-ink); }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) .secondary-button:hover:not(:disabled) { border-color: #9aa3ad; background: #f6f7f9; }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(.primary-button, .secondary-button) svg { flex: 0 0 auto; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) .primary-button { background: var(--ds-red); border-color: var(--ds-red); color: #fff; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) .primary-button:hover:not(:disabled) { background: #ae1824; border-color: #ae1824; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) .secondary-button { background: #fff; border: 1px solid #cfd5dc; color: var(--ds-ink); }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) .secondary-button:hover:not(:disabled) { border-color: #9aa3ad; background: #f6f7f9; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(.primary-button, .secondary-button) svg { flex: 0 0 auto; }
 /* Symbolknöpfe */
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) .icon-button { width: var(--ds-h); height: var(--ds-h); border-radius: var(--ds-r); border-color: #cfd5dc; color: #3f4752; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) .icon-button { width: var(--ds-h); height: var(--ds-h); border-radius: var(--ds-r); border-color: #cfd5dc; color: #3f4752; }
 main.core-app .core-header .icon-button, main.core-app .icon-button.core-header-link { width: 36px; height: 36px; }
 /* Kleine Knöpfe in Tabellen und Listenzeilen */
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(table, [class*=-row], [class*=-list] li) :is(.primary-button, .secondary-button) { min-height: var(--ds-h-sm); padding: 0 12px; font-size: 13px; }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(table, [class*=-row]) .icon-button { width: var(--ds-h-sm); height: var(--ds-h-sm); border-radius: 8px; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(table, [class*=-row], [class*=-list] li) :is(.primary-button, .secondary-button) { min-height: var(--ds-h-sm); padding: 0 12px; font-size: 13px; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(table, [class*=-row]) .icon-button { width: var(--ds-h-sm); height: var(--ds-h-sm); border-radius: 8px; }
 
 /* ---------- Eingabefelder ---------- */
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(.form-control, .ftg-search-input):not(textarea) {
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(.form-control, .ftg-search-input):not(textarea) {
   box-sizing: border-box; min-height: var(--ds-h); height: var(--ds-h); border-radius: var(--ds-r); font-size: var(--ds-fs); border-color: #cfd5dc;
 }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) textarea.form-control { border-radius: var(--ds-r); font-size: var(--ds-fs); border-color: #cfd5dc; }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(table, [class*=-row]) :is(.form-control, .ftg-search-input):not(textarea) { min-height: 36px; height: 36px; }
-:is(main.core-app, body:not(:has(.instructor-mobile-app)) [role=dialog]) .field-label { font-size: 13px; font-weight: 700; color: #3f4752; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) textarea.form-control { border-radius: var(--ds-r); font-size: var(--ds-fs); border-color: #cfd5dc; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) :is(table, [class*=-row]) :is(.form-control, .ftg-search-input):not(textarea) { min-height: 36px; height: 36px; }
+:is(main.core-app, main.student-record-page, body:not(:has(.instructor-mobile-app)) [role=dialog]) .field-label { font-size: 13px; font-weight: 700; color: #3f4752; }
 
 /* ---------- Reiter (alle Umschalter gleich: weißer Rahmen, aktiver Reiter dunkel) ---------- */
 main.core-app :is(.calendar-mode-switch, [data-slot=tabs-list], .report-tabs, .vehicle-calendar-switch) {
@@ -70,10 +72,38 @@ main.core-app :is(.settings-section-heading, .finance-workspace-head) h2 { font-
 main.core-app :is(.settings-section-icon, .finance-workspace-icon) { width: 40px; height: 40px; border-radius: var(--ds-r); }
 
 /* ---------- Karten ---------- */
-main.core-app :is(.core-card, .detail-card, .settings-card) { border-color: var(--ds-line); border-radius: var(--ds-r-card); box-shadow: 0 1px 2px rgb(28 33 40 / 4%); }
+:is(main.core-app, main.student-record-page) :is(.core-card, .detail-card, .settings-card) { border-color: var(--ds-line); border-radius: var(--ds-r-card); box-shadow: 0 1px 2px rgb(28 33 40 / 4%); }
 
 /* ---------- Chips / Filter-Pillen ---------- */
 main.core-app :is(.vehicle-calendar-filters > button, .filter-chip, .chip-button) { min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 
 /* ---------- Text: Nebentexte mit ausreichendem Kontrast ---------- */
-main.core-app :is(small, .record-note, .muted, .text-muted-foreground) { color: var(--ds-muted); }
+:is(main.core-app, main.student-record-page) :is(small, .record-note, .muted, .text-muted-foreground) { color: var(--ds-muted); }
+
+/* ---------- Einstellungen: Bereiche mit Namen statt nur Symbolen ---------- */
+/* Breiter Bildschirm: Menü links (wie in üblichen Einstellungsseiten), Inhalt rechts */
+@media (min-width: 1100px) {
+  main.core-app .settings-view { display: grid !important; grid-template-columns: 256px minmax(0, 1fr); gap: 16px; align-items: start; }
+  main.core-app .settings-view > .settings-tabs {
+    position: sticky; top: 12px; display: flex !important; flex-direction: column; align-items: stretch; gap: 2px;
+    width: 100% !important; height: auto !important; padding: 6px; margin: 0;
+    background: #fff; border: 1px solid var(--ds-line) !important; border-radius: var(--ds-r-card); overflow: visible;
+  }
+  main.core-app .settings-view > .settings-tabs [role=tab] {
+    flex: 0 0 auto !important; width: 100% !important; min-width: 0 !important; min-height: 36px; height: auto;
+    justify-content: flex-start !important; gap: 10px !important; padding: 0 10px !important; border-radius: 8px;
+    color: #374151; font-size: 13.5px; font-weight: 600; text-align: left;
+  }
+  main.core-app .settings-view > .settings-tabs [role=tab] svg { width: 17px; height: 17px; flex: 0 0 auto; color: #6b7480; }
+  main.core-app .settings-view > .settings-tabs [role=tab][data-state=active] svg { color: #fff; }
+  main.core-app .settings-view > .settings-tabs [role=tab] span {
+    position: static !important; width: auto !important; height: auto !important; overflow: hidden !important;
+    clip-path: none !important; white-space: nowrap; text-overflow: ellipsis;
+  }
+}
+/* Mittlere Breite (Laptop/Tablet quer): wischbare Leiste mit Namen */
+@media (min-width: 761px) and (max-width: 1099px) {
+  main.core-app .settings-view > .settings-tabs { display: flex !important; flex-wrap: nowrap; overflow-x: auto !important; scrollbar-width: thin; max-width: 100%; }
+  main.core-app .settings-view > .settings-tabs [role=tab] { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 0 12px !important; gap: 8px !important; }
+  main.core-app .settings-view > .settings-tabs [role=tab] span { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip-path: none !important; white-space: nowrap; }
+}

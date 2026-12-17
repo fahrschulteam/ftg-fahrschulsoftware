@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { appIcons } from "@/lib/app-icons";
 import ButtonIcons from "@/components/button-icons";
 import "./globals.css";
-import "./design-system.css";
 import "./din-5008.css";
 import "./dunning-detail.css";
 import "./student-directory.css";
@@ -15,6 +14,8 @@ import "./workspace-design.css";
 import "./mobile-app-design.css";
 import "./verwaltung-handy.css";
 import "./help-portal.css";
+// Design-System zuletzt: zentrale Größen, Ecken und Farben haben Vorrang
+import "./design-system.css";
 export const metadata: Metadata = {
   title: "FTG Fahrschulverwaltung",
   description: "Fahrschüler, Online-Anmeldungen, Abrechnung und DATEV-Vorbereitung für das Fahrschulteam Thorsten Gels.",
