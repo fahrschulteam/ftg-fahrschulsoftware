@@ -10,6 +10,7 @@ import { GET as getVehicleCalendar, POST as postVehicleCalendar, PUT as putVehic
 import { GET as getVehicleDocument } from "../../vehicle-calendar/documents/route";
 import { bookingOwner } from "@/lib/vehicle-calendar";
 import { deleteSignedLesson } from "@/lib/signed-lesson-delete";
+import { deleteTheoryLesson } from "@/lib/theory-lesson-delete";
 import { missingLessonSignatures, signExam } from "@/lib/exam-sign";
 import { installmentAlertsEnabled, installmentArrears } from "@/lib/installment-arrears";
 import { contractWarningEnabled } from "@/lib/contract-warning";
@@ -386,6 +387,13 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
     return result.ok ? Response.json({ ok: true }) : Response.json({ error: result.error }, { status: result.status });
   }
   // Unterschriebene Fahrstunde löschen: nur eigene, nur mit Begründung, nur solange nicht berechnet.
+  // Theorieunterricht löschen: nur eigener; mit Teilnehmern nur mit Begründung (Anrechnungen werden entfernt).
+  if (target.pathname === "/api/mobile/lesson-delete-theory" && method === "POST") {
+    const own = await ownAppointment(String(body.appointmentId || ""));
+    if (!own) return denied();
+    const result = await deleteTheoryLesson(own.id, String(body.reason || ""), `Fahrlehrer-App · ${name}`);
+    return result.ok ? Response.json({ ok: true }) : Response.json({ error: result.error }, { status: result.status });
+  }
   if (target.pathname === "/api/mobile/lesson-delete" && method === "POST") {
     const own = await ownAppointment(String(body.appointmentId || ""));
     if (!own) return denied();

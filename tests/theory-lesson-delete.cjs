@@ -1,0 +1,33 @@
+// Theorieunterricht löschen inkl. Anrechnungen
+const fs = require('fs'), ts = require('typescript'), assert = require('node:assert/strict'), { DatabaseSync } = require('node:sqlite');
+const sq = new DatabaseSync(':memory:');
+sq.exec(`CREATE TABLE appointments (id TEXT PRIMARY KEY, type TEXT, course_part TEXT DEFAULT '', status TEXT, appointment_date TEXT, instructor TEXT);
+CREATE TABLE mobile_attendance (id TEXT PRIMARY KEY, appointment_id TEXT, student_id TEXT, status TEXT DEFAULT 'geplant', signed_at TEXT DEFAULT '');
+CREATE TABLE student_events (id TEXT PRIMARY KEY, student_id TEXT, appointment_id TEXT UNIQUE, kind TEXT);
+CREATE TABLE service_entries (id TEXT PRIMARY KEY, appointment_id TEXT, status TEXT, invoice_id TEXT);
+CREATE TABLE students (id TEXT PRIMARY KEY, data TEXT, updated_at TEXT);
+CREATE TABLE lesson_qr_tokens (token_hash TEXT PRIMARY KEY, appointment_id TEXT);
+CREATE TABLE lesson_qr_sessions (appointment_id TEXT PRIMARY KEY);`);
+sq.exec(fs.readFileSync('drizzle/0084_signed_lesson_deletions.sql', 'utf8'));
+const stmt = (sql) => { let a = []; const s = { bind: (...x) => { a = x; return s; }, first: async () => sq.prepare(sql).get(...a) ?? null, all: async () => ({ results: sq.prepare(sql).all(...a) }), run: async () => sq.prepare(sql).run(...a), exec: () => sq.prepare(sql).run(...a) }; return s; };
+const DB = { prepare: stmt, batch: async (l) => { for (const s of l) s.exec(); } };
+const lib = {}; new Function('exports', 'require', ts.transpileModule(fs.readFileSync('lib/theory-lesson-delete.ts', 'utf8'), { compilerOptions: { module: 1, target: 9 } }).outputText)(lib, (m) => m === '@/db' ? { rawDb: () => DB } : require(m));
+(async () => {
+  sq.exec(`INSERT INTO appointments VALUES ('t1','theorie','','geplant','2027-01-04','Thorsten Gels'),('t2','theorie','','durchgeführt','2027-01-04','Thorsten Gels'),('f1','fahrstunde','','geplant','2027-01-04','X');
+  INSERT INTO mobile_attendance VALUES ('t2:s1','t2','s1','durchgeführt',''),('t2:s2','t2','s2','durchgeführt','');
+  INSERT INTO student_events VALUES ('attendance:t2:s1','s1','t2:s1','theorie_grundstoff'),('attendance:t2:s2','s2','t2:s2','theorie_grundstoff');
+  INSERT INTO students VALUES ('s1','{"eventClasses":{"attendance:t2:s1":"gemeinsam","x":"B"}}',''),('s2','{"eventClasses":{"attendance:t2:s2":"gemeinsam"}}','');
+  INSERT INTO lesson_qr_sessions VALUES ('t2');`);
+  assert.equal((await lib.deleteTheoryLesson('f1', '', 'T', DB)).status, 400);
+  assert.ok((await lib.deleteTheoryLesson('t1', '', 'T', DB)).ok);
+  assert.equal(sq.prepare("SELECT COUNT(*) n FROM appointments WHERE id='t1'").get().n, 0);
+  assert.equal((await lib.deleteTheoryLesson('t2', 'kurz', 'T', DB)).status, 400);
+  const r = await lib.deleteTheoryLesson('t2', 'Versehentlich doppelt angelegt', 'T', DB);
+  assert.ok(r.ok); assert.equal(r.participants, 2);
+  assert.equal(sq.prepare("SELECT COUNT(*) n FROM student_events").get().n, 0);
+  assert.equal(sq.prepare("SELECT COUNT(*) n FROM mobile_attendance").get().n, 0);
+  assert.equal(sq.prepare("SELECT COUNT(*) n FROM lesson_qr_sessions").get().n, 0);
+  assert.deepEqual(JSON.parse(sq.prepare("SELECT data FROM students WHERE id='s1'").get().data), { eventClasses: { x: 'B' } });
+  assert.equal(sq.prepare("SELECT COUNT(*) n FROM signed_lesson_deletions").get().n, 2);
+  console.log('theory-lesson-delete ok');
+})().catch((e) => { console.error(e); process.exit(1); });
