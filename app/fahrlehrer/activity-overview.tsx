@@ -36,7 +36,7 @@ export default function ActivityOverview<A extends ActivityAppointment, T extend
   }
   return <div className="instructor-activity-overview">
     <header className="activity-month-toolbar">
-      <h2 className="sr-only">Meine Tätigkeiten</h2>
+      <h2 className="sr-only">Meine Arbeitszeit</h2>
       <label className="field-label">Monat<input className="form-control" type="month" value={month} onChange={event => { if (event.target.value) setMonth(event.target.value); }} /></label>
       <button type="button" className="primary-button" aria-label="Tätigkeit erfassen" onClick={onCreate}><Plus size={18} aria-hidden="true"/> Erfassen</button>
     </header>

@@ -112,3 +112,7 @@ body .student-app-discounts p b{color:#166534}
 
 /* Portal-Vorschau: Hinweis bei archivierten Schülern */
 body .student-app-preview-note{margin:10px 16px 0;padding:10px 14px;background:#fff7e6;border:1px solid #f0c36d;border-left:4px solid #d97706;border-radius:8px;font-size:14px;color:#5c3b00}
+/* Fahrlehrer-App: Zählkacheln Arbeitszeit kompakt */
+body[data-ftg-density=compact] .activity-summary-tile .activity-tile-label {min-height:32px;gap:0;justify-content:flex-start;}
+body[data-ftg-density=compact] .activity-summary-tile {gap:3px;}
+body[data-ftg-density=compact] .activity-summary-tile > span:last-child {font-size:12px;line-height:1.3;}

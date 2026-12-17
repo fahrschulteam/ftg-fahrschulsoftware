@@ -9278,7 +9278,8 @@ button.data-row:hover {
 .signature-save-button { width:calc(100% - 36px); margin:0 18px 18px; }
 .mobile-signed-image { width:100%; max-width:400px; }
 .mobile-snapshot { white-space:pre-wrap; font-family:inherit; font-size:14px; }
-.mobile-alpha-divider { position:sticky; top:0; z-index:2; margin:4px 0 8px; border-radius:8px; background:#a51420; padding:7px 12px; color:#fff; font-size:15px; line-height:1; }
+.mobile-alpha-divider { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; margin:10px 0 6px; padding:6px 4px; background:transparent; color:#a51420; font-size:15px; font-weight:800; line-height:1; }
+.mobile-alpha-divider::after { content:""; flex:1; height:1px; background:#d3d7dc; }
 .mobile-workspace .training-toolbar { flex-wrap:wrap; }
 .mobile-workspace .training-toolbar select { width:auto; flex:1; }
 .time-calendar { border:1px solid #dfe3e8; border-radius:14px; background:#fff; overflow:hidden; margin-top:16px; min-width:0; }
@@ -11247,8 +11248,8 @@ button.data-row:hover {
 .public-terms-note ul{margin:0;padding-left:1.2rem;display:grid;gap:.25rem}
 /* Hinweis: Raten ausgeblieben (Fahrlehrer-App) */
 .time-event-alert{display:inline-block;align-self:flex-start;margin:1px 0;padding:1px 7px;border-radius:999px;background:#c51d2a;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.01em}
-.installment-arrear-note{display:grid;gap:4px;margin:10px 0;padding:12px 14px;border:1px solid #f3c7cc;border-left:4px solid #c51d2a;border-radius:10px;background:#fdf1f2;color:#5c0d14;font-size:14px}
-.installment-arrear-note strong{color:#a3141f;font-size:15px}
+.installment-arrear-note{display:grid;gap:2px;margin:6px 0 10px;padding:9px 12px;line-height:1.35;border:1px solid #f3c7cc;border-left:4px solid #c51d2a;border-radius:10px;background:#fdf1f2;color:#5c0d14;font-size:14px}
+.installment-arrear-note strong{color:#a3141f;font-size:14px}.installment-arrear-note span{font-size:13px}
 /* Einstellungen: Funktionskarten mit Schalter (volle Breite, 3 Spalten) */
 .feature-switch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:stretch}
 .feature-switch-card{display:flex;flex-direction:column;gap:.75rem;padding:1.15rem 1.25rem 1rem;border-top:4px solid #d5d9de;transition:border-color .2s}
@@ -11280,3 +11281,9 @@ button.data-row:hover {
 .feature-switch-preview li{padding:0}
 .feature-switch-preview li::before{display:none}
 .feature-switch-text{font-size:.88rem}
+
+/* Fahrlehrer-App: Beifahrer kompakt */
+.ride-along-panel.is-compact{padding:12px;gap:8px}
+.ride-along-panel.is-compact header .secondary-button{min-height:38px;padding:0 12px;font-size:14px}
+.ride-along-panel.is-compact .ride-along-list li{flex-wrap:wrap}
+.ride-along-panel.is-compact .ride-along-list li>div:first-child{flex:1 1 140px}
