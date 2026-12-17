@@ -42,7 +42,8 @@ export async function GET(request: Request) {
     }
 
     const activityRows = new Map<string, NumberRow>(); const activityDetails: Array<{ date: string; title: string; category: string; minutes: number; paid: boolean; proof: boolean; private: boolean }> = [];
-    for (const row of activities) {
+    for (const raw of activities) {
+      const row = raw.isPrivate ? { ...raw, title: "Privat" } : raw;
       const dates = eachDate(row.startDate < from ? from : row.startDate, row.endDate > to ? to : row.endDate); const perDay = row.startTime && row.endTime ? minutesBetween(row.startTime, row.endTime) : person.dailyTargetMinutes; const minutes = dates.length * perDay;
       const entry = activityRows.get(row.title) ?? { title: row.title, proofPaid: 0, proof: 0, paid: 0, neither: 0, sum: 0 };
       const bucket = row.requiresProof && row.isPaid ? "proofPaid" : row.requiresProof ? "proof" : row.isPaid ? "paid" : "neither"; entry[bucket] = Number(entry[bucket]) + minutes; entry.sum = Number(entry.sum) + minutes; activityRows.set(row.title, entry);

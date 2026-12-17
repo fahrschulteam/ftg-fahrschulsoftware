@@ -11287,3 +11287,12 @@ button.data-row:hover {
 .ride-along-panel.is-compact header .secondary-button{min-height:38px;padding:0 12px;font-size:14px}
 .ride-along-panel.is-compact .ride-along-list li{flex-wrap:wrap}
 .ride-along-panel.is-compact .ride-along-list li>div:first-child{flex:1 1 140px}
+/* Fahrlehrer-App: Tätigkeit vergütet / privat */
+.activity-kind-choice{display:grid;gap:8px}
+.activity-kind-choice label{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #dfe3e8;border-radius:10px;background:#fff;cursor:pointer}
+.activity-kind-choice label.is-on{border-color:#be192b;background:#fff5f6}
+.activity-kind-choice input{margin-top:3px;width:18px;height:18px;accent-color:#be192b;flex:none}
+.activity-kind-choice span{display:grid;gap:1px}
+.activity-kind-choice small{color:#65717d;font-size:12px}
+.mobile-class-fixed{display:grid;gap:6px;margin:0}
+.mobile-class-fixed strong{display:block;padding:9px 12px;border:1px solid #dfe3e8;border-radius:10px;background:#f7f8fa;font-weight:600}

@@ -4,19 +4,21 @@ import { getDb } from "../../../db";
 import { appointments, staffActivities, staffMembers, vehicles } from "../../../db/schema";
 
 const allowedTypes = new Set(["urlaub", "krankheit", "fortbildung", "bkf_modul", "bgq", "gabelstapler", "ladungskran", "adr_basis", "adr_tank", "adr_fortbildung", "theorieunterricht", "pruefung", "buero", "fahrzeugpflege", "vor_nachbereitung", "sonstiges"]);
+export function maskPrivate<T extends { isPrivate: boolean }>(row: T): T { return row.isPrivate ? { ...row, type: "sonstiges", title: "Privat", note: "", vehicle: "", startOdometer: 0, endOdometer: 0, branch: "" } : row; }
 function clean(value: unknown, max = 500) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url); const from = url.searchParams.get("from") ?? ""; const to = url.searchParams.get("to") ?? ""; const db = getDb();
     const rows = from && to ? await db.select().from(staffActivities).where(and(lte(staffActivities.startDate, to), gte(staffActivities.endDate, from))).orderBy(asc(staffActivities.startDate), asc(staffActivities.startTime)) : await db.select().from(staffActivities).orderBy(asc(staffActivities.startDate), asc(staffActivities.startTime));
-    return Response.json({ activities: rows });
+    // Privat gekennzeichnete Tätigkeiten sieht das Büro nur als „Privat“ – ohne Bezeichnung, Notiz, Fahrzeug und Kilometer.
+    return Response.json({ activities: rows.map(maskPrivate) });
   } catch { return Response.json({ activities: [], unavailable: true }); }
 }
 
 export async function POST(request: Request) {
   try {
-    const payload = await request.json() as Record<string, unknown>; const staffId = clean(payload.staffId, 80); const type = clean(payload.type, 50); const startDate = clean(payload.startDate, 10); const endDate = clean(payload.endDate, 10) || startDate; const startTime = clean(payload.startTime, 5); const endTime = clean(payload.endTime, 5); const isPrivate = Boolean(payload.isPrivate); const isPaid = isPrivate ? false : payload.isPaid !== false; const requiresProof = Boolean(payload.requiresProof);
+    const payload = await request.json() as Record<string, unknown>; const staffId = clean(payload.staffId, 80); const type = clean(payload.type, 50); const startDate = clean(payload.startDate, 10); const endDate = clean(payload.endDate, 10) || startDate; const startTime = clean(payload.startTime, 5); const endTime = clean(payload.endTime, 5); const isPrivate = Boolean(payload.isPrivate); const isPaid = isPrivate ? false : payload.isPaid !== false; const requiresProof = !isPrivate && (isPaid || Boolean(payload.requiresProof)); /* vergütet ⇒ nachweispflichtig, privat ⇒ weder noch */
     const title = clean(payload.title, 180); const vehicle = clean(payload.vehicle, 120); const enabled=(await logbookPreferences(staffId)).enabled; const startOdometer = enabled ? Math.max(0, Number(payload.startOdometer) || 0) : 0; const endOdometer = enabled ? Math.max(0, Number(payload.endOdometer) || 0) : 0;
     if (!staffId || !allowedTypes.has(type) || !title || !startDate || endDate < startDate) return Response.json({ error: "Mitarbeiter, Bezeichnung und ein gültiger Zeitraum sind erforderlich." }, { status: 400 });
     if ((startTime || endTime) && (!startTime || !endTime || endTime <= startTime)) return Response.json({ error: "Bitte eine gültige Beginn- und Endzeit eintragen oder beide Zeitfelder leer lassen." }, { status: 400 });

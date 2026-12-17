@@ -1203,6 +1203,7 @@ export default function Home() {
                   setAppointmentOpen(true);
                 }}
                 onEditActivity={(item) => {
+                  if (item.isPrivate) { setMessage("Private Einträge der Fahrlehrer werden nur als „Privat“ angezeigt und können hier nicht geöffnet werden."); return; }
                   setActivitySeed(null);
                   setActivityEdit(item);
                   setActivityOpen(true);
@@ -3049,8 +3050,8 @@ function ScheduleView({
                     id: "activity-" + item.id,
                     startTime: item.startTime,
                     endTime: item.endTime,
-                    title: item.title || activityTypeLabel(item.type),
-                    detail: item.vehicle || item.branch,
+                    title: item.isPrivate ? "Privat" : item.title || activityTypeLabel(item.type),
+                    detail: item.isPrivate ? "" : item.vehicle || item.branch,
                     onOpen: () => onEditActivity(item),
                   })),
                 ],
