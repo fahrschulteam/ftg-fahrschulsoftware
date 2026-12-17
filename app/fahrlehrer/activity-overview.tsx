@@ -2,14 +2,15 @@
 import SearchableSelect from '@/components/searchable-select';
 
 import { useState } from "react";
-import { Car, BookOpen, ClipboardList, Plus } from "lucide-react";
+import { Car, BookOpen, ClipboardList, Plus, Palmtree } from "lucide-react";
+import { mobileHolidays } from "@/lib/mobile-holidays";
 import { descriptionName, displayName } from "@/lib/display-labels";
 import { activityCounts, activityTotals, monthlyActivities, sortActivities, type ActivityAppointment, type ActivityCategory, type ActivityRow, type ActivitySort, type StaffActivity } from "@/lib/instructor-activities";
 
 const categories = [
   { id: "driving", label: "Fahrstunden", icon: Car },
   { id: "theory", label: "Theorie", icon: BookOpen },
-  { id: "other", label: "Sonstige Tätigkeiten", icon: ClipboardList },
+  { id: "other", label: "Sonstige Tätigkeiten", short: "Sonstiges", icon: ClipboardList },
 ] as const;
 const hours = (minutes: number, unit: 45 | 60) => `${(minutes / unit).toLocaleString("de-DE", { maximumFractionDigits: 2 })} ${unit === 45 ? "Einheiten" : "Std."}`;
 const dateLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
@@ -43,17 +44,19 @@ export default function ActivityOverview<A extends ActivityAppointment, T extend
     <div className="activity-unit-switch" role="group" aria-label="Zeiteinheit der Übersicht">{([45, 60] as const).map(value => <button key={value} type="button" className={unit === value ? "primary-button" : "secondary-button"} aria-pressed={unit === value} onClick={() => setUnit(value)}>{value === 45 ? "45 Minuten" : "60 Minuten"}</button>)}</div>
 
     {unavailable ? <p className="activity-list-empty" role="status">Die Monatsübersicht konnte nicht geladen werden. Die App versucht die Aktualisierung automatisch erneut.</p> : <><div className="activity-summary-tiles" aria-label="Monatsübersicht">
-      {categories.map(({ id, label, icon: Icon }) => {
+      {categories.map(({ id, label, icon: Icon, ...rest }) => {
         const totals = activityTotals(rows, id);
         return <button key={id} type="button" className={`activity-summary-tile${category === id ? " is-selected" : ""}`} aria-pressed={category === id} onClick={() => setCategory(category === id ? "" : id)}>
-          <span className="activity-tile-label"><Icon size={20} aria-hidden="true" />{label}</span>
+          <span className="activity-tile-label"><Icon size={20} aria-hidden="true" /><span className={"short" in rest ? "tile-long" : "tile-text"}>{label}</span>{"short" in rest && <span className="tile-short" aria-hidden="true">{rest.short}</span>}</span>
           <strong>{loading ? "…" : totals.count}</strong>
           <span className="activity-tile-duration">{loading ? "Wird geladen …" : hours(totals.minutes, unit)}</span>
-          <span>{totals.completed} durchgeführt · {totals.planned} geplant</span>
-          {totals.allDayDays > 0 && <span>{totals.allDayDays} {totals.allDayDays === 1 ? "Tag" : "Tage"} ohne Zeitangabe</span>}
+          <span className="activity-tile-meta">{totals.completed} durchgeführt · {totals.planned} geplant</span>
+          {totals.allDayDays > 0 && <span className="activity-tile-meta">{totals.allDayDays} {totals.allDayDays === 1 ? "Tag" : "Tage"} ohne Zeitangabe</span>}
         </button>;
       })}
     </div>
+
+    <AbsenceYear year={Number(month.slice(0, 4))} activities={activities.filter(a => a.staffId === instructor.id)} onOpen={onActivity} />
 
     <section className="activity-detail-list" aria-labelledby="activity-list-title">
       <div className="activity-list-heading"><h3 id="activity-list-title">Detaillierte Auflistung</h3><span aria-live="polite">{loading ? "Wird geladen …" : `${visible.length} ${visible.length === 1 ? "Eintrag" : "Einträge"}`}</span></div>
@@ -75,4 +78,38 @@ export default function ActivityOverview<A extends ActivityAppointment, T extend
       </li>)}</ul> : <p className="activity-list-empty">{rows.length ? "Keine Tätigkeiten für diese Filterauswahl." : `Für ${monthLabel(month)} sind noch keine Tätigkeiten erfasst.`}</p>}
     </section></>}
   </div>;
+}
+
+// Urlaub & Krankheit im Jahr: Zeiträume mit Arbeitstagen (Mo–Sa ohne gesetzliche Feiertage in Niedersachsen).
+const ABSENCE = { urlaub: "Urlaub", krankheit: "Krankheit" } as const;
+function absenceType(a: StaffActivity): keyof typeof ABSENCE | "" {
+  const t = `${a.type} ${a.title}`.toLowerCase();
+  return t.includes("urlaub") ? "urlaub" : t.includes("krank") ? "krankheit" : "";
+}
+export function absenceWorkdays(start: string, end: string, year: number) {
+  const holidays = mobileHolidays(year, "NI");
+  const from = start < `${year}-01-01` ? `${year}-01-01` : start, to = end > `${year}-12-31` ? `${year}-12-31` : end;
+  let days = 0;
+  for (let d = new Date(`${from}T12:00:00Z`); d.toISOString().slice(0, 10) <= to; d.setUTCDate(d.getUTCDate() + 1)) {
+    const iso = d.toISOString().slice(0, 10);
+    if (d.getUTCDay() !== 0 && !holidays[iso]) days++;
+  }
+  return days;
+}
+function AbsenceYear<T extends StaffActivity>({ year, activities, onOpen }: { year: number; activities: T[]; onOpen: (item: T) => void }) {
+  const today = new Date().toLocaleDateString("sv-SE");
+  const rows = activities.map(a => ({ a, kind: absenceType(a), end: a.endDate || a.startDate }))
+    .filter(r => r.kind && !["abgesagt", "storniert"].includes(r.a.status) && r.a.startDate <= `${year}-12-31` && r.end >= `${year}-01-01`)
+    .map(r => ({ ...r, days: absenceWorkdays(r.a.startDate, r.end, year), past: r.end < today }))
+    .sort((x, y) => x.a.startDate.localeCompare(y.a.startDate));
+  const sum = (kind: string, past?: boolean) => rows.filter(r => r.kind === kind && (past === undefined || r.past === past)).reduce((n, r) => n + r.days, 0);
+  return <details className="absence-year">
+    <summary><Palmtree size={20} aria-hidden="true" /><span><strong>Urlaub &amp; Krankheit {year}</strong><small>Urlaub: {sum("urlaub", true)} {sum("urlaub", true) === 1 ? "Tag" : "Tage"} genommen · {sum("urlaub", false)} geplant · Krank: {sum("krankheit")} {sum("krankheit") === 1 ? "Tag" : "Tage"}</small></span></summary>
+    {rows.length ? <ul>{rows.map(({ a, kind, end, days, past }) => <li key={a.id}><button type="button" onClick={() => onOpen(a)}>
+      <span className={`absence-kind is-${kind}`}>{ABSENCE[kind as keyof typeof ABSENCE]}</span>
+      <span className="absence-dates">{dateLabel(a.startDate)}{end !== a.startDate && ` – ${dateLabel(end)}`}</span>
+      <span className="absence-days">{days} {days === 1 ? "Tag" : "Tage"}<small>{past ? "vorbei" : "geplant"}</small></span>
+    </button></li>)}</ul> : <p className="activity-list-empty">Für {year} ist noch kein Urlaub und keine Krankheit eingetragen.</p>}
+    <p className="absence-note">Gezählt werden Arbeitstage Montag bis Samstag, ohne Sonntage und gesetzliche Feiertage (Niedersachsen). Urlaub trägst du über „Erfassen“ als Tätigkeit „Urlaub“ ein.</p>
+  </details>;
 }

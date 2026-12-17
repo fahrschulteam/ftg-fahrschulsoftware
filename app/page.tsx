@@ -140,6 +140,7 @@ import DeviceManagement from "./device-management";
 import OfficeDeviceConnect, { OfficeMyAccess } from "@/components/office-device-connect";
 import OfficeUsersAdmin from "@/components/office-users-admin";
 import VehicleCalendar from "@/components/vehicle-calendar";
+import StaffSyncCard from "@/components/staff-sync-card";
 
 async function officeVehicleApi<T>(url: string, method = "GET", body?: unknown): Promise<T> {
   const response = await fetch(url, { method, cache: "no-store", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -5053,6 +5054,7 @@ function SettingsView({
             </div>
           </div>
         )}
+        {section === "team" && <StaffSyncCard />}
         {section === "team" && (
           <TeamView
             staff={staff}

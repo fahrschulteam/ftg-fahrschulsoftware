@@ -11386,3 +11386,29 @@ button.data-row:hover {
 .mobile-appointment-sheet .exam-sign-panel{margin:0 16px 16px;padding:14px;border:1px solid #dfe3e8;border-radius:14px;background:#fff}
 .exam-sign-head{font-size:16px}
 .duration-picker input::placeholder{color:#9aa1a9}
+.staff-sync-card{display:grid;gap:8px;margin:0 0 16px;max-width:720px}
+.staff-sync-details{font-size:13px;color:#4a5059;padding:8px 12px;border:1px solid #e3e6ea;border-radius:10px;background:#fff}
+.staff-sync-details ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px}
+.ftg-search-type{display:block;width:100%;text-align:left;border:1px solid #dce2e9;background:#fff;border-radius:8px;padding:9px 11px;font-size:14px;color:#30363d;cursor:pointer}
+.ftg-search-select .ftg-search-input[readonly]{cursor:pointer}
+.keyboard-dismiss{position:fixed;right:10px;z-index:2147483641;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:0;border-radius:999px;background:#30363d;color:#fff;font-size:14px;font-weight:600;box-shadow:0 6px 18px #0004}
+
+.activity-tile-label .tile-short{display:none}
+body .instructor-mobile-app .instructor-activity-overview button.activity-summary-tile{justify-content:flex-start}
+body[data-ftg-density=compact] .activity-summary-tile .activity-tile-label{min-height:32px;justify-content:center}
+body[data-ftg-density=compact] .activity-summary-tile > span.activity-tile-meta{font-size:12px;line-height:1.3}
+@media (max-width:520px){.activity-tile-label .tile-long{display:none}.activity-tile-label .tile-short{display:inline}}
+.absence-year{margin:12px 0;border:1px solid #dfe3e8;border-radius:14px;background:#fff;overflow:hidden}
+.absence-year>summary{display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.absence-year>summary::-webkit-details-marker{display:none}
+.absence-year>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid #748090;border-bottom:2px solid #748090;transform:rotate(45deg);flex:0 0 auto}
+.absence-year[open]>summary::after{transform:rotate(225deg)}
+.absence-year>summary svg{color:#be192b;flex:0 0 auto}
+.absence-year>summary span{display:grid;gap:2px;min-width:0}
+.absence-year>summary small{color:#65717d;font-size:12.5px;line-height:1.4}
+.absence-year ul{list-style:none;margin:0;padding:0;border-top:1px solid #eef1f4}
+.absence-year li button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;padding:11px 14px;border:0;border-bottom:1px solid #f0f2f5;background:none;text-align:left;font-size:14px;color:#252b31}
+.absence-kind{padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.absence-kind.is-urlaub{background:#e7f5ec;color:#1d6b3a}.absence-kind.is-krankheit{background:#fdecee;color:#a51e2e}
+.absence-days{display:grid;justify-items:end;font-weight:700}.absence-days small{font-weight:400;color:#748090;font-size:11.5px}
+.absence-note{margin:0;padding:10px 14px;font-size:12px;color:#748090;line-height:1.5}

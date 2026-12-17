@@ -7,7 +7,9 @@ import {matchingOptions,type SelectionOption} from '@/lib/selection-search';
 const SearchableSelect=forwardRef<HTMLSelectElement,SelectHTMLAttributes<HTMLSelectElement>>(function SearchableSelect(props,forwardedRef){
  const {children,className,style,id,onInvalid,...nativeProps}=props;
  const native=useRef<HTMLSelectElement|null>(null),input=useRef<HTMLInputElement>(null),menu=useRef<HTMLDivElement>(null),root=useRef<HTMLSpanElement>(null),uid=useId();
- const [options,setOptions]=useState<SelectionOption[]>([]),[selected,setSelected]=useState(''),[label,setLabel]=useState(props['aria-label']||'Auswahl durchsuchen'),[query,setQuery]=useState(''),[open,setOpen]=useState(false),[active,setActive]=useState(-1),[invalid,setInvalid]=useState(false);
+ const [options,setOptions]=useState<SelectionOption[]>([]),[selected,setSelected]=useState(''),[label,setLabel]=useState(props['aria-label']||'Auswahl durchsuchen'),[query,setQuery]=useState(''),[open,setOpen]=useState(false),[active,setActive]=useState(-1),[invalid,setInvalid]=useState(false),[touch,setTouch]=useState(false),[typing,setTyping]=useState(false);
+ // Auf Handy/Tablet öffnet eine Auswahl keine Tastatur; bei langen Listen gibt es oben „Suchen“ zum Eintippen.
+ useEffect(()=>{if(typeof window!=='undefined'&&window.matchMedia)setTouch(window.matchMedia('(pointer: coarse)').matches)},[]);
  const multiple=!!props.multiple||Number(props.size)>1;
  const sync=useCallback(()=>{const select=native.current;if(!select)return;
   setOptions(Array.from(select.options).map(option=>({value:option.value,label:option.label||option.text,disabled:option.disabled||(option.parentElement instanceof HTMLOptGroupElement&&option.parentElement.disabled),group:option.parentElement instanceof HTMLOptGroupElement?option.parentElement.label:undefined})));
@@ -17,12 +19,13 @@ const SearchableSelect=forwardRef<HTMLSelectElement,SelectHTMLAttributes<HTMLSel
  useLayoutEffect(()=>{sync()},[children,props.value,props.defaultValue,props.disabled,sync]);
  useEffect(()=>{const form=native.current?.form;if(!form)return;const reset=()=>queueMicrotask(()=>{setOpen(false);setQuery('');setInvalid(false);sync()});form.addEventListener('reset',reset);return()=>form.removeEventListener('reset',reset)},[sync]);
  const matches=matchingOptions(options,query),visible=matches.slice(0,100),listId='ftg-options-'+uid;
- function close(){setOpen(false);setQuery('');setActive(-1);sync()}
+ function close(){setOpen(false);setQuery('');setActive(-1);setTyping(false);sync()}
+ function startTyping(){setTyping(true);requestAnimationFrame(()=>input.current?.focus())}
  function begin(){if(props.disabled)return;sync();setQuery('');setActive(-1);setOpen(true)}
  function choose(index:number){const option=visible[index],select=native.current;if(!option||option.disabled||!select)return;
   const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')?.set;
   setter?.call(select,option.value);select.dispatchEvent(new Event('change',{bubbles:true}));
-  setInvalid(false);setSelected(select.selectedOptions[0]?.label||'');setOpen(false);setQuery('');setActive(-1);
+  setInvalid(false);setSelected(select.selectedOptions[0]?.label||'');setOpen(false);setQuery('');setActive(-1);setTyping(false);if(touch)input.current?.blur();
   queueMicrotask(sync);
  }
  useLayoutEffect(()=>{if(!open)return;const panel=menu.current;if(!panel)return;
@@ -36,7 +39,7 @@ const SearchableSelect=forwardRef<HTMLSelectElement,SelectHTMLAttributes<HTMLSel
  const ref=(node:HTMLSelectElement|null)=>{native.current=node;if(typeof forwardedRef==='function')forwardedRef(node);else if(forwardedRef)forwardedRef.current=node};
  if(multiple)return <select {...props} ref={ref}/>;
  return <span ref={root} className={'ftg-search-select'+(props.disabled?' is-disabled':'')} style={style} data-value={props.value!==undefined?String(props.value):undefined}>
-  <input ref={input} id={id} className={'form-control ftg-search-input '+(className||'')} type="text" role="combobox" aria-label={label} aria-expanded={open} aria-controls={open?listId:undefined} aria-autocomplete="list" aria-activedescendant={open&&active>=0?listId+'-'+active:undefined} aria-describedby={[props['aria-describedby'],invalid?uid+'-error':null].filter(Boolean).join(' ')||undefined} aria-required={props.required} aria-invalid={invalid||props['aria-invalid']} disabled={props.disabled} autoFocus={props.autoFocus} autoComplete="off" spellCheck={false} value={open?query:selected} placeholder={open?'Tippen zum Eingrenzen …':'Bitte auswählen'} title={props.title} onFocus={begin} onClick={()=>{if(!open)begin()}} onChange={e=>{setQuery(e.target.value);setActive(-1);setOpen(true)}} onBlur={e=>{if(!root.current?.contains(e.relatedTarget as Node))close()}} onKeyDown={e=>{
+  <input ref={input} id={id} className={'form-control ftg-search-input '+(className||'')} type="text" role="combobox" aria-label={label} aria-expanded={open} aria-controls={open?listId:undefined} aria-autocomplete="list" aria-activedescendant={open&&active>=0?listId+'-'+active:undefined} aria-describedby={[props['aria-describedby'],invalid?uid+'-error':null].filter(Boolean).join(' ')||undefined} aria-required={props.required} aria-invalid={invalid||props['aria-invalid']} disabled={props.disabled} autoFocus={props.autoFocus} autoComplete="off" spellCheck={false} readOnly={touch&&!typing} inputMode={touch&&!typing?'none':undefined} value={open&&(!touch||typing)?query:selected} placeholder={open&&(!touch||typing)?'Tippen zum Eingrenzen …':'Bitte auswählen'} title={props.title} onFocus={begin} onClick={()=>{if(!open)begin()}} onChange={e=>{setQuery(e.target.value);setActive(-1);setOpen(true)}} onBlur={e=>{if(!root.current?.contains(e.relatedTarget as Node))close()}} onKeyDown={e=>{
    if(e.nativeEvent.isComposing)return;
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
    else if(e.key==='Tab')close();
@@ -46,7 +49,7 @@ const SearchableSelect=forwardRef<HTMLSelectElement,SelectHTMLAttributes<HTMLSel
   <svg className="ftg-search-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   <select {...nativeProps} className="ftg-search-native" id={id?id+'-native':undefined} ref={ref} tabIndex={-1} aria-hidden="true" autoFocus={false} onInvalid={e=>{e.preventDefault();setInvalid(true);input.current?.focus();onInvalid?.(e)}}>{children}</select>
   {open&&<div ref={menu} popover="manual" className="ftg-search-menu" onMouseDown={e=>e.preventDefault()}>
-   <div className="ftg-search-count" role="status" aria-live="polite">{matches.length} Treffer{matches.length>100?' · erste 100, Suche weiter eingrenzen':''}</div>
+   <div className="ftg-search-count" role="status" aria-live="polite">{touch&&!typing&&options.length>8?<button type="button" className="ftg-search-type" onClick={e=>{e.preventDefault();e.stopPropagation();startTyping()}}>⌨ Suchen – eintippen statt blättern</button>:<>{matches.length} Treffer{matches.length>100?' · erste 100, Suche weiter eingrenzen':''}</>}</div>
    <div role="listbox" id={listId} aria-label={label}>{visible.map((option,index)=><div key={index+':'+option.value} role="option" id={listId+'-'+index} aria-selected={native.current?.value===option.value} aria-disabled={option.disabled} data-active={index===active} className="ftg-search-option" onMouseMove={()=>{if(!option.disabled)setActive(index)}} onClick={e=>{e.preventDefault();e.stopPropagation();choose(index)}}>{option.label||'Keine Auswahl'}</div>)}</div>
    {!matches.length&&<div className="ftg-search-empty">Keine passenden Einträge. Suche ändern oder kürzen.</div>}
   </div>}

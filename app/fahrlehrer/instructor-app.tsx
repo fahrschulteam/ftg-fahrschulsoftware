@@ -1,5 +1,6 @@
 "use client";
 import InstallBanner from "./install-banner";
+import KeyboardDismiss from "@/components/keyboard-dismiss";
 import MobileAppNavigation from "@/components/mobile-app-navigation";
 import VehicleCalendar from "@/components/vehicle-calendar";
 import DriverExamBookings from "./exam-bookings";
@@ -222,7 +223,7 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
   if (!deviceReady) return <main className="instructor-mobile-app"><section className="device-required"><LoaderCircle className="device-connect-spinner" size={42} /><strong>Gerätezuordnung wird geprüft …</strong></section></main>;
   if(previewStaffId&&!instructor)return <main className="instructor-mobile-app"><p role="alert">{message||"Vorschau konnte nicht geladen werden."}</p><a href="/app-vorschau?typ=fahrlehrer">Fahrlehrer auswählen</a></main>;
   if (!instructor) return <main className="instructor-mobile-app"><header className="instructor-mobile-header"><div><span>Fahrlehrer-App</span><strong>Gerät nicht zugeordnet</strong></div></header><section className="device-required"><Smartphone size={48} /><h1>Diese Homescreen-App verbinden</h1><p>So geht es: Dieses Symbol vom Home-Bildschirm löschen und den QR-Code aus der Verwaltung mit der Handykamera scannen. Die App öffnet sich sofort einsatzbereit im Browser. Dort dem Hinweis „App auf dem Home-Bildschirm ablegen“ folgen – das neue Symbol ist dann automatisch verbunden.</p><form className="device-connect-form" onSubmit={(event) => { event.preventDefault(); void connectHere(); }}><label htmlFor="device-link">Verbindungslink oder Zugang</label><input id="device-link" className="form-control" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={connectionInput} onChange={(event) => setConnectionInput(event.target.value)} placeholder="Hier einfügen" /><button className="primary-button" type="submit" disabled={connecting || !connectionInput.trim()}>{connecting ? "Wird verbunden …" : "App verbinden"}</button></form>{message && <p className="core-message" role="alert">{message}</p>}</section></main>;
-  return <main className="instructor-mobile-app">
+  return <main className="instructor-mobile-app"><KeyboardDismiss />
     <header className="instructor-mobile-header"><div><span>Fahrlehrer-App</span><strong>{workspace === "exams" ? "Prüfungen" : workspace === "receipts" ? "Beleg erfassen" : workspace === "help" ? "Hilfecenter" : workspace === "unterricht" ? "Unterrichtsplan" : workspace === "bkf" ? "BKF-Rechner" : workspace === "bussgeld" ? "Bußgeldkatalog" : workspace === "plan" ? "Mein Kalender" : workspace === "appointments" ? "Meine Termine" : workspace === "activities" ? "Meine Arbeitszeit" : workspace === "vehicles" ? "Fahrzeugkalender" : workspace === "settings" ? "Einstellungen" : "Meine Fahrschüler"}</strong></div></header>
     <section className="instructor-mobile-control instructor-mobile-identity"><div><strong>{instructor.firstName} {instructor.lastName}</strong></div><p>{instructor.branches.join(" · ") || "Alle Standorte"}</p></section>
     {!previewStaffId&&<OfflineStatus />}
