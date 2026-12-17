@@ -11412,3 +11412,29 @@ body[data-ftg-density=compact] .activity-summary-tile > span.activity-tile-meta{
 .absence-kind.is-urlaub{background:#e7f5ec;color:#1d6b3a}.absence-kind.is-krankheit{background:#fdecee;color:#a51e2e}
 .absence-days{display:grid;justify-items:end;font-weight:700}.absence-days small{font-weight:400;color:#748090;font-size:11.5px}
 .absence-note{margin:0;padding:10px 14px;font-size:12px;color:#748090;line-height:1.5}
+.favorite-vehicle-summary{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.favorite-chip{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 11px;border-radius:999px;background:#fff5f6;border:1px solid #c51d2a;color:#a51e2e;font-weight:700;font-size:14px}
+.favorite-chip button{border:0;background:none;color:#a51e2e;font-size:20px;line-height:1;width:32px;height:32px;cursor:pointer}
+.favorite-empty{color:#65717d;font-size:14px}
+.favorite-open{width:100%;min-height:44px}
+.favorite-sheet{max-height:85vh;display:flex;flex-direction:column}
+.favorite-sheet-list{overflow:auto;flex:1;padding:0 16px;overscroll-behavior:contain}
+.favorite-sheet-list h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#748090}
+.favorite-sheet-list label{display:grid;grid-template-columns:22px auto 1fr;align-items:center;gap:10px;min-height:44px;padding:4px 2px;border-bottom:1px solid #f0f2f5;cursor:pointer}
+.favorite-sheet-list label.is-on strong{color:#a51e2e}
+.favorite-sheet-list label.is-full{opacity:.45}
+.favorite-sheet-list input{width:20px;height:20px;accent-color:#c51d2a}
+.favorite-sheet-list small{color:#65717d;font-size:12.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.favorite-sheet-actions{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #eef1f4}
+.favorite-sheet-actions button{flex:1;min-height:46px}
+/* iPhone/iPad (Safari): Datums-, Monats- und Zeitfelder sonst höher als normale Felder und Text klebt oben */
+.instructor-mobile-app input[type=month],.instructor-mobile-app input[type=date],.instructor-mobile-app input[type=time]{-webkit-appearance:none;appearance:none;height:44px;min-height:44px;line-height:normal;display:flex;align-items:center;font-size:16px;box-sizing:border-box}
+.instructor-mobile-app input[type=month]::-webkit-date-and-time-value,.instructor-mobile-app input[type=date]::-webkit-date-and-time-value,.instructor-mobile-app input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+.instructor-mobile-app .activity-month-toolbar{align-items:flex-end}
+/* Handy/Tablet: Schließen-Kreuz in Fenstern groß genug zum Antippen */
+[role=dialog] > button.absolute.top-4.right-4{top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+[role=dialog] > button.absolute.top-4.right-4 svg{width:20px;height:20px}
+.instructor-mobile-search input{min-height:40px}
+[role=dialog] [tabindex="-1"]:focus{outline:none}
+[role=dialog] [data-slot=sheet-title]{padding-right:40px}
+.ftg-search-select .ftg-search-input[readonly]{-webkit-user-select:none;user-select:none;caret-color:transparent}

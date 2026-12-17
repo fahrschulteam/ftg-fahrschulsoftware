@@ -1093,12 +1093,7 @@ export default function Home() {
         <div className="core-project-links"><span className="workspace-nav-label">Apps & Entwicklung</span>
           <a href="/app-vorschau?typ=fahrlehrer"><Smartphone size={17} /> Fahrlehrer-App ansehen</a>
           <a href="/app-vorschau?typ=schueler"><Smartphone size={17} /> Schüler-App ansehen</a>
-          <a href="/pflichtenheft">
-            <FileText size={17} /> Pflichtenheft
-          </a>
-          <a href="/pruefungen">
-            <ClipboardCheck size={17} /> Praxistests
-          </a>
+          {/* Pflichtenheft (/pflichtenheft) und Praxistests (/pruefungen) bleiben per Adresse erreichbar, stehen aber nicht mehr im Menü. */}
         </div>
       </aside>
       <section className="core-main">

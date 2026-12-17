@@ -3,7 +3,7 @@ import {driverOfflineFetch} from "@/lib/driver-offline";
 import {useEffect,useState} from "react";
 import type {classProgress} from "@/lib/class-training";
 type Training=ReturnType<typeof classProgress>&{licenseClass:string};
-const rows=[["practice","requiredPractice","Grundausbildung"],["overland","requiredOverland","Überland"],["autobahn","requiredAutobahn","Autobahn"],["night","requiredNight","Dunkelheit"]] as const;
+const rows=[["overland","requiredOverland","Überland"],["autobahn","requiredAutobahn","Autobahn"],["night","requiredNight","Dunkelheit"]] as const;
 const number=(n:number)=>n.toLocaleString("de-DE",{maximumFractionDigits:2});
 export default function PracticeProgress({studentId,licenseClass}:{studentId:string;licenseClass:string}) {
  const [training,setTraining]=useState<Training[]|null>(null),[error,setError]=useState("");

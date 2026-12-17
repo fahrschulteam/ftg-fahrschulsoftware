@@ -9,7 +9,7 @@ sqlite.exec(fs.readFileSync('drizzle/0083_vehicle_calendar.sql', 'utf8'));
 const stmt = (sql) => { let args = []; const s = { bind: (...a) => { args = a; return s; }, first: async () => sqlite.prepare(sql).get(...args) ?? null, all: async () => ({ results: sqlite.prepare(sql).all(...args) }), run: async () => { sqlite.prepare(sql).run(...args); return { meta: {} }; } }; return s; };
 const DB = { prepare: stmt };
 const load = (file, extra = {}) => { const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText; const m = {}; new Function('exports', 'require', out)(m, (x) => x === '@/db' ? { rawDb: () => DB } : extra[x] || require(x)); return m; };
-const vc = load('lib/vehicle-calendar.ts');
+const vc = load('lib/vehicle-calendar.ts', { './vehicle-calendar-groups': load('lib/vehicle-calendar-groups.ts') });
 const cc = load('lib/calendar-conflict.ts', { '@/lib/vehicle-calendar': vc });
 const ins = (t, row) => sqlite.prepare(`INSERT INTO ${t} (${Object.keys(row).join(',')}) VALUES (${Object.keys(row).map(() => '?').join(',')})`).run(...Object.values(row));
 ins('vehicles', { id: 'v1', plate: 'EL-GQ 22', brand: 'Böckmann', model: 'Plane', vehicle_type: 'Anhänger', license_classes: '["BE"]', transmission: '', status: 'aktiv' });

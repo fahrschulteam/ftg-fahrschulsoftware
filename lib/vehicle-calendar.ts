@@ -28,25 +28,8 @@ export const vehicleName = (v: { brand?: string; model?: string; plate?: string 
   return name || String(v.plate || "Fahrzeug");
 };
 
-/** Gruppe für Listen und Filter: aus der Fahrzeugart, sonst aus den Klassen abgeleitet (alte Daten haben dort oft „Schaltung“). */
-export const VEHICLE_GROUPS = ["Pkw", "Anhänger", "Motorrad & Roller", "Lkw", "Bus", "Traktor", "Simulator", "Sonstige"] as const;
-export function vehicleGroup(type: string, classes: string[]) {
-  const t = type.toLowerCase();
-  if (t === "simulator") return "Simulator";
-  if (t.includes("anhänger")) return "Anhänger";
-  if (t === "motorrad" || t === "roller") return "Motorrad & Roller";
-  if (t === "bus") return "Bus";
-  if (t === "lkw") return "Lkw";
-  const c = new Set(classes.map((x) => x.toUpperCase()));
-  const has = (...xs: string[]) => xs.some((x) => c.has(x));
-  if (has("A", "A1", "A2", "AM", "MOFA", "B196")) return "Motorrad & Roller";
-  if (has("D", "D1")) return "Bus";
-  if (has("C", "C1")) return "Lkw";
-  if (c.size && [...c].every((x) => /E$/.test(x))) return "Anhänger";
-  if (has("T", "L")) return "Traktor";
-  if (t === "pkw" || has("B", "B96", "BE")) return "Pkw";
-  return "Sonstige";
-}
+import { VEHICLE_GROUPS, vehicleGroup } from "./vehicle-calendar-groups";
+export { VEHICLE_GROUPS, vehicleGroup };
 
 export async function calendarVehicles(includeInactive = false, db: D1 = rawDb()): Promise<CalendarVehicle[]> {
   const rows = await db.prepare(`SELECT id, plate, brand, model, vehicle_type, license_classes, transmission, status FROM vehicles ${includeInactive ? "" : "WHERE status <> 'inaktiv'"} ORDER BY vehicle_type, plate`).all<Record<string, string>>();

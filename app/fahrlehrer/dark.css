@@ -1,0 +1,52 @@
+/* Fahrlehrer-App · Dunkler Modus (Einstellungen → Darstellung „Dunkel“ oder Geräteeinstellung).
+   Gilt für die App und ihre Fenster (Sheets/Dialoge liegen außerhalb von .instructor-mobile-app). */
+html[data-ftg-driver-theme=dark]{
+  --dk-bg:#181c22;--dk-surface:#252b33;--dk-surface2:#2e353f;--dk-field:#1f242b;--dk-ink:#f2f4f7;--dk-muted:#b4bdc9;--dk-line:#3c4551;
+  --dk-red:#ff8a94;--dk-red-bg:rgba(255,110,125,.16);--dk-amber:#f0c36a;--dk-amber-bg:rgba(240,190,90,.16);--dk-green:#7fd39a;--dk-green-bg:rgba(90,200,130,.15);
+  color-scheme:dark;
+}
+html[data-ftg-driver-theme=dark] body{background:var(--dk-bg)}
+/* Flächen */
+html[data-ftg-driver-theme=dark] :is(.instructor-mobile-app,[role=dialog],.ftg-search-menu) :is(
+  .detail-card,.instructor-mobile-tabs>button,.mobile-assigned-search>div,.instructor-mobile-student,.mobile-unassign-button,.instructor-mobile-search>label,
+  .absence-year,.activity-detail-list,.activity-month-row,.vehicle-calendar-controls,.vehicle-calendar-switch>*,.vehicle-type-chips>button,.driver-help-search,
+  .duration-picker button,.activity-kind-choice>label,.draft-practice-progress,.theory-participant-picker,.theory-student-search,.theory-all-classes,
+  .ride-along-panel,.ride-along-list>li,.icon-button,.signature-confirmation-head,.signature-confirmation-copy,.mobile-class-fixed>strong,
+  .time-corner,.time-unscheduled-label,.driver-exam-switch,.activity-list-controls,.sheet-footer,.ftg-mobile-more-list>button,.favorite-sheet-actions,
+  .activity-summary-tile,.mobile-plan-card,.secondary-button,.driver-help-center section,.driver-help-center details,.mobile-settings-group,.signature-balance,
+  .installment-arrear-note,.mobile-application-status dd,.exam-sign-panel,.signed-lesson-delete,.vehicle-calendar-day,.vehicle-calendar-row,.time-day-head,.ftg-search-type
+){background:var(--dk-surface);color:var(--dk-ink);border-color:var(--dk-line)}
+html[data-ftg-driver-theme=dark] :is(.activity-list-controls,.signature-confirmation-copy,.theory-all-classes,.ride-along-list>li,.vehicle-calendar-switch,.mobile-application-status dd,.driver-exam-switch){background:var(--dk-surface2)}
+html[data-ftg-driver-theme=dark] [role=dialog]{background:var(--dk-bg);color:var(--dk-ink);border-color:var(--dk-line)}
+html[data-ftg-driver-theme=dark] [role=dialog] :is(h2,h3,h4,dt,dd,strong,label,legend,summary,p){color:inherit}
+html[data-ftg-driver-theme=dark] [role=dialog] .text-foreground{color:var(--dk-ink)}
+html[data-ftg-driver-theme=dark] [role=dialog] .text-muted-foreground{color:var(--dk-muted)}
+html[data-ftg-driver-theme=dark] .sheet-footer{background:rgba(24,28,34,.96)}
+/* Eingabefelder */
+html[data-ftg-driver-theme=dark] :is(.instructor-mobile-app,[role=dialog]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.form-control){background:var(--dk-field);color:var(--dk-ink);border-color:var(--dk-line)}
+html[data-ftg-driver-theme=dark] :is(.instructor-mobile-app,[role=dialog]) ::placeholder{color:#8792a0}
+html[data-ftg-driver-theme=dark] .ftg-search-menu{background:var(--dk-surface);color:var(--dk-ink);border-color:var(--dk-line)}
+html[data-ftg-driver-theme=dark] .ftg-search-count{background:var(--dk-surface2);color:var(--dk-muted);border-color:var(--dk-line)}
+html[data-ftg-driver-theme=dark] .ftg-search-option{border-color:var(--dk-line)}
+html[data-ftg-driver-theme=dark] .ftg-search-option[data-active=true]{background:var(--dk-red-bg);color:var(--dk-red)}
+/* Texte */
+html[data-ftg-driver-theme=dark] :is(.instructor-mobile-app,[role=dialog]) :is(small,.record-note,.activity-tile-meta,.mobile-plan-card span,.time-calendar-range small,.time-calendar-swipe,h3 small,.absence-note,.absence-year summary small,.favorite-empty,.favorite-sheet-list small,.ftg-search-empty){color:var(--dk-muted)}
+html[data-ftg-driver-theme=dark] .activity-summary-tile .activity-tile-duration{color:var(--dk-ink)!important}
+html[data-ftg-driver-theme=dark] :is(.time-calendar-range span,.mobile-alpha-divider,.signature-balance strong,.instructor-bussgeld-note a,.favorite-chip,.favorite-chip button,.favorite-sheet-list label.is-on strong){color:var(--dk-red)}
+html[data-ftg-driver-theme=dark] .time-day-head small{color:var(--dk-amber)}
+html[data-ftg-driver-theme=dark] :is(.signature-balance span,.mobile-student-summary strong,.absence-year summary strong,.activity-list-heading h3,.field-label,.favorite-sheet-list strong,.duration-picker>span,.duration-picker label){color:var(--dk-ink)}
+html[data-ftg-driver-theme=dark] .favorite-sheet-list h4{color:var(--dk-muted)}
+html[data-ftg-driver-theme=dark] .favorite-sheet-list label{border-color:var(--dk-line)}
+/* Hervorhebungen (helle Rosa-/Gelbtöne) */
+html[data-ftg-driver-theme=dark] :is(.favorite-chip,.ftg-mobile-dock button[aria-current],.ftg-mobile-dock .is-active,.duration-picker .is-active,.activity-kind-choice .is-on,.vehicle-type-chips .is-active,.installment-arrear-note,.activity-summary-tile.is-selected){background:var(--dk-red-bg);border-color:#a8404b;color:var(--dk-red)}
+html[data-ftg-driver-theme=dark] .activity-row-status.is-planned{background:var(--dk-amber-bg);color:var(--dk-amber)}
+html[data-ftg-driver-theme=dark] .activity-row-status.is-completed,html[data-ftg-driver-theme=dark] .absence-kind.is-urlaub{background:var(--dk-green-bg);color:var(--dk-green)}
+html[data-ftg-driver-theme=dark] .absence-kind.is-krankheit{background:var(--dk-red-bg);color:var(--dk-red)}
+html[data-ftg-driver-theme=dark] .instructor-bussgeld iframe{border-color:var(--dk-line)}
+/* Unterschriftsfelder bleiben bewusst weiß (dunkle Unterschrift auf hellem Grund) */
+html[data-ftg-driver-theme=dark] body .ftg-mobile-dock button:is([aria-current=page],.is-selected){background:var(--dk-red-bg);color:var(--dk-red)}
+html[data-ftg-driver-theme=dark] :is(.mobile-student-summary div>span,.activity-list-heading>span){color:var(--dk-muted)}
+html[data-ftg-driver-theme=dark] :is(.absence-dates,.absence-days,.absence-year li button){color:var(--dk-ink)}
+html[data-ftg-driver-theme=dark] .absence-year li button{border-color:var(--dk-line)}
+html[data-ftg-driver-theme=dark] :is(.instructor-mobile-app,[role=dialog]) dd a{color:var(--dk-red)}
+html[data-ftg-driver-theme=dark] .driver-exam-tab:not(.is-active):not([aria-selected=true]){color:var(--dk-muted)}

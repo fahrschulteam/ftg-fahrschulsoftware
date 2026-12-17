@@ -8,7 +8,7 @@ import type { classProgress } from "@/lib/class-training";
 type Summary = { contact: {phone:string;email:string;address:string}; application: {trainingType:string;isConversion:boolean;examOrderReceived:boolean;examOrderNo:string}; training: (ReturnType<typeof classProgress> & {licenseClass:string})[]; account: {balanceCents:number;openCents:number;creditCents:number}; legacy: {balanceCents:number|null;asOf:string;closed:boolean}|null };
 const money=(n:number)=>(n/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 const count=(n:number)=>n.toLocaleString("de-DE",{maximumFractionDigits:2});
-const rows = [["basic","requiredBasic","Grundstoff (90 Min.)"],["extra","requiredExtra","Zusatzstoff (90 Min.)"],["practice","requiredPractice","Grundausbildung (45 Min.)"],["overland","requiredOverland","Überland (45 Min.)"],["autobahn","requiredAutobahn","Autobahn (45 Min.)"],["night","requiredNight","Dunkelheit (45 Min.)"]] as const;
+const rows = [["basic","requiredBasic","Grundstoff (90 Min.)"],["extra","requiredExtra","Zusatzstoff (90 Min.)"],["overland","requiredOverland","Überland (45 Min.)"],["autobahn","requiredAutobahn","Autobahn (45 Min.)"],["night","requiredNight","Dunkelheit (45 Min.)"]] as const;
 export default function StudentDetails({student,onClose,onBook,diagramEnabled}:{student:{id:string;firstName:string;lastName:string;studentNo:string}|null;diagramEnabled:boolean;onClose:()=>void;onBook:(type:"fahrstunde"|"theorie")=>void}) {
  const [diagramOpen,setDiagramOpen]=useState(false);
  const [summary,setSummary]=useState<Summary|null>(null),[error,setError]=useState("");
