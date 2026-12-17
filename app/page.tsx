@@ -139,6 +139,14 @@ import { ExamPlanner } from "./exam-planner";
 import DeviceManagement from "./device-management";
 import OfficeDeviceConnect, { OfficeMyAccess } from "@/components/office-device-connect";
 import OfficeUsersAdmin from "@/components/office-users-admin";
+import VehicleCalendar from "@/components/vehicle-calendar";
+
+async function officeVehicleApi<T>(url: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetch(url, { method, cache: "no-store", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const json = (await response.json().catch(() => ({}))) as T & { error?: string };
+  if (!response.ok) throw new Error(json.error || "Aktion fehlgeschlagen.");
+  return json;
+}
 import ReceiptAccessSettings from "./receipt-access-settings";
 import ReceiptScanningSettings from "@/components/receipt-scanning-settings";
 
@@ -147,6 +155,7 @@ type View =
   | "students"
   | "registrations"
   | "schedule"
+  | "vehicleCalendar"
   | "examPlanning"
   | "team"
   | "fleet"
@@ -1059,6 +1068,13 @@ export default function Home() {
             onClick={() => setView("schedule")}
           />
           <NavButton
+            active={view === "vehicleCalendar"}
+            icon={<Car />}
+            label="Fahrzeugkalender"
+            shortLabel="Fahrzeuge"
+            onClick={() => setView("vehicleCalendar")}
+          />
+          <NavButton
             active={view === "examPlanning"}
             icon={<CalendarCheck2 />}
             label="Prüfungsplanung"
@@ -1097,6 +1113,8 @@ export default function Home() {
                     ? "Anmeldungen"
                     : view === "schedule"
                       ? "Termin- und Ausbildungskalender"
+                      : view === "vehicleCalendar"
+                      ? "Fahrzeugkalender"
                       : view === "examPlanning"
                         ? "Prüfungsplanung"
                         : view === "team"
@@ -1211,6 +1229,16 @@ export default function Home() {
                 reload={reload}
                 setMessage={setMessage}
               />
+            )}
+            {view === "vehicleCalendar" && (
+              <div className="core-content">
+                <VehicleCalendar
+                  api={officeVehicleApi}
+                  mode="office"
+                  staff={staff.filter((p) => p.status === "aktiv" && p.role === "Fahrlehrer").map((p) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` }))}
+                  documentUrl={(id) => `/api/vehicle-calendar/documents?id=${encodeURIComponent(id)}`}
+                />
+              </div>
             )}
             {view === "examPlanning" && (
               <ExamPlanner
@@ -10751,6 +10779,30 @@ function ActivitySheet({
   );
 }
 
+// Monatsmodell der Fahrlehrer: z. B. 195 Stunden à 45 Min. auf 25 Arbeitstage im Monat verteilt.
+const MONTH_WORKDAYS = 25;
+/** Zahlenfeld, das während der Eingabe den Text behält (z. B. „6,“) und erst gültige Zahlen weitergibt. */
+function LinkedNumberInput({ value, max, decimals, onValue }: { value: number; max: number; decimals?: boolean; onValue: (v: number) => void }) {
+  const shown = decimals ? String(value).replace(".", ",") : String(value);
+  const [text, setText] = useState(shown);
+  const [editing, setEditing] = useState(false);
+  return (
+    <input
+      className="form-control"
+      inputMode={decimals ? "decimal" : "numeric"}
+      value={editing ? text : shown}
+      onFocus={() => { setText(shown); setEditing(true); }}
+      onBlur={() => setEditing(false)}
+      onChange={(event) => {
+        const raw = event.target.value.replace(/[^0-9,.]/g, "");
+        setText(raw);
+        const n = Number(raw.replace(",", "."));
+        if (raw !== "" && Number.isFinite(n)) onValue(Math.max(0, Math.min(max, n)));
+      }}
+    />
+  );
+}
+
 function StaffSheet({
   draft,
   close,
@@ -10870,6 +10922,27 @@ function StaffSheet({
               value={form.qualifications}
               set={(value) => set("qualifications", value)}
             />
+            <label className="field-label staff-month-units">
+              Monatsstunden à 45 Min.
+              <LinkedNumberInput
+                value={Math.round((Number(form.dailyTargetMinutes) || 0) * MONTH_WORKDAYS / 45)}
+                max={400}
+                onValue={(units) => set("dailyTargetMinutes", String(Math.round((units * 45) / MONTH_WORKDAYS)))}
+              />
+              <small>Verteilt auf {MONTH_WORKDAYS} Arbeitstage im Monat</small>
+            </label>
+            <label className="field-label staff-month-units">
+              Stunden pro Urlaubs-/Krankheitstag
+              <LinkedNumberInput
+                value={Math.round(((Number(form.dailyTargetMinutes) || 0) / 60) * 100) / 100}
+                max={24}
+                decimals
+                onValue={(hours) => set("dailyTargetMinutes", String(Math.round(hours * 60)))}
+              />
+              <small>
+                = {Math.floor((Number(form.dailyTargetMinutes) || 0) / 60)} Std. {(Number(form.dailyTargetMinutes) || 0) % 60} Min. · zählt bei ganztägigen Einträgen ohne Uhrzeit
+              </small>
+            </label>
             <SelectField
               label="Status"
               value={form.status}

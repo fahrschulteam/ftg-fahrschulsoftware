@@ -6,6 +6,9 @@ import {readStudentAccess,sendStudentAccess} from '@/lib/student-app-access';
 import {theoryQr} from '@/lib/theory-qr';
 import { GET as getRideAlongs, POST as postRideAlong, PUT as putRideAlong, DELETE as deleteRideAlong } from "../../ride-alongs/route";
 import { rideAlongAppointment } from "@/lib/ride-alongs";
+import { GET as getVehicleCalendar, POST as postVehicleCalendar, PUT as putVehicleCalendar, DELETE as deleteVehicleCalendar } from "../../vehicle-calendar/route";
+import { GET as getVehicleDocument } from "../../vehicle-calendar/documents/route";
+import { bookingOwner } from "@/lib/vehicle-calendar";
 import { installmentAlertsEnabled, installmentArrears } from "@/lib/installment-arrears";
 import { contractWarningEnabled } from "@/lib/contract-warning";
 import { notifyArrival } from "@/lib/arrival-sms";
@@ -59,6 +62,22 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
   };
   const forward = (body: unknown) => new Request(target, { method, headers: { "content-type": "application/json",...(expectedVersion?{"x-ftg-expected-version":expectedVersion}:{}) }, body: JSON.stringify(body) });
 
+  // Fahrzeugkalender: alle dürfen sehen und tanken; buchen nur für sich selbst, ändern/löschen nur eigene Buchungen; Sperrzeiten und Dokument-Upload nur im Büro.
+  if (target.pathname === '/api/vehicle-calendar/documents') return method === 'GET' ? getVehicleDocument(new Request(target)) : denied('Dokumente werden im Büro gepflegt.');
+  if (target.pathname === '/api/vehicle-calendar') {
+    const fwd = (body?: unknown) => new Request(target, { method, headers: { 'content-type': 'application/json', 'x-ftg-actor': `Fahrlehrer-App · ${name}` }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    if (method === 'GET') return getVehicleCalendar(fwd());
+    if (method === 'DELETE') {
+      if (target.searchParams.get('kind') === 'block') return denied('Sperrzeiten werden im Büro gepflegt.');
+      const owner = await bookingOwner(target.searchParams.get('id') || '');
+      return owner && (owner.staffId === staff.id || owner.staffName === name) ? deleteVehicleCalendar(fwd()) : denied('Nur eigene Fahrzeugbuchungen können gelöscht werden.');
+    }
+    const body = await request.clone().json().catch(() => ({})) as Record<string, unknown>;
+    if (body.kind === 'block') return denied('Sperrzeiten werden im Büro gepflegt.');
+    if (method === 'PUT') { const owner = await bookingOwner(String(body.id || '')); if (!owner || (owner.staffId !== staff.id && owner.staffName !== name)) return denied('Nur eigene Fahrzeugbuchungen können geändert werden.'); }
+    const own = { ...body, staffId: staff.id };
+    return method === 'POST' ? postVehicleCalendar(fwd(own)) : method === 'PUT' ? putVehicleCalendar(fwd(own)) : denied();
+  }
   // Beifahrten: nur bei eigenen Fahrstunden; Teilnehmersuche liefert nur Name und Schülernummer.
   if (target.pathname === '/api/ride-alongs') {
     const fwd = (body?: unknown) => new Request(target, { method, headers: { 'content-type': 'application/json', 'x-ftg-actor': `Fahrlehrer-App · ${name}` }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });

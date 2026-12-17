@@ -11296,3 +11296,48 @@ button.data-row:hover {
 .activity-kind-choice small{color:#65717d;font-size:12px}
 .mobile-class-fixed{display:grid;gap:6px;margin:0}
 .mobile-class-fixed strong{display:block;padding:9px 12px;border:1px solid #dfe3e8;border-radius:10px;background:#f7f8fa;font-weight:600}
+.staff-month-units small{display:block;margin-top:4px;color:#65717d;font-size:12px;font-weight:400;line-height:1.4}
+/* Fahrzeugkalender (Verwaltung + Fahrlehrer-App) */
+.vehicle-calendar{display:grid;gap:12px;min-width:0}
+.vehicle-calendar-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid #dfe3e8;border-left:4px solid #c51d2a;border-radius:14px;background:#fff}
+.vehicle-calendar-controls>.primary-button{margin-left:auto}
+.vehicle-calendar-nav{display:flex;align-items:center;gap:8px}
+.vehicle-calendar-nav .icon-only{width:40px;height:40px;padding:0;display:grid;place-items:center}
+.vehicle-calendar-date input{height:40px;min-width:150px}
+.vehicle-calendar-switch{display:inline-flex;padding:3px;border-radius:12px;background:#f1f3f5;gap:2px}
+.vehicle-calendar-switch button{border:0;background:transparent;padding:8px 12px;border-radius:9px;font:inherit;font-size:14px;font-weight:600;color:#4a5059;cursor:pointer}
+.vehicle-calendar-switch button.is-active{background:#fff;color:#a51420;box-shadow:0 1px 3px rgba(20,24,30,.12)}
+.vehicle-calendar-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.vehicle-type-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vehicle-type-chips button{border:1px solid #dfe3e8;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;color:#4a5059;cursor:pointer}
+.vehicle-type-chips button.is-active{border-color:#c51d2a;background:#fff5f6;color:#a51420}
+.vehicle-calendar-pick{min-width:260px;margin:0}
+.vehicle-calendar .time-calendar{margin-top:0}
+.vehicle-calendar-hint{display:flex;align-items:flex-start;gap:6px;margin:0;color:#65717d;font-size:13px;line-height:1.4}
+.vehicle-calendar-hint svg{flex:none;margin-top:1px}
+.vehicle-calendar-message{margin:0;padding:10px 12px;border-radius:10px;background:#f4f6f8;border:1px solid #dfe3e8;color:#2c333a;font-size:14px}
+.vehicle-calendar-empty{margin:0;color:#6d747d;font-size:14px}
+.vehicle-exam-toggle{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #dfe3e8;border-radius:10px;cursor:pointer}
+.vehicle-exam-toggle input{width:18px;height:18px;margin-top:3px;accent-color:#c51d2a}
+.vehicle-exam-toggle span{display:grid;gap:1px}.vehicle-exam-toggle small{color:#65717d;font-size:12px}
+.vehicle-lesson-info p{margin:0;font-size:15px}
+.vehicle-details{gap:14px}
+.vehicle-detail-card{display:grid;gap:10px;padding:14px;border:1px solid #dfe3e8;border-radius:12px;background:#fff}
+.vehicle-detail-card h3{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
+.vehicle-detail-card h3 svg{color:#c51d2a}.vehicle-detail-card h3 small{margin-left:auto;color:#65717d;font-size:12px;font-weight:600}
+.vehicle-detail-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.vehicle-detail-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;background:#f7f8f9}
+.vehicle-detail-list li>div{flex:1;min-width:0;display:grid;gap:2px}
+.vehicle-detail-list small{color:#65717d;font-size:12px;overflow-wrap:anywhere}
+.vehicle-detail-list a{color:#a51420;text-decoration:none}
+.vehicle-detail-list .icon-only{width:36px;height:36px;padding:0;display:grid;place-items:center;flex:none}
+.vehicle-detail-form{display:grid;gap:8px}
+.vehicle-fuel-form,.vehicle-doc-form{grid-template-columns:1fr 1fr auto;align-items:end}
+.vehicle-upload{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.instructor-vehicles{padding:12px}
+.instructor-vehicles .vehicle-calendar-controls{padding:10px}
+.instructor-vehicles .vehicle-calendar-controls>.primary-button{margin-left:0;width:100%;justify-content:center}
+.instructor-vehicles .vehicle-calendar-switch{width:100%}.instructor-vehicles .vehicle-calendar-switch button{flex:1;padding:8px 6px;font-size:13px}
+.instructor-vehicles .vehicle-calendar-date input{min-width:0;width:100%}.instructor-vehicles .vehicle-calendar-nav{width:100%}.instructor-vehicles .vehicle-calendar-date{flex:1}
+.instructor-vehicles .vehicle-calendar-pick{min-width:0;width:100%}
+@media(max-width:600px){.vehicle-fuel-form,.vehicle-doc-form{grid-template-columns:1fr}}

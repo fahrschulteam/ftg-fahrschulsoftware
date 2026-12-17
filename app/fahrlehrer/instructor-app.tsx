@@ -1,6 +1,7 @@
 "use client";
 import InstallBanner from "./install-banner";
 import MobileAppNavigation from "@/components/mobile-app-navigation";
+import VehicleCalendar from "@/components/vehicle-calendar";
 import DriverExamBookings from "./exam-bookings";
 import {useVisibleRefresh} from "@/components/use-visible-refresh";
 import {loadDriverWorkspace,loadDriverDetails,loadDriverHelp,loadDriverBkf,loadDriverReceipts,loadDriverLessonPlan,loadDriverShared} from "@/lib/driver-features";
@@ -13,7 +14,7 @@ import "./mobile.css";
 const DiagramSharedList=lazy(loadDriverShared);
 
 import { Fragment,Suspense,lazy,useEffect,useState } from "react";
-import { BookOpen, Camera, CircleHelp, Calculator, Scale, CalendarDays, CheckCircle2, ClipboardList, Clock3, ListChecks, LoaderCircle, Search, Settings2, Smartphone, UserMinus, UserPlus, UsersRound } from "lucide-react";
+import { BookOpen, Camera, CircleHelp, Calculator, Scale, CalendarDays, CheckCircle2, ClipboardList, Clock3, ListChecks, LoaderCircle, Search, Settings2, Smartphone, UserMinus, UserPlus, UsersRound, Car } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const StudentDetails=lazy(loadDriverDetails);
@@ -37,6 +38,20 @@ async function driverFetch(path: string, init: RequestInit = {}) {
   return driverOfflineFetch(`/api/mobile/driver?path=${encodeURIComponent(path)}`, { ...init, headers: { ...init.headers, authorization: `Bearer ${token}` } });
 }
 
+async function vehicleApi<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await driverFetch(path, { method, ...(body === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
+  const data = await response.json().catch(() => ({})) as T & { error?: string };
+  if (!response.ok) throw new Error(data.error || "Fahrzeugkalender ist gerade nicht erreichbar.");
+  return data;
+}
+async function openVehicleDocument(id: string) {
+  const win = window.open("", "_blank");
+  const response = await driverFetch(`/api/vehicle-calendar/documents?id=${encodeURIComponent(id)}`);
+  if (!response.ok) { win?.close(); alert("Dokument konnte nicht geladen werden."); return; }
+  const url = URL.createObjectURL(await response.blob());
+  if (win) win.location.href = url; else window.location.href = url;
+}
+
 async function loadBkfCourseDates() {
   const response = await driverFetch("/api/mobile/bkf-course-dates");
   if (!response.ok) throw new Error("Kurskalender konnte nicht geladen werden.");
@@ -50,6 +65,7 @@ const mobileNavigation = [
   { key: "appointments", title: "Termine", icon: ListChecks },
   { key: "students", title: "Schüler", icon: UsersRound },
   { key: "activities", title: "Tätigkeiten", icon: Clock3 },
+  { key: "vehicles", title: "Fahrzeuge", icon: Car },
   { key: "unterricht", title: "Unterrichtsplan", icon: BookOpen },
   { key: "bkf", title: "BKF-Rechner", icon: Calculator },
   { key: "settings", title: "Einstellungen", icon: Settings2 },
@@ -66,7 +82,7 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
   const [diagramEnabled,setDiagramEnabled] = useState(true);
   const [bookingRequest, setBookingRequest] = useState<{studentId:string;type:"fahrstunde"|"theorie";key:number;prefill?:TheoryBooking}|null>(null);
   const [detailStudent, setDetailStudent] = useState<Student | null>(null);
-  const [workspace, setWorkspace] = useState<"students" | "plan" | "appointments" | "activities" | "settings" | "bkf" | "unterricht" | "help" | "receipts" | "exams" | "bussgeld">("plan");
+  const [workspace, setWorkspace] = useState<"students" | "plan" | "appointments" | "activities" | "vehicles" | "settings" | "bkf" | "unterricht" | "help" | "receipts" | "exams" | "bussgeld">("plan");
   const [bkfState, setBkfState] = useState(initialBkfState);
   const [studentSearch, setStudentSearch] = useState("");
   const [staff, setStaff] = useState<Staff[]>([]);
@@ -205,7 +221,7 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
   if(previewStaffId&&!instructor)return <main className="instructor-mobile-app"><p role="alert">{message||"Vorschau konnte nicht geladen werden."}</p><a href="/app-vorschau?typ=fahrlehrer">Fahrlehrer auswählen</a></main>;
   if (!instructor) return <main className="instructor-mobile-app"><header className="instructor-mobile-header"><div><span>Fahrlehrer-App</span><strong>Gerät nicht zugeordnet</strong></div></header><section className="device-required"><Smartphone size={48} /><h1>Diese Homescreen-App verbinden</h1><p>So geht es: Dieses Symbol vom Home-Bildschirm löschen und den QR-Code aus der Verwaltung mit der Handykamera scannen. Die App öffnet sich sofort einsatzbereit im Browser. Dort dem Hinweis „App auf dem Home-Bildschirm ablegen“ folgen – das neue Symbol ist dann automatisch verbunden.</p><form className="device-connect-form" onSubmit={(event) => { event.preventDefault(); void connectHere(); }}><label htmlFor="device-link">Verbindungslink oder Zugang</label><input id="device-link" className="form-control" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={connectionInput} onChange={(event) => setConnectionInput(event.target.value)} placeholder="Hier einfügen" /><button className="primary-button" type="submit" disabled={connecting || !connectionInput.trim()}>{connecting ? "Wird verbunden …" : "App verbinden"}</button></form>{message && <p className="core-message" role="alert">{message}</p>}</section></main>;
   return <main className="instructor-mobile-app">
-    <header className="instructor-mobile-header"><div><span>Fahrlehrer-App</span><strong>{workspace === "exams" ? "Prüfungen" : workspace === "receipts" ? "Beleg erfassen" : workspace === "help" ? "Hilfecenter" : workspace === "unterricht" ? "Unterrichtsplan" : workspace === "bkf" ? "BKF-Rechner" : workspace === "bussgeld" ? "Bußgeldkatalog" : workspace === "plan" ? "Mein Kalender" : workspace === "appointments" ? "Meine Termine" : workspace === "activities" ? "Meine Arbeitszeit" : workspace === "settings" ? "Einstellungen" : "Meine Fahrschüler"}</strong></div></header>
+    <header className="instructor-mobile-header"><div><span>Fahrlehrer-App</span><strong>{workspace === "exams" ? "Prüfungen" : workspace === "receipts" ? "Beleg erfassen" : workspace === "help" ? "Hilfecenter" : workspace === "unterricht" ? "Unterrichtsplan" : workspace === "bkf" ? "BKF-Rechner" : workspace === "bussgeld" ? "Bußgeldkatalog" : workspace === "plan" ? "Mein Kalender" : workspace === "appointments" ? "Meine Termine" : workspace === "activities" ? "Meine Arbeitszeit" : workspace === "vehicles" ? "Fahrzeugkalender" : workspace === "settings" ? "Einstellungen" : "Meine Fahrschüler"}</strong></div></header>
     <section className="instructor-mobile-control instructor-mobile-identity"><div><strong>{instructor.firstName} {instructor.lastName}</strong></div><p>{instructor.branches.join(" · ") || "Alle Standorte"}</p></section>
     {!previewStaffId&&<OfflineStatus />}
     {!previewStaffId&&<InstallBanner />}
@@ -214,7 +230,7 @@ export default function InstructorMobilePage({previewStaffId}:{previewStaffId?:s
 
     {message && <div className="instructor-mobile-message" role="status"><CheckCircle2 size={17} /> {message}</div>}
 
-    <Suspense fallback={<section className="instructor-mobile-empty" role="status">Bereich wird geladen …</section>}>{workspace === "exams" ? <DriverExamBookings api={driverFetch}/> : workspace === "receipts" ? <ReceiptMobile embedded key={instructor.id}/> : workspace === "help" ? <DriverHelpCenter onSettings={()=>setWorkspace("settings")} onPlan={()=>setWorkspace("plan")}/> : workspace === "unterricht" ? <section className="instructor-lesson-plan" aria-label="Unterrichtsplan"><StudentLessonPlan compactHeader branch={instructor.branches[0] || ""} onBook={prefill=>{setBookingRequest({studentId:"",type:"theorie",key:Date.now(),prefill});setWorkspace("plan");}} /></section> : workspace === "bkf" ? <BkfCalculator state={bkfState} onChange={setBkfState} loadCourseDates={loadBkfCourseDates} /> : workspace === "bussgeld" ? <section className="instructor-bussgeld" aria-label="Bußgeldkatalog"><iframe src={BUSSGELD_URL} title="Bußgeldkatalog – Autofahrer, Berufskraftfahrer, Unternehmer" loading="lazy" referrerPolicy="no-referrer" /><p className="instructor-bussgeld-note">Regelsätze aus dem FTG Unterrichtsrechner · Internetverbindung nötig · <a href="https://ftg-rechner.netlify.app/?nur=bussgeld#bussgeld" target="_blank" rel="noopener noreferrer">im Browser öffnen</a></p></section> : workspace !== "students" && instructor ? <MobileWorkspace onDiagramPreference={setDiagramEnabled} instructor={instructor} students={students} view={workspace} bookingRequest={bookingRequest} onBookingOpened={() => setBookingRequest(null)} onSigned={showSignedStudent} /> : <>
+    <Suspense fallback={<section className="instructor-mobile-empty" role="status">Bereich wird geladen …</section>}>{workspace === "vehicles" ? <section className="instructor-vehicles" aria-label="Fahrzeugkalender"><VehicleCalendar api={vehicleApi} mode="driver" me={{ id: instructor.id, name: `${instructor.firstName} ${instructor.lastName}` }} documentUrl={() => "#"} openDocument={(id) => void openVehicleDocument(id)} /></section> : workspace === "exams" ? <DriverExamBookings api={driverFetch}/> : workspace === "receipts" ? <ReceiptMobile embedded key={instructor.id}/> : workspace === "help" ? <DriverHelpCenter onSettings={()=>setWorkspace("settings")} onPlan={()=>setWorkspace("plan")}/> : workspace === "unterricht" ? <section className="instructor-lesson-plan" aria-label="Unterrichtsplan"><StudentLessonPlan compactHeader branch={instructor.branches[0] || ""} onBook={prefill=>{setBookingRequest({studentId:"",type:"theorie",key:Date.now(),prefill});setWorkspace("plan");}} /></section> : workspace === "bkf" ? <BkfCalculator state={bkfState} onChange={setBkfState} loadCourseDates={loadBkfCourseDates} /> : workspace === "bussgeld" ? <section className="instructor-bussgeld" aria-label="Bußgeldkatalog"><iframe src={BUSSGELD_URL} title="Bußgeldkatalog – Autofahrer, Berufskraftfahrer, Unternehmer" loading="lazy" referrerPolicy="no-referrer" /><p className="instructor-bussgeld-note">Regelsätze aus dem FTG Unterrichtsrechner · Internetverbindung nötig · <a href="https://ftg-rechner.netlify.app/?nur=bussgeld#bussgeld" target="_blank" rel="noopener noreferrer">im Browser öffnen</a></p></section> : workspace !== "students" && instructor ? <MobileWorkspace onDiagramPreference={setDiagramEnabled} instructor={instructor} students={students} view={workspace} bookingRequest={bookingRequest} onBookingOpened={() => setBookingRequest(null)} onSigned={showSignedStudent} /> : <>
     <nav className="instructor-mobile-tabs" aria-label="Fahrschülerzuordnung"><button className={tab === "assigned" ? "active" : ""} onClick={() => setTab("assigned")}><UsersRound size={18} /> Zugeordnet <b>{students.length}</b></button><button className={tab === "add" ? "active" : ""} onClick={() => setTab("add")}><UserPlus size={18} /> Zuordnen</button></nav>
     {tab === "assigned" ? <section className="instructor-mobile-list"><label className="mobile-assigned-search"><span>Meine Fahrschüler suchen</span><div><Search size={18} aria-hidden="true"/><input className="form-control" value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} placeholder="Name oder Schülernummer" /></div></label>
       {loading ? <p className="instructor-mobile-empty">Zugeordnete Fahrschüler werden geladen …</p> : students.filter((s) => `${s.firstName} ${s.lastName} ${s.studentNo}`.toLocaleLowerCase("de-DE").includes(studentSearch.toLocaleLowerCase("de-DE"))).toSorted((a, b) => a.lastName.localeCompare(b.lastName, "de", { sensitivity: "base" }) || a.firstName.localeCompare(b.firstName, "de", { sensitivity: "base" })).map((student, index, array) => <Fragment key={student.id}>{(index === 0 || array[index - 1].lastName.charAt(0).toLocaleUpperCase("de-DE") !== student.lastName.charAt(0).toLocaleUpperCase("de-DE")) && <h2 className="mobile-alpha-divider">{student.lastName.charAt(0).toLocaleUpperCase("de-DE") || "#"}</h2>}<article className="instructor-mobile-student"><button type="button" className="mobile-student-summary" onClick={() => setDetailStudent(student)} aria-label={`Ausbildungsstand, Salden und Kontakt von ${student.firstName} ${student.lastName} öffnen`}><div className="resource-avatar">{student.firstName[0]}{student.lastName[0]}</div><div><strong>{student.lastName}, {student.firstName}</strong><span>{student.studentNo} · {classes(student).includes(",") ? "Klassen" : "Klasse"} {classes(student)}</span><small>{student.branch} · {student.phone || student.email || "Kein Kontakt"}</small><small>{student.data?.contractSignedAt ? `Ausbildungsvertrag unterschrieben am ${String(student.data.contractSignedAt).slice(0,10).split("-").reverse().join(".")}` : "Ausbildungsvertrag fehlt: Fahrbeginn gesperrt"}</small></div></button><AlertDialog><AlertDialogTrigger asChild><button className="mobile-unassign-button" aria-label={`Zuordnung von ${student.firstName} ${student.lastName} lösen`}><UserMinus size={18} /></button></AlertDialogTrigger><AlertDialogContent size="sm"><AlertDialogHeader><AlertDialogTitle>Zuordnung lösen?</AlertDialogTitle><AlertDialogDescription>Der Fahrschüler bleibt vollständig erhalten und wird nur aus deiner persönlichen Liste entfernt.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Abbrechen</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => void changeAssignment(student, "DELETE")}>Zuordnung lösen</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></article></Fragment>)}
