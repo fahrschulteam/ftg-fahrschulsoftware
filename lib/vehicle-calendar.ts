@@ -8,7 +8,7 @@
 import { rawDb } from "@/db";
 
 type D1 = ReturnType<typeof rawDb>;
-export type CalendarVehicle = { id: string; plate: string; name: string; vehicleType: string; licenseClasses: string[]; transmission: string; status: string };
+export type CalendarVehicle = { id: string; plate: string; name: string; vehicleType: string; group: string; licenseClasses: string[]; transmission: string; status: string };
 export type VehicleBooking = { id: string; vehicleId: string; staffId: string; staffName: string; bookingDate: string; startTime: string; endTime: string; licenseClass: string; note: string; isExam: boolean; createdBy: string };
 export type VehicleBlock = { id: string; vehicleId: string; fromDate: string; toDate: string; reason: string; note: string; createdBy: string };
 export type VehicleLesson = { id: string; vehicleId: string; date: string; startTime: string; endTime: string; instructor: string; type: string; status: string; licenseClass: string };
@@ -18,11 +18,41 @@ const clean = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice
 const de = (day: string) => day.split("-").reverse().join(".");
 const parseClasses = (v: unknown) => { try { const a = JSON.parse(String(v || "[]")); return Array.isArray(a) ? a.map(String).filter(Boolean) : []; } catch { return []; } };
 
-export const vehicleName = (v: { brand?: string; model?: string; plate?: string }) => [v.brand, v.model].map((s) => String(s || "").trim()).filter(Boolean).join(" ") || String(v.plate || "Fahrzeug");
+// GROSSGESCHRIEBENE Markennamen lesbar machen (AUDI → Audi, SKODA ENYAQ → Skoda Enyaq); Typenbezeichnungen mit Ziffern bleiben.
+const tidy = (text: string) => text.replace(/\s+/g, " ").trim().replace(/\b([A-ZÄÖÜ]{4,})\b/g, (w) => w.charAt(0) + w.slice(1).toLowerCase());
+export const vehicleName = (v: { brand?: string; model?: string; plate?: string }) => {
+  let name = tidy([v.brand, v.model].map((s) => String(s || "").trim()).filter(Boolean).join(" "));
+  // Degener-Import: Klasse steht vorn („BE Anhänger“, „A BMW 1200 GS“) → „Anhänger (BE)“
+  const lead = name.match(/^(AM|A1|A2|A|B96|BE|B|C1E|C1|CE|C|D1E|D1|DE|D|T|L)\s+(.+)$/);
+  if (lead) name = `${lead[2]} (${lead[1]})`;
+  return name || String(v.plate || "Fahrzeug");
+};
+
+/** Gruppe für Listen und Filter: aus der Fahrzeugart, sonst aus den Klassen abgeleitet (alte Daten haben dort oft „Schaltung“). */
+export const VEHICLE_GROUPS = ["Pkw", "Anhänger", "Motorrad & Roller", "Lkw", "Bus", "Traktor", "Simulator", "Sonstige"] as const;
+export function vehicleGroup(type: string, classes: string[]) {
+  const t = type.toLowerCase();
+  if (t === "simulator") return "Simulator";
+  if (t.includes("anhänger")) return "Anhänger";
+  if (t === "motorrad" || t === "roller") return "Motorrad & Roller";
+  if (t === "bus") return "Bus";
+  if (t === "lkw") return "Lkw";
+  const c = new Set(classes.map((x) => x.toUpperCase()));
+  const has = (...xs: string[]) => xs.some((x) => c.has(x));
+  if (has("A", "A1", "A2", "AM", "MOFA", "B196")) return "Motorrad & Roller";
+  if (has("D", "D1")) return "Bus";
+  if (has("C", "C1")) return "Lkw";
+  if (c.size && [...c].every((x) => /E$/.test(x))) return "Anhänger";
+  if (has("T", "L")) return "Traktor";
+  if (t === "pkw" || has("B", "B96", "BE")) return "Pkw";
+  return "Sonstige";
+}
 
 export async function calendarVehicles(includeInactive = false, db: D1 = rawDb()): Promise<CalendarVehicle[]> {
   const rows = await db.prepare(`SELECT id, plate, brand, model, vehicle_type, license_classes, transmission, status FROM vehicles ${includeInactive ? "" : "WHERE status <> 'inaktiv'"} ORDER BY vehicle_type, plate`).all<Record<string, string>>();
-  return (rows.results || []).map((r) => ({ id: r.id, plate: r.plate, name: vehicleName(r), vehicleType: r.vehicle_type, licenseClasses: parseClasses(r.license_classes), transmission: r.transmission, status: r.status }));
+  const order = (g: string) => VEHICLE_GROUPS.indexOf(g as (typeof VEHICLE_GROUPS)[number]);
+  return (rows.results || []).map((r) => { const licenseClasses = parseClasses(r.license_classes); return { id: r.id, plate: r.plate, name: vehicleName(r), vehicleType: r.vehicle_type, group: vehicleGroup(r.vehicle_type || "", licenseClasses), licenseClasses, transmission: r.transmission, status: r.status }; })
+    .sort((a, b) => order(a.group) - order(b.group) || a.name.localeCompare(b.name, "de") || a.plate.localeCompare(b.plate, "de"));
 }
 
 /** Alles, was im Zeitraum Fahrzeuge belegt. */
