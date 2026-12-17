@@ -2674,6 +2674,24 @@ function calendarStudentName(
   return student ? `${student.firstName} ${student.lastName}`.trim() : "";
 }
 
+function CalendarSettings() {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => { fetch("/api/settings", { cache: "no-store" }).then((r) => r.json() as Promise<{ calendarDragEnabled?: boolean }>).then((r) => setEnabled(r.calendarDragEnabled !== false)).catch(() => setError("Einstellungen konnten nicht geladen werden.")); }, []);
+  async function change(value: boolean) {
+    setSaving(true); setError("");
+    const response = await fetch("/api/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ calendarDragEnabled: value }) });
+    setSaving(false);
+    if (response.ok) setEnabled(value); else setError("Einstellung konnte nicht gespeichert werden.");
+  }
+  return <div className="core-content output-settings">
+    <SettingsSectionHead icon={<CalendarDays size={20} />} eyebrow="Kalender" title="Kalender" description="Bedienung des Wochenkalenders und der Fahrzeugbelegung." />
+    {error && <p className="record-note" role="alert">{error}</p>}
+    <section className="core-card output-settings-group"><header><div><h2>Termine verschieben</h2><p>Gilt für den Wochenkalender in der Verwaltung</p></div></header><div className="output-settings-list"><div><span><strong>Gedrückt halten und ziehen</strong><small>Einen Termin 2 Sekunden gedrückt halten (Maus oder Finger), dann an den neuen Tag bzw. die neue Uhrzeit ziehen und loslassen.</small><small>Vor dem Speichern fragt die Verwaltung nach. Abgesagte und erledigte Termine lassen sich nicht verschieben. Fahrlehrer schalten die Funktion in ihrer App unter Einstellungen → Wochenansicht selbst ein oder aus.</small></span><Switch checked={Boolean(enabled)} disabled={enabled === null || saving} onCheckedChange={(value) => void change(value)} aria-label="Termine verschieben per Drücken und Ziehen" /></div></div></section>
+  </div>;
+}
+
 function ScheduleView({
   students,
   appointments,
@@ -2698,6 +2716,17 @@ function ScheduleView({
   setMessage: (text: string) => void;
 }) {
   const [attendanceId,setAttendanceId]=useState<string|null>(null);
+  const [calendarDrag, setCalendarDrag] = useState(true);
+  useEffect(() => { fetch("/api/settings", { cache: "no-store" }).then((r) => r.json() as Promise<{ calendarDragEnabled?: boolean }>).then((r) => setCalendarDrag(r.calendarDragEnabled !== false)).catch(() => undefined); }, []);
+  async function moveAppointment(item: Appointment, date: string, startTime: string, endTime: string) {
+    const version = (item as Appointment & { updatedAt?: string }).updatedAt;
+    const response = await fetch(`/api/appointments/${item.id}`, { method: "PUT", headers: { "content-type": "application/json", ...(version ? { "x-ftg-expected-version": version } : {}) }, body: JSON.stringify({ ...item, appointmentDate: date, startTime, endTime }) });
+    const result = (await response.json().catch(() => ({}))) as { error?: string };
+    if (!response.ok) throw new Error(result.error || "Der Termin konnte nicht verschoben werden.");
+    await reload();
+    setMessage(`Termin verschoben auf ${new Date(date + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })}, ${startTime}–${endTime} Uhr.`);
+  }
+  const canMove = (item: Appointment) => calendarDrag && !["abgesagt", "durchgeführt", "nicht_erschienen"].includes(item.status) && !(item.type === "pruefung" && item.examKind === "theoretisch");
   const [calendarVehicle, setCalendarVehicle] = useState("");
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const [branch, setBranch] = useState("Alle Standorte");
@@ -2934,6 +2963,7 @@ function ScheduleView({
                       type: item.type,
                       cancelled: item.status === "abgesagt",
                       onOpen: () => onEditAppointment(item),
+                      onMove: canMove(item) ? (date: string, startTime: string, endTime: string) => moveAppointment(item, date, startTime, endTime) : undefined,
                     })),
                   ...(calendarMode === "vehicles"
                     ? activities.filter(
@@ -4648,6 +4678,7 @@ type SettingsSection =
   | "devices"
   | "access"
   | "activities"
+  | "calendar"
   | "outputs"
   | "automessages"
   | "audit";
@@ -4861,6 +4892,12 @@ function SettingsView({
       icon: <Smartphone size={18} />,
     },
     {
+      id: "calendar",
+      label: "Kalender",
+      hint: "Termine per Drücken und Ziehen verschieben",
+      icon: <CalendarDays size={18} />,
+    },
+    {
       id: "activities",
       label: "Tätigkeitsvorlagen",
       hint: `${templates.length} Vorlagen`,
@@ -4952,6 +4989,7 @@ function SettingsView({
           />
         )}
         {section === "import" && <ImportCenter afterSave={afterSave} />}
+        {section === "calendar" && <CalendarSettings />}
         {section === "logbook" && (
           <div className="core-content logbook-settings-view">
             <SettingsSectionHead

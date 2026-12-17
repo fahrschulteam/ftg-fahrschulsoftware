@@ -11184,3 +11184,23 @@ button.data-row:hover {
 
 /* Ratenvereinbarung: Abschnitte nicht zerteilen, Unterschriften nie allein auf einer Seite */
 .agreement-contract-sheet .agreement-closing{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;page-break-inside:avoid}
+/* Kalender: Termin 2 Sekunden gedrückt halten und verschieben */
+.time-event-movable{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative}
+.time-event.is-holding{overflow:hidden}
+.time-event.is-holding::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#c51d2a;transform-origin:left center;animation:ftg-hold 2s linear forwards}
+@keyframes ftg-hold{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.time-event-position.is-moving{opacity:.35}
+.time-calendar.is-dragging,.time-calendar.is-dragging *{cursor:grabbing!important}
+.time-day-grid.is-drop-target{background-color:rgba(197,29,42,.035)}
+.time-event-ghost{position:absolute;left:3px;right:3px;z-index:8;display:flex;flex-direction:column;gap:2px;padding:5px 8px;border:2px dashed #c51d2a;border-radius:8px;background:rgba(253,241,242,.94);color:#8f1420;font-size:12px;box-shadow:0 8px 22px rgba(0,0,0,.18);pointer-events:none;overflow:hidden}
+.time-event-ghost strong{font-size:12px}.time-event-ghost span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time-move-hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1000;padding:9px 16px;border-radius:999px;background:#20242a;color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+.time-move-panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1000;display:grid;gap:10px;width:min(480px,calc(100vw - 24px));padding:16px 18px;border-top:4px solid #c51d2a;border-radius:14px;background:#fff;color:#20242a;box-shadow:0 16px 44px rgba(0,0,0,.28)}
+.time-move-panel>strong{font-size:16px}
+.time-move-title{font-weight:700;color:#4a5059}
+.time-move-change{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:14px}
+.time-move-change span{display:grid;gap:2px}.time-move-change small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6d747d}
+.time-move-change b{color:#c51d2a;font-size:20px}
+.time-move-error{margin:0;padding:8px 10px;border-radius:8px;background:#fdf1f2;color:#a3141f;font-size:13px}
+.time-move-actions{display:flex;justify-content:flex-end;gap:10px}
+@media (prefers-color-scheme: dark){.mobile-workspace .time-move-panel{background:#1f2329;color:#eef0f2}.mobile-workspace .time-move-title{color:#c9ced4}}
