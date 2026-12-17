@@ -55,14 +55,13 @@ export default function TheoryHistory({ student, onBack, onOpenLesson }: { stude
       {!lessons && !error && <p role="status">Unterrichte werden geladen …</p>}
       {lessons && !past.length && <p className="timeline-empty">Keine vergangenen Theorieunterrichte in diesem Zeitraum.</p>}
       <ul className="theory-history-list">{past.map((a) => {
-        const inside = Boolean(a.participantIds?.includes(student.id)), open = ["geplant", "bestätigt"].includes(a.status);
+        const inside = Boolean(a.participantIds?.includes(student.id));
         const seen = !inside && visitedTitles.has(a.title);
-        return <li key={a.id}><button type="button" className={`theory-history-item${inside ? " is-done" : ""}`} disabled={inside || busy} onClick={() => (open ? onOpenLesson({ appointmentDate: a.appointmentDate, startTime: a.startTime, endTime: a.endTime, branch: a.branch, title: a.title, licenseClass: a.licenseClass, theoryKind: a.theoryKind }) : setConfirm(a))}>
+        return <li key={a.id}><button type="button" className={`theory-history-item${inside ? " is-done" : ""}`} disabled={inside || busy} onClick={() => setConfirm(a)}>
           <span className="theory-history-date">{dayLabel(a.appointmentDate)} · {a.startTime}–{a.endTime}</span>
           <strong>{a.title || "Theorieunterricht"}</strong>
           <span className="theory-history-meta">{a.branch && <><MapPin size={13} aria-hidden="true" />{a.branch}</>}<Users size={13} aria-hidden="true" />{(a.participantIds || []).length} Teilnehmer</span>
           {inside ? <span className="theory-history-badge is-ok"><CheckCircle2 size={14} aria-hidden="true" />Eingetragen</span>
-            : open ? <span className="theory-history-badge is-open">Noch nicht abgeschlossen – im Kalender öffnen</span>
             : seen ? <span className="theory-history-badge is-warn">Thema schon besucht</span>
             : <span className="theory-history-badge">Nachtragen</span>}
         </button></li>;
@@ -74,6 +73,7 @@ export default function TheoryHistory({ student, onBack, onOpenLesson }: { stude
       <div>
         <h3 id="theory-confirm-title">Teilnahme nachtragen?</h3>
         <p><strong>{name}</strong> wird beim Unterricht <strong>{confirm.title || "Theorie"}</strong> am {dayLabel(confirm.appointmentDate)} ({confirm.startTime}–{confirm.endTime}) als teilgenommen eingetragen.</p>
+        {["geplant", "bestätigt"].includes(confirm.status) && <p className="theory-history-hint">Dieser Unterricht ist noch nicht abgeschlossen. Mit dem Nachtragen wird er als durchgeführt gespeichert.</p>}
         {visitedTitles.has(confirm.title) && <p className="theory-history-hint">Hinweis: Dieses Thema ist bei {student.firstName} schon erfasst. Es wird zusätzlich gezählt.</p>}
         <div className="mobile-actions"><button className="secondary-button" disabled={busy} onClick={() => setConfirm(null)}>Abbrechen</button><button className="primary-button" disabled={busy} onClick={() => void add(confirm)}>{busy ? "Wird gespeichert …" : "Nachtragen"}</button></div>
       </div>
