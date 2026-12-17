@@ -50,3 +50,13 @@ html[data-ftg-driver-theme=dark] :is(.absence-dates,.absence-days,.absence-year 
 html[data-ftg-driver-theme=dark] .absence-year li button{border-color:var(--dk-line)}
 html[data-ftg-driver-theme=dark] :is(.instructor-mobile-app,[role=dialog]) dd a{color:var(--dk-red)}
 html[data-ftg-driver-theme=dark] .driver-exam-tab:not(.is-active):not([aria-selected=true]){color:var(--dk-muted)}
+
+/* Unterricht nachtragen – Dunkelmodus */
+html[data-ftg-driver-theme=dark] .theory-history-item{background:var(--dk-field);border-color:var(--dk-line);color:var(--dk-ink)}
+html[data-ftg-driver-theme=dark] .theory-history-item.is-done{background:var(--dk-green-bg);border-color:#2d5a3c}
+html[data-ftg-driver-theme=dark] .theory-history-date,html[data-ftg-driver-theme=dark] .theory-history-meta{color:var(--dk-muted)}
+html[data-ftg-driver-theme=dark] .theory-history-badge.is-ok{background:var(--dk-green-bg);color:var(--dk-green)}
+html[data-ftg-driver-theme=dark] .theory-history-badge.is-open{background:var(--dk-surface2);color:var(--dk-ink)}
+html[data-ftg-driver-theme=dark] .theory-history-badge.is-warn{background:var(--dk-amber-bg);color:var(--dk-amber)}
+html[data-ftg-driver-theme=dark] .theory-history-confirm>div{background:var(--dk-surface);color:var(--dk-ink)}
+html[data-ftg-driver-theme=dark] .theory-history-hint{background:var(--dk-amber-bg);color:var(--dk-amber)}

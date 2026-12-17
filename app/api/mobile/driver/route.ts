@@ -266,7 +266,11 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
       const attendance: Array<{ appointmentId: string; studentId: string; status: string; signedAt: string }> = [];
       for (let index = 0; index < combined.length; index += 500) attendance.push(...await db.select({ appointmentId: mobileAttendance.appointmentId, studentId: mobileAttendance.studentId, status: mobileAttendance.status, signedAt: mobileAttendance.signedAt }).from(mobileAttendance).where(inArray(mobileAttendance.appointmentId, combined.slice(index, index + 500).map(row => row.id))));
       const attendanceByAppointment = new Map(attendance.map(entry => [`${entry.appointmentId}:${entry.studentId}`, entry]));
+      const theoryParticipants = new Map<string, string[]>();
+      for (const entry of attendance) if (entry.status === "durchgeführt") theoryParticipants.set(entry.appointmentId, [...(theoryParticipants.get(entry.appointmentId) || []), entry.studentId]);
       return Response.json({ appointments: combined.map(row => {
+        // Theorie: Teilnehmer (nur IDs) für „Unterricht nachtragen“ in der Schülerkartei
+        if (row.type === "theorie") return { ...row, signatureStatus: "not_required", signedAt: "", participantIds: theoryParticipants.get(row.id) || [] };
         if (row.type !== "fahrstunde") return { ...row, signatureStatus: "not_required", signedAt: "" };
         const record = row.studentId ? attendanceByAppointment.get(`${row.id}:${row.studentId}`) : undefined;
         const notRequired = ["abgesagt", "nicht_erschienen"].includes(row.status) || record?.status === "versäumt";

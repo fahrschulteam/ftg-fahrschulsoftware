@@ -201,3 +201,23 @@ body:has(.driver-fixed-viewport) .registration-sheet .mobile-participants span {
 .instructor-mobile-app .instructor-bussgeld iframe {display:block;width:100%;height:calc(100dvh - 230px);min-height:480px;border:1px solid #e3e1dd;border-radius:14px;background:#f3f2f0;}
 .instructor-mobile-app .instructor-bussgeld-note {margin:0 4px 90px;font-size:12px;line-height:1.4;color:#687482;}
 .instructor-mobile-app .instructor-bussgeld-note a {color:#b81928;font-weight:650;}
+
+/* Schülerkartei → Unterricht nachtragen */
+.theory-history h2{display:flex;align-items:center;gap:8px}
+.theory-history-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.theory-history-item{width:100%;display:grid;gap:3px;text-align:left;padding:11px 12px;border:1px solid #d9dee5;border-radius:12px;background:#fff;color:#20252c;font:inherit;cursor:pointer}
+.theory-history-item:not(:disabled):active{background:#f4f6f8}
+.theory-history-item.is-done{background:#f3faf5;border-color:#cbe8d4;cursor:default;opacity:1}
+.theory-history-date{font-size:12.5px;color:#535c67;font-weight:600}
+.theory-history-item strong{font-size:15px;line-height:1.3}
+.theory-history-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;color:#535c67}
+.theory-history-meta svg{flex:none}.theory-history-meta svg+*{margin-right:6px}
+.theory-history-badge{justify-self:start;display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:#c51d2a;color:#fff}
+.theory-history-badge.is-ok{background:#e1f3e7;color:#1d6b3a}
+.theory-history-badge.is-open{background:#eef1f5;color:#3f4752}
+.theory-history-badge.is-warn{background:#fff1d6;color:#6b4300}
+.theory-history-confirm{position:fixed;inset:0;z-index:80;display:grid;place-items:end center;background:rgba(15,18,22,.45);padding:12px}
+.theory-history-confirm>div{width:min(520px,100%);background:#fff;border-radius:16px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;color:#20252c}
+.theory-history-confirm h3{margin:0;font-size:17px}.theory-history-confirm p{margin:0;font-size:14.5px;line-height:1.45}
+.theory-history-hint{background:#fff7e8;border-radius:10px;padding:8px 10px;color:#6b4300}
+.theory-history-confirm .mobile-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}

@@ -103,8 +103,10 @@ export default function MobileWorkspace({ instructor, students, view, onSigned, 
         const prefill=bookingRequest.prefill;
         const r=await api<{appointments:Appointment[]}>("/api/appointments");if(!active)return;
         const existing=r.appointments.find(a=>a.type==="theorie"&&a.appointmentDate===prefill.appointmentDate&&a.startTime===prefill.startTime&&a.branch===prefill.branch&&a.instructor===name&&a.status!=="abgesagt");
-        if(existing)await openDetail(existing);
-        else {newAppointment(prefill.appointmentDate,prefill.startTime,"theorie","",{...preferences,...result.preferences});setDraft(d=>d?{...d,...prefill}:d);}
+        // aus der Schülerkartei: Schüler direkt als Teilnehmer vormerken
+        const sid=bookingRequest.studentId;
+        if(existing){await openDetail(existing);if(sid)setParticipantIds(p=>p.includes(sid)?p:[...p,sid]);}
+        else {newAppointment(prefill.appointmentDate,prefill.startTime,"theorie",sid,{...preferences,...result.preferences});setDraft(d=>d?{...d,...prefill}:d);}
       }else newAppointment(today(), "09:00", bookingRequest.type, bookingRequest.studentId, {...preferences,...result.preferences});
       onBookingOpened?.();
     }).catch(error => { if (active) setMessage(error.message); });
