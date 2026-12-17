@@ -4,6 +4,8 @@ import {resolvePrice} from "@/lib/pricing";
 import {serviceCategory} from "@/lib/student-record";
 import {readStudentAccess,sendStudentAccess} from '@/lib/student-app-access';
 import {theoryQr} from '@/lib/theory-qr';
+import { GET as getRideAlongs, POST as postRideAlong, PUT as putRideAlong, DELETE as deleteRideAlong } from "../../ride-alongs/route";
+import { rideAlongAppointment } from "@/lib/ride-alongs";
 import { notifyArrival } from "@/lib/arrival-sms";
 import { notifyNewDrivingAppointment } from "@/lib/appointment-sms";
 import {diagramShares,writeDiagramShare,diagramDayOverview,writeDiagramContact} from '@/lib/diagram-sharing';
@@ -55,6 +57,20 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
   };
   const forward = (body: unknown) => new Request(target, { method, headers: { "content-type": "application/json",...(expectedVersion?{"x-ftg-expected-version":expectedVersion}:{}) }, body: JSON.stringify(body) });
 
+  // Beifahrten: nur bei eigenen Fahrstunden; Teilnehmersuche liefert nur Name und Schülernummer.
+  if (target.pathname === '/api/ride-alongs') {
+    const fwd = (body?: unknown) => new Request(target, { method, headers: { 'content-type': 'application/json', 'x-ftg-actor': `Fahrlehrer-App · ${name}` }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    if (method === 'GET') {
+      if (target.searchParams.has('settings') || target.searchParams.has('candidates')) return getRideAlongs(fwd());
+      const own = await ownAppointment(target.searchParams.get('appointmentId') || '');
+      return own ? getRideAlongs(fwd()) : denied();
+    }
+    const body = await request.clone().json().catch(() => ({})) as { id?: string; appointmentId?: string; enabled?: unknown };
+    if (body.enabled !== undefined) return denied();
+    const appointmentId = body.id ? await rideAlongAppointment(String(body.id)) : String(body.appointmentId || '');
+    if (!(await ownAppointment(appointmentId))) return denied();
+    return method === 'POST' ? postRideAlong(fwd(body)) : method === 'PUT' ? putRideAlong(fwd(body)) : method === 'DELETE' ? deleteRideAlong(fwd(body)) : denied();
+  }
   if(target.pathname==='/api/exam-plans'){
     if(method!=='GET')return denied('Prüfungsplanungen werden nur in der Verwaltung geändert.');
     return Response.json(await driverExamPlans({id:staff.id,name}),{headers:{'Cache-Control':'no-store'}});

@@ -49,6 +49,7 @@ import InvoiceRequestPanel from "@/components/invoice-request-panel";
 import InvoiceDispatchPanel, { InvoiceDispatchSettingsCard } from "@/components/invoice-dispatch";
 
 import TimeCalendar, { type CalendarEntry } from "@/components/time-calendar";
+import RideAlongPanel, { fetchApi } from "@/components/ride-along-panel";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -518,6 +519,7 @@ type StudentDraft = {
   azavMeasureId: string;
   azavMeasureCode: string;
   azavMeasureTitle: string;
+  rideAlongTarget?: string;
   azavTotalCostCents: number;
   azavHourlyRateCents: number;
   azavInstructionHours: number;
@@ -2679,6 +2681,14 @@ function CalendarSettings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => { fetch("/api/settings", { cache: "no-store" }).then((r) => r.json() as Promise<{ calendarDragEnabled?: boolean }>).then((r) => setEnabled(r.calendarDragEnabled !== false)).catch(() => setError("Einstellungen konnten nicht geladen werden.")); }, []);
+  const [rideAlongs, setRideAlongs] = useState<boolean | null>(null);
+  useEffect(() => { fetch("/api/ride-alongs?settings=1", { cache: "no-store" }).then((r) => r.json() as Promise<{ enabled?: boolean }>).then((r) => setRideAlongs(r.enabled !== false)).catch(() => undefined); }, []);
+  async function changeRideAlongs(value: boolean) {
+    setSaving(true); setError("");
+    const response = await fetch("/api/ride-alongs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ enabled: value }) });
+    setSaving(false);
+    if (response.ok) setRideAlongs(value); else setError("Einstellung konnte nicht gespeichert werden.");
+  }
   async function change(value: boolean) {
     setSaving(true); setError("");
     const response = await fetch("/api/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ calendarDragEnabled: value }) });
@@ -2686,9 +2696,10 @@ function CalendarSettings() {
     if (response.ok) setEnabled(value); else setError("Einstellung konnte nicht gespeichert werden.");
   }
   return <div className="core-content output-settings">
-    <SettingsSectionHead icon={<CalendarDays size={20} />} eyebrow="Kalender" title="Kalender" description="Bedienung des Wochenkalenders und der Fahrzeugbelegung." />
+    <SettingsSectionHead icon={<CalendarDays size={20} />} eyebrow="Kalender" title="Kalender und Fahrstunden" description="Bedienung des Wochenkalenders und Beifahrten in Bildungsmaßnahmen." />
     {error && <p className="record-note" role="alert">{error}</p>}
     <section className="core-card output-settings-group"><header><div><h2>Termine verschieben</h2><p>Gilt für den Wochenkalender in der Verwaltung</p></div></header><div className="output-settings-list"><div><span><strong>Gedrückt halten und ziehen</strong><small>Einen Termin 2 Sekunden gedrückt halten (Maus oder Finger), dann an den neuen Tag bzw. die neue Uhrzeit ziehen und loslassen.</small><small>Vor dem Speichern fragt die Verwaltung nach. Abgesagte und erledigte Termine lassen sich nicht verschieben. Fahrlehrer schalten die Funktion in ihrer App unter Einstellungen → Wochenansicht selbst ein oder aus.</small></span><Switch checked={Boolean(enabled)} disabled={enabled === null || saving} onCheckedChange={(value) => void change(value)} aria-label="Termine verschieben per Drücken und Ziehen" /></div></div></section>
+    <section className="core-card output-settings-group"><header><div><h2>Beifahrten in Bildungsmaßnahmen</h2><p>Fahrstunden in Verwaltung und Fahrlehrer-App</p></div></header><div className="output-settings-list"><div><span><strong>Beifahrer bei Fahrstunden eintragen</strong><small>Teilnehmer einer AZAV-Maßnahme können bei Fahrstunden anderer Schüler als Beifahrer eingetragen werden und bestätigen die Mitfahrt mit ihrer Unterschrift.</small><small>Das Soll je Teilnehmer steht in den Stammdaten bei der AZAV-Maßnahme. Zähler und Nachweis zum Drucken stehen in der Schülerakte unter „Praxis“.</small></span><Switch checked={Boolean(rideAlongs)} disabled={rideAlongs === null || saving} onCheckedChange={(value) => void changeRideAlongs(value)} aria-label="Beifahrten in Bildungsmaßnahmen" /></div></div></section>
   </div>;
 }
 
@@ -4893,8 +4904,8 @@ function SettingsView({
     },
     {
       id: "calendar",
-      label: "Kalender",
-      hint: "Termine per Drücken und Ziehen verschieben",
+      label: "Kalender & Fahrstunden",
+      hint: "Termine verschieben, Beifahrten",
       icon: <CalendarDays size={18} />,
     },
     {
@@ -8415,6 +8426,13 @@ function AzavMeasurePicker({
           <CircleAlert size={16} /> Bitte eine AZAV-Position auswählen.
         </p>
       )}
+      {draft.azavMeasureId && (
+        <label className="field-label azav-ride-along-target">
+          Beifahrten (Soll)
+          <input className="form-control" inputMode="numeric" placeholder="z. B. 10" value={draft.rideAlongTarget || ""} onChange={(event) => setDraft({ ...draft, rideAlongTarget: event.target.value.replace(/[^0-9]/g, "").slice(0, 3) })} />
+          <small>Anzahl der Fahrten, die der Teilnehmer als Beifahrer mitfahren muss. Leer = keine Beifahrten.</small>
+        </label>
+      )}
     </section>
   );
 }
@@ -10139,6 +10157,7 @@ function AppointmentSheet({
               </>
             )}
 </div>          {draft.type==="fahrstunde"&&<div className="form-grid"><label className="field-label">Abholort<SearchableSelect className="form-control" value={draft.pickupType} onChange={e=>set("pickupType",e.target.value)}><option value="zuhause">Zu Hause</option><option value="schule">Schule</option><option value="arbeit">Arbeit</option><option value="anderer">Anderer Ort</option></SearchableSelect></label><Field label={draft.pickupType==="anderer"?"Abholort / Adresse (Freitext)":"Adresse / Treffpunkt (optional)"} value={draft.pickupAddress} set={v=>set("pickupAddress",v)}/></div>}
+{draft.type==="fahrstunde"&&(item?.id||createdId)&&!["abgesagt","nicht_erschienen"].includes(draft.status)?<RideAlongPanel appointmentId={(item?.id||createdId) as string} appointmentDate={draft.appointmentDate} driverId={draft.studentId} api={fetchApi}/>:draft.type==="fahrstunde"&&!item?.id&&!createdId?<p className="record-note">Beifahrer (Bildungsmaßnahme) können nach dem ersten Speichern eingetragen werden.</p>:null}
 <h3>3. Personal und Fahrzeug</h3><div className="form-grid">            {!theoryExam && (
               <label className="field-label">
                 Fahrlehrer / Dozent

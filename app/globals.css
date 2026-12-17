@@ -11204,3 +11204,40 @@ button.data-row:hover {
 .time-move-error{margin:0;padding:8px 10px;border-radius:8px;background:#fdf1f2;color:#a3141f;font-size:13px}
 .time-move-actions{display:flex;justify-content:flex-end;gap:10px}
 @media (prefers-color-scheme: dark){.mobile-workspace .time-move-panel{background:#1f2329;color:#eef0f2}.mobile-workspace .time-move-title{color:#c9ced4}}
+/* Beifahrer (Bildungsmaßnahmen) */
+.ride-along-panel{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px solid #e2e5e9;border-left:4px solid #c51d2a;border-radius:12px;background:#fff}
+.ride-along-panel header{display:flex;align-items:center;gap:10px}
+.ride-along-panel header>div{flex:1;min-width:0}
+.ride-along-panel h3{margin:0;font-size:15px}
+.ride-along-panel header small{color:#6d747d;font-size:12px}
+.ride-along-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fdecee;color:#c51d2a;flex:none}
+.ride-along-list,.ride-along-candidates{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ride-along-list li{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#f7f8f9}
+.ride-along-list li>div:first-child{flex:1;min-width:0;display:grid;gap:2px}
+.ride-along-list small,.ride-along-candidates small{color:#6d747d;font-size:12px}
+.ride-along-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.ride-along-ok{padding:4px 10px;border-radius:999px;background:#e7f4ec;color:#1f6b40;font-size:12px;font-weight:700}
+.ride-along-empty,.ride-along-none{margin:0;color:#6d747d;font-size:13px}
+.ride-along-add{display:grid;gap:8px}
+.ride-along-candidates button{display:grid;gap:2px;width:100%;padding:10px 12px;text-align:left;border:1px solid #e2e5e9;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.ride-along-candidates button:hover{border-color:#c51d2a}
+.ride-along-sign{display:grid;gap:10px;padding:12px;border-radius:10px;background:#fafafb;border:1px dashed #d5d9de}
+.ride-along-sign p{margin:0;font-size:14px}
+.ride-along-message{margin:0;font-size:13px;font-weight:600;color:#4a5059}
+.ride-along-progress{display:grid;gap:12px}
+.ride-along-progress-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ride-along-count{font-size:28px;font-weight:800;color:#c51d2a;line-height:1}
+.ride-along-count small{font-size:14px;color:#4a5059;font-weight:700}
+.ride-along-bar{flex:1;min-width:160px;height:10px;border-radius:999px;background:#eef0f2;overflow:hidden}
+.ride-along-bar span{display:block;height:100%;background:#c51d2a;border-radius:999px}
+.ride-along-table{width:100%;border-collapse:collapse;font-size:13px}
+.ride-along-table th{background:#f2f4f5;text-align:left;padding:7px 9px;font-size:11px;text-transform:uppercase;color:#59636d}
+.ride-along-table td{padding:7px 9px;border-bottom:1px solid #eceef0}
+.ride-proof-table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:6mm}
+.ride-proof-table th{background:#f2f4f5;color:#59636d;font-size:7.5pt;text-transform:uppercase;text-align:left;padding:2mm}
+.ride-proof-table td{padding:1.6mm 2mm;border-bottom:1px solid #dfe3e7;vertical-align:middle}
+.ride-proof-table tr{break-inside:avoid;page-break-inside:avoid}
+.ride-proof-table td:last-child{width:40mm}
+.ride-proof-table img{display:block;width:36mm;height:11mm;object-fit:contain}
+.ride-proof-table small{display:block;color:#68717b;font-size:7pt}
+.ride-proof-note{font-size:9pt;color:#4a5059;margin-top:5mm}
