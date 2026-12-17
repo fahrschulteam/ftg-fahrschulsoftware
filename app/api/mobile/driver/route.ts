@@ -9,6 +9,8 @@ import { rideAlongAppointment } from "@/lib/ride-alongs";
 import { GET as getVehicleCalendar, POST as postVehicleCalendar, PUT as putVehicleCalendar, DELETE as deleteVehicleCalendar } from "../../vehicle-calendar/route";
 import { GET as getVehicleDocument } from "../../vehicle-calendar/documents/route";
 import { bookingOwner } from "@/lib/vehicle-calendar";
+import { deleteSignedLesson } from "@/lib/signed-lesson-delete";
+import { missingLessonSignatures, signExam } from "@/lib/exam-sign";
 import { installmentAlertsEnabled, installmentArrears } from "@/lib/installment-arrears";
 import { contractWarningEnabled } from "@/lib/contract-warning";
 import { notifyArrival } from "@/lib/arrival-sms";
@@ -232,6 +234,12 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
       const rows = await db.select({id:students.id,firstName:students.firstName,lastName:students.lastName,studentNo:students.studentNo,licenseClass:students.licenseClass}).from(students).where(and(notInArray(students.status,["archiviert"]),...(ids.length?[inArray(students.id,ids)]:search))).orderBy(students.lastName,students.firstName).limit(ids.length?100:30);
       return Response.json({students:rows});
     }
+    // Prüfungsfahrt: fehlende Fahrstunden-Unterschriften des Schülers bis zum Prüfungstag
+    if (target.pathname === "/api/mobile/exam-check") {
+      const exam = await ownAppointment(target.searchParams.get("appointmentId") || "");
+      if (!exam || exam.type !== "pruefung" || !exam.studentId) return denied();
+      return Response.json({ missing: await missingLessonSignatures(exam.studentId, exam.appointmentDate, name) }, { headers: { "Cache-Control": "no-store" } });
+    }
     // Hinweis „Ausbildungsvertrag fehlt“ beim Planen einer Fahrstunde (Schalter im Büro)
     if (target.pathname === "/api/mobile/contract-warning") return Response.json({ enabled: await contractWarningEnabled() }, { headers: { "Cache-Control": "no-store" } });
     // Hinweis „Raten ausgeblieben“: eigene Schüler und Schüler aus eigenen Terminen, nur Anzahl und Datum (keine Beträge)
@@ -369,6 +377,20 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
     if (activityId) { const [own] = await db.select({ staffId: staffActivities.staffId }).from(staffActivities).where(eq(staffActivities.id, activityId)).limit(1); if (own?.staffId !== staff.id) return denied(); }
     if (method !== "DELETE" && body.staffId !== staff.id) return denied();
     return method === "POST" ? createActivity(forward(body)) : method === "PUT" ? updateActivity(forward(body), context(activityId!)) : deleteActivity(request, context(activityId!));
+  }
+  // Praktische Prüfung: Ergebnis + Unterschrift des Schülers (nur eigene Prüfungen)
+  if (target.pathname === "/api/mobile/exam-sign" && method === "POST") {
+    const own = await ownAppointment(String(body.appointmentId || ""));
+    if (!own) return denied();
+    const result = await signExam({ appointmentId: own.id, result: String(body.result || ""), studentSignature: String(body.studentSignature || "") }, name);
+    return result.ok ? Response.json({ ok: true }) : Response.json({ error: result.error }, { status: result.status });
+  }
+  // Unterschriebene Fahrstunde löschen: nur eigene, nur mit Begründung, nur solange nicht berechnet.
+  if (target.pathname === "/api/mobile/lesson-delete" && method === "POST") {
+    const own = await ownAppointment(String(body.appointmentId || ""));
+    if (!own) return denied();
+    const result = await deleteSignedLesson(own.id, String(body.reason || ""), `Fahrlehrer-App · ${name}`);
+    return result.ok ? Response.json({ ok: true }) : Response.json({ error: result.error }, { status: result.status });
   }
   if (target.pathname === "/api/mobile/attendance") {
     const examRow=await ownAppointment(String(body.appointmentId||''));if(examRow?.type==='pruefung')return denied('Prüfungen werden ausschließlich in der Verwaltung geändert.');

@@ -11341,3 +11341,48 @@ button.data-row:hover {
 .instructor-vehicles .vehicle-calendar-date input{min-width:0;width:100%}.instructor-vehicles .vehicle-calendar-nav{width:100%}.instructor-vehicles .vehicle-calendar-date{flex:1}
 .instructor-vehicles .vehicle-calendar-pick{min-width:0;width:100%}
 @media(max-width:600px){.vehicle-fuel-form,.vehicle-doc-form{grid-template-columns:1fr}}
+/* Fahrlehrer-App: Dauer statt Ende */
+.duration-picker{display:grid;gap:6px;margin-top:-2px}
+.duration-picker>span{font-size:13px;font-weight:600;color:#4a5059}
+.duration-picker>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.duration-picker button{min-height:40px;padding:0 12px;border:1px solid #dfe3e8;border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#2c333a;cursor:pointer}
+.duration-picker button.is-active{border-color:#c51d2a;background:#fff5f6;color:#a51420}
+.duration-picker label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#4a5059}
+.duration-picker input{width:64px;min-height:40px;padding:0 8px;border:1px solid #dfe3e8;border-radius:10px;font:inherit;font-size:14px}
+/* Fahrlehrer-App: Lieblingsfahrzeuge */
+.favorite-vehicles h3{display:flex;align-items:baseline;gap:8px}.favorite-vehicles h3 small{font-size:12px;color:#65717d;font-weight:600}
+.favorite-vehicle-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.favorite-vehicle-list label{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #dfe3e8;border-radius:10px;background:#fff;cursor:pointer;min-height:44px}
+.favorite-vehicle-list label.is-on{border-color:#c51d2a;background:#fff5f6}
+.favorite-vehicle-list label.is-full{opacity:.5;cursor:not-allowed}
+.favorite-vehicle-list input{width:18px;height:18px;accent-color:#c51d2a;flex:none}
+.favorite-vehicle-list span{display:grid;min-width:0}.favorite-vehicle-list small{color:#65717d;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Fahrlehrer-App: unterschriebene Fahrstunde löschen */
+.signed-lesson-delete-open{margin-top:6px;color:#a51420}
+.signed-lesson-delete{display:grid;gap:8px;margin-top:8px;padding:12px;border:1px solid #f1c6cb;border-radius:12px;background:#fff8f8}
+.signed-lesson-delete h3{margin:0;font-size:15px;color:#a51420}.signed-lesson-delete p{margin:0;font-size:13px;color:#4a5059;line-height:1.4}
+.signed-lesson-delete-actions{display:flex;gap:8px;justify-content:flex-end}.signed-lesson-delete small{color:#a51420;font-size:12px}
+/* Fahrlehrer-App: Theorie-Klassen */
+.theory-all-classes{margin:0;padding:10px 12px;border-radius:10px;background:#f4f6f8;font-size:13px;color:#4a5059}
+.theory-class-picker{display:grid;gap:6px}.theory-class-picker>span{font-size:13px;font-weight:600;color:#4a5059}
+.theory-class-picker>div{display:flex;flex-wrap:wrap;gap:6px}
+.theory-class-picker button{min-width:48px;min-height:40px;padding:0 10px;border:1px solid #dfe3e8;border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#2c333a;cursor:pointer}
+.theory-class-picker button.is-active{border-color:#c51d2a;background:#c51d2a;color:#fff}
+.theory-class-picker small{color:#a51420;font-size:12px}
+/* Fahrlehrer-App: Prüfungsfahrt */
+.exam-sign-panel{display:grid;gap:10px}.exam-sign-panel h3{margin:0}.exam-sign-panel p{margin:0}
+.exam-missing{display:grid;gap:6px;padding:10px 12px;border:1px solid #f1d9a8;border-left:4px solid #d08a00;border-radius:10px;background:#fff8e8;color:#5b3d00;font-size:13px}
+.exam-missing ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.exam-missing li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#fff}
+.exam-missing li>div{flex:1;display:grid}.exam-missing small{color:#6d5a2e}.exam-missing .secondary-button{min-height:38px;font-size:13px;padding:0 10px}
+.exam-all-signed{padding:8px 12px;border-radius:10px;background:#e7f4ec;color:#1f6b40;font-size:13px;font-weight:600}
+.exam-result-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exam-result-choice button{min-height:48px;border:1px solid #dfe3e8;border-radius:12px;background:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.exam-result-choice button.is-pass{border-color:#1f6b40;background:#1f6b40;color:#fff}
+.exam-result-choice button.is-fail{border-color:#a51420;background:#a51420;color:#fff}
+.exam-result-badge{justify-self:start;padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
+.exam-result-badge.is-pass{background:#e7f4ec;color:#1f6b40}.exam-result-badge.is-fail{background:#fdecee;color:#a51420}
+.exam-error{margin:0;color:#a51420;font-size:13px}
+.mobile-appointment-sheet .exam-sign-panel{margin:0 16px 16px;padding:14px;border:1px solid #dfe3e8;border-radius:14px;background:#fff}
+.exam-sign-head{font-size:16px}
+.duration-picker input::placeholder{color:#9aa1a9}

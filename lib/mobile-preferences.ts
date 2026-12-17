@@ -10,6 +10,8 @@ export const mobileDefaults = {
   weeklyInactiveDigest: true,
   calendarDragEnabled: true,
   installmentAlertsEnabled: true,
+  /** Bis zu 6 Lieblingsfahrzeuge (Kennzeichen): nur diese erscheinen in Auswahllisten und im Fahrzeugkalender. */
+  favoriteVehicles: [] as string[],
 };
 export type MobilePreferences = typeof mobileDefaults;
 export function normalizeMobilePreferences(input: Partial<MobilePreferences>): MobilePreferences {
@@ -21,6 +23,7 @@ export function normalizeMobilePreferences(input: Partial<MobilePreferences>): M
     calendarInterval: interval(p.calendarInterval), dayInterval: interval(input.dayInterval ?? input.calendarInterval), weekInterval: interval(input.weekInterval ?? input.calendarInterval),
     startPage: ["plan","appointments","students","activities","unterricht"].includes(p.startPage) ? p.startPage : "plan",
     theme: ["light","dark","system"].includes(p.theme) ? p.theme : "system", federalState: p.federalState === "NW" ? "NW" : "NI",
+    favoriteVehicles: Array.isArray(p.favoriteVehicles) ? [...new Set(p.favoriteVehicles.filter((v): v is string => typeof v === "string" && v.trim() !== "").map((v) => v.slice(0,40)))].slice(0,6) : [],
     vehicle: String(p.vehicle || "").slice(0,120), branch: String(p.branch || "").slice(0,120),
     ...Object.fromEntries(["rememberLastStudent","showHolidays","warnHolidays","warnAvailability","showPrice","showBalance","smsArrivalEnabled","smsAppointmentsEnabled","diagramEnabled","logbookEnabled","weeklyInactiveDigest","calendarDragEnabled","installmentAlertsEnabled"].map(key => [key, typeof p[key as keyof MobilePreferences] === "boolean" ? p[key as keyof MobilePreferences] : mobileDefaults[key as keyof MobilePreferences]])),
   };

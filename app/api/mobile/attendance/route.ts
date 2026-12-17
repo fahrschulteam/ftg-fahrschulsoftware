@@ -8,6 +8,8 @@ import { appointments, mobileAttendance, serviceEntries, staffActivities, staffM
 import { serviceCategory } from "../../../../lib/student-record";
 import { resolvePrice } from "../../../../lib/pricing";
 import { contractStart } from "../../../../lib/price-change";
+import { studentClasses } from "../../../../lib/class-training";
+import { rawDb } from "@/db";
 const clean = (v: unknown) => typeof v === "string" ? v.trim().slice(0, 120) : "";
 const signature = (v: unknown) => typeof v === "string" && v.length > 100 && v.length < 200000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v);
 
@@ -89,7 +91,14 @@ export async function recordAttendance(request: Request, capturedAt?: string, ex
       const minutes = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
       const durationMinutes = Math.max(0, minutes(appointment.endTime) - minutes(appointment.startTime));
       const kind = appointment.type === "theorie" ? appointment.theoryKind === "spezialstoff" ? "theorie_zusatzstoff" : "theorie_grundstoff" : appointment.coursePart === "praxis" ? "gruppenfahrt" : "kurs";
-      await db.batch([db.insert(studentEvents).values({ id: crypto.randomUUID(), studentId, appointmentId: row.id, kind, eventDate: appointment.appointmentDate, quantity: kind === "gruppenfahrt" ? durationMinutes / 45 : Math.max(1, Math.round(durationMinutes / (appointment.type === "theorie" ? 90 : 45))), durationMinutes, topic: appointment.title, instructor: appointment.instructor, vehicle: appointment.vehicle, startOdometer: appointment.startOdometer, endOdometer: appointment.endOdometer, note: appointment.note }).onConflictDoNothing(), db.update(mobileAttendance).set({ status: "durchgeführt" }).where(eq(mobileAttendance.id, row.id))]);
+      // Klassenzuordnung: Grundstoff gilt für alle Klassen („gemeinsam“), Zusatzstoff für die gewählte Klasse des Schülers.
+      const eventId = crypto.randomUUID();
+      let eventClass = "";
+      if (kind === "theorie_grundstoff") eventClass = "gemeinsam";
+      else if (kind === "theorie_zusatzstoff") { const own = studentClasses({ licenseClass: student.licenseClass, data: JSON.parse(student.data || "{}") }); const chosen = appointment.licenseClass.split(/[,;/]/).map((c) => c.trim()).filter(Boolean); eventClass = chosen.find((c) => own.includes(c)) || (own.length === 1 ? own[0] : chosen[0] || ""); }
+      const classStatement = eventClass ? [rawDb().prepare("UPDATE students SET data=json_set(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.eventClasses.'||json_quote(?),?),updated_at=? WHERE id=?").bind(eventId, eventClass, new Date().toISOString(), studentId)] : [];
+      await db.batch([db.insert(studentEvents).values({ id: eventId, studentId, appointmentId: row.id, kind, eventDate: appointment.appointmentDate, quantity: kind === "gruppenfahrt" ? durationMinutes / 45 : Math.max(1, Math.round(durationMinutes / (appointment.type === "theorie" ? 90 : 45))), durationMinutes, topic: appointment.title, instructor: appointment.instructor, vehicle: appointment.vehicle, startOdometer: appointment.startOdometer, endOdometer: appointment.endOdometer, note: appointment.note }).onConflictDoNothing(), db.update(mobileAttendance).set({ status: "durchgeführt" }).where(eq(mobileAttendance.id, row.id))]);
+      for (const statement of classStatement) await statement.run();
       const remaining = await db.select().from(mobileAttendance).where(and(eq(mobileAttendance.appointmentId, appointmentId), eq(mobileAttendance.status, "geplant")));
       if (!remaining.length) await db.update(appointments).set({ status: "durchgeführt", updatedAt: new Date().toISOString() }).where(eq(appointments.id, appointmentId));
     }

@@ -30,7 +30,15 @@ function dayCount(start: string, end: string) {
 }
 // A multi-day activity repeats its recorded time window each calendar day, as in the calendar.
 // All-day entries have a day count, never an assumed number of working hours.
-export function monthlyActivities(month: string, appointments: ActivityAppointment[], activities: StaffActivity[], instructor: { id: string; name: string }): ActivityRow[] {
+// Tätigkeiten (Urlaub, Krankheit, Büro …) werden nicht unterschrieben: ist ihr Zeitraum vorbei, gelten sie als durchgeführt.
+function activityStatus(a: { status: string; startDate: string; endDate?: string; endTime?: string }, now: Date) {
+  if (a.status !== "geplant") return a.status;
+  const day = now.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const time = now.toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+  const end = a.endDate || a.startDate;
+  return end < day || (end === day && Boolean(a.endTime) && String(a.endTime) <= time) ? "durchgeführt" : a.status;
+}
+export function monthlyActivities(month: string, appointments: ActivityAppointment[], activities: StaffActivity[], instructor: { id: string; name: string }, now: Date = new Date()): ActivityRow[] {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return [];
   const first = `${month}-01`;
   const [year, monthNumber] = month.split("-").map(Number);
@@ -55,7 +63,7 @@ export function monthlyActivities(month: string, appointments: ActivityAppointme
       title: a.title || a.type, kind: a.type, studentId: null, branch: a.branch, licenseClass: "",
       startDate, endDate, startTime: a.startTime, endTime: a.endTime,
       minutes: duration(a.startTime, a.endTime) * days, allDayDays: !a.startTime && !a.endTime ? days : 0,
-      days, status: a.status, isPaid: a.isPaid, isPrivate: a.isPrivate, requiresProof: a.requiresProof,
+      days, status: activityStatus(a, now), isPaid: a.isPaid, isPrivate: a.isPrivate, requiresProof: a.requiresProof,
     };
   });
   return [...appointmentRows, ...activityRows];

@@ -33,12 +33,14 @@ const LESSON_TYPES: Record<string, string> = { fahrstunde: "Fahrstunde", pruefun
 const BLOCK_REASONS = ["Wartung / TÜV", "Reparatur", "Werkstatt", "Reifenwechsel", "Sonstiges"];
 const DOC_KINDS: Record<string, string> = { zulassung: "Fahrzeugschein", datenblatt: "Datenblatt", tuev: "TÜV-Bericht", versicherung: "Versicherung", sonstiges: "Sonstiges" };
 
-export default function VehicleCalendar({ api, mode, staff = [], me, documentUrl, openDocument }: { api: Api; mode: "office" | "driver"; staff?: Person[]; me?: Person; documentUrl: (id: string) => string; openDocument?: (id: string) => void }) {
+export default function VehicleCalendar({ api, mode, staff = [], me, documentUrl, openDocument, favorites = [] }: { api: Api; mode: "office" | "driver"; staff?: Person[]; me?: Person; documentUrl: (id: string) => string; openDocument?: (id: string) => void; favorites?: string[] }) {
   const today = iso(new Date());
   const [day, setDay] = useState(today);
   const [view, setView] = useState<"day" | "week">("day");
   const [vehicleId, setVehicleId] = useState("");
-  const [typeFilter, setTypeFilter] = useState("Alle");
+  const MINE = "Meine Fahrzeuge";
+  const [typeFilter, setTypeFilter] = useState(favorites.length ? MINE : "Alle");
+  useEffect(() => { setTypeFilter(favorites.length ? MINE : "Alle"); }, [favorites.join("|")]);
   const [data, setData] = useState<Data>({ vehicles: [], bookings: [], blocks: [], lessons: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -57,8 +59,9 @@ export default function VehicleCalendar({ api, mode, staff = [], me, documentUrl
   }, [api, from, to]);
   useEffect(() => { void load(); }, [load]);
 
-  const types = useMemo(() => ["Alle", ...new Set(data.vehicles.map(groupOf))], [data.vehicles]);
-  const shown = data.vehicles.filter((v) => typeFilter === "Alle" || groupOf(v) === typeFilter);
+  const types = useMemo(() => [...(favorites.length ? [MINE] : []), "Alle", ...new Set(data.vehicles.map(groupOf))], [data.vehicles, favorites.length]);
+  const bookable = favorites.length ? data.vehicles.filter((v) => favorites.includes(v.plate)) : data.vehicles;
+  const shown = data.vehicles.filter((v) => typeFilter === "Alle" || (typeFilter === MINE ? favorites.includes(v.plate) : groupOf(v) === typeFilter));
   const selected = data.vehicles.find((v) => v.id === vehicleId) || shown[0];
   const byId = (id: string) => data.vehicles.find((v) => v.id === id);
   const canEdit = (b: Booking) => mode === "office" || b.staffId === me?.id || b.staffName === me?.name;
@@ -111,7 +114,7 @@ export default function VehicleCalendar({ api, mode, staff = [], me, documentUrl
       <SheetContent className="registration-sheet">
         <SheetHeader><SheetTitle>{draft?.id ? "Fahrzeugbuchung ändern" : "Fahrzeug buchen"}</SheetTitle><SheetDescription>Doppelbuchungen sind gesperrt – ist das Fahrzeug belegt, erscheint ein Hinweis.</SheetDescription></SheetHeader>
         {draft && <><div className="simple-form">
-          <label className="field-label">Fahrzeug<select className="form-control" value={draft.vehicleId} onChange={(e) => setDraft({ ...draft, vehicleId: e.target.value, licenseClass: byId(e.target.value)?.licenseClasses[0] || draft.licenseClass })}><VehicleOptions vehicles={data.vehicles} /></select></label>
+          <label className="field-label">Fahrzeug<select className="form-control" value={draft.vehicleId} onChange={(e) => setDraft({ ...draft, vehicleId: e.target.value, licenseClass: byId(e.target.value)?.licenseClasses[0] || draft.licenseClass })}><VehicleOptions vehicles={bookable.some((v) => v.id === draft.vehicleId) ? bookable : [...bookable, ...data.vehicles.filter((v) => v.id === draft.vehicleId)]} /></select></label>
           {mode === "office" && <label className="field-label">Fahrlehrer<select className="form-control" value={draft.staffId} onChange={(e) => setDraft({ ...draft, staffId: e.target.value })}><option value="">Bitte auswählen</option>{staff.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
           <label className="field-label">Datum<input className="form-control" type="date" value={draft.bookingDate} onChange={(e) => setDraft({ ...draft, bookingDate: e.target.value })} /></label>
           <div className="form-grid"><label className="field-label">Von<input className="form-control" type="time" step={900} value={draft.startTime} onChange={(e) => setDraft({ ...draft, startTime: e.target.value })} /></label><label className="field-label">Bis<input className="form-control" type="time" step={900} value={draft.endTime} onChange={(e) => setDraft({ ...draft, endTime: e.target.value })} /></label></div>
