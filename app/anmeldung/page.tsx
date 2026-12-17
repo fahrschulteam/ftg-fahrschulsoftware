@@ -3,7 +3,8 @@ import SearchableSelect from '@/components/searchable-select';
 
 import { RegistrationDetails } from "@/components/registration-details";
 import { registrationErrors } from "@/lib/registration-fields";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { defaultInstallmentTerms, type InstallmentTerms } from "@/lib/installment-terms";
 import { ArrowLeft, CheckCircle2, LockKeyhole, Send } from "lucide-react";
 
 const branches = ["Darme · Hauptstelle", "Bramsche (Lingen)", "Emsbüren", "Dalum", "Lingen-City"];
@@ -19,13 +20,15 @@ const classHints: Record<string, string> = {
 export default function RegistrationPage() {
   const [form, setForm] = useState({ firstName: "", lastName: "", birthDate: "", email: "", phone: "", street: "", houseNo: "", postalCode: "", city: "", branch: branches[0], licenseClasses: ["B"], preferredContact: "Telefon", guardianName: "", note: "", bindingConsent: false, privacyConsent: false, contactConsent: false });
   const [extra,setExtra]=useState<Record<string,unknown>>({examLanguage:"Deutsch",payerType:"selbstzahler",paymentModel:"Rechnung",invoiceDelivery:"E-Mail",learningAppScope:"Lernzugang für die vereinbarten Fahrerlaubnisklassen"});
+  const [terms, setTerms] = useState<InstallmentTerms>(defaultInstallmentTerms);
+  useEffect(() => { fetch("/api/public-registration", { cache: "no-store" }).then((r) => r.json() as Promise<{ installmentTerms?: InstallmentTerms }>).then((r) => { if (r.installmentTerms) setTerms(r.installmentTerms); }).catch(() => undefined); }, []);
   const [saving, setSaving] = useState(false); const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const set = (key: string, value: string | boolean | string[]) => setForm({ ...form, [key]: value });
 
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setSaving(true); setResult(null);
     const { firstName, lastName, birthDate, email, phone, branch, licenseClasses, ...data } = form;
-    const errors=registrationErrors({...data,...extra},licenseClasses,birthDate);if(errors.length){setSaving(false);setResult({ok:false,text:errors.join(' ')});return;}
+    const errors=registrationErrors({...data,...extra},licenseClasses,birthDate,terms);if(errors.length){setSaving(false);setResult({ok:false,text:errors.join(' ')});return;}
     try { const response = await fetch("/api/public-registration", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ firstName, lastName, birthDate, email, phone, branch, licenseClass: licenseClasses[0], source: "Website", data: { ...data, ...extra, registrationFormVersion:2, licenseClasses } }) });
     const body = await response.json() as { referenceNo?: string; error?: string }; setSaving(false);
     if (response.ok) setResult({ ok: true, text: `Vielen Dank. Deine verbindliche Anmeldung ist unter ${body.referenceNo} eingegangen und wird vom Büro geprüft.` });
@@ -39,7 +42,7 @@ export default function RegistrationPage() {
     <FormBlock title="Persönliche Daten"><div className="public-form-grid"><Field label="Vorname *" value={form.firstName} set={(v) => set("firstName", v)} required /><Field label="Nachname *" value={form.lastName} set={(v) => set("lastName", v)} required /><Field label="Geburtsdatum *" required type="date" value={form.birthDate} set={(v) => set("birthDate", v)} /><Field label="Telefon *" value={form.phone} set={(v) => set("phone", v)} /><Field label="E-Mail" type="email" value={form.email} set={(v) => set("email", v)} /><Select label="Bevorzugter Kontakt" value={form.preferredContact} options={["Telefon", "E-Mail", "WhatsApp"]} set={(v) => set("preferredContact", v)} /></div></FormBlock>
     <FormBlock title="Anschrift"><div className="public-form-grid"><Field label="Straße" value={form.street} set={(v) => set("street", v)} /><Field label="Hausnummer" value={form.houseNo} set={(v) => set("houseNo", v)} /><Field label="Postleitzahl" value={form.postalCode} set={(v) => set("postalCode", v)} /><Field label="Ort" value={form.city} set={(v) => set("city", v)} /></div></FormBlock>
     <FormBlock title="Ausbildungswunsch"><div className="public-form-grid"><LicenseClassPicker values={form.licenseClasses} set={(values) => set("licenseClasses", values)} /><Select label="Bevorzugter Standort *" value={form.branch} options={branches} set={(v) => set("branch", v)} /></div><label className="field-label mt-4">Bemerkung oder Rückrufwunsch<textarea className="form-control min-h-28 py-3" value={form.note} onChange={(e) => set("note", e.target.value)} /></label></FormBlock>
-    <RegistrationDetails data={extra} classes={form.licenseClasses} birthDate={form.birthDate} onChange={(key,value)=>setExtra(current=>({...current,[key]:value}))}/>
+    <RegistrationDetails terms={terms} data={extra} classes={form.licenseClasses} birthDate={form.birthDate} onChange={(key,value)=>setExtra(current=>({...current,[key]:value}))}/>
     <FormBlock title="Verbindliche Anmeldung und Datenschutz"><label className="public-check public-check-binding"><input type="checkbox" checked={form.bindingConsent} onChange={(e) => set("bindingConsent", e.target.checked)} required /><span>Ich melde mich verbindlich für die oben ausgewählten Fahrerlaubnisklassen an und bestätige, dass meine Angaben vollständig und richtig sind. *</span></label><label className="public-check"><input type="checkbox" checked={form.privacyConsent} onChange={(e) => set("privacyConsent", e.target.checked)} required /><span>Ich habe die Datenschutzinformation gelesen und stimme der Verarbeitung meiner Angaben zur Bearbeitung der Anmeldung zu. *</span></label><label className="public-check"><input type="checkbox" checked={form.contactConsent} onChange={(e) => set("contactConsent", e.target.checked)} /><span>Ich darf telefonisch, per E-Mail oder über den ausgewählten Kontaktweg zur Ausbildung kontaktiert werden.</span></label></FormBlock>
     {result && <div className="core-message core-message-error">{result.text}</div>}<button className="primary-button public-submit" disabled={saving || !form.bindingConsent || !form.privacyConsent || !form.firstName || !form.lastName || !form.licenseClasses.length || (!form.phone && !form.email)}><Send size={17} />{saving ? "Anmeldung wird gesendet …" : "Verbindlich anmelden"}</button>
   </form></main>;

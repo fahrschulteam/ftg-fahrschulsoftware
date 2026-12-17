@@ -1,4 +1,5 @@
 import {registrationErrors,registrationDocumentData} from "../../../lib/registration-fields";
+import { readInstallmentTerms } from "../../../lib/installment-terms-server";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { registrations, students } from "../../../db/schema";
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
           .slice(0, 10)
       : [];
     const licenseClass = licenseClasses[0] || clean(payload.licenseClass, 80) || "B";
-    const formErrors=registrationErrors(rawData,licenseClasses.length?licenseClasses:[licenseClass],birthDate);
+    const formErrors=registrationErrors(rawData,licenseClasses.length?licenseClasses:[licenseClass],birthDate,await readInstallmentTerms());
     if(formErrors.length)return Response.json({error:formErrors.join(" ")},{status:400});
     const data = { ...registrationDocumentData(rawData), bindingConfirmedAt: now, bindingVersion: "2026-09-19", licenseClasses: licenseClasses.length ? licenseClasses : [licenseClass] };
     await db.insert(registrations).values({ id, referenceNo, firstName, lastName, birthDate, email, phone,

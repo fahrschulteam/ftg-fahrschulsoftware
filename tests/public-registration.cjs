@@ -11,6 +11,7 @@ function load(file) {
       stored = await request.json(); writes++;
       return Response.json({ ok: true, id: 'INTERNAL-ID', duplicate: true, referenceNo: 'WEB-TEST' }, { status: 201 });
     }};
+    if (id.endsWith('installment-terms-server')) return { readInstallmentTerms: async () => ({ enabled: true, minRateEur: 300 }) };
     return load(path.resolve(path.dirname(file), id + '.ts'));
   }, result);
   cache.set(file, result); return result;

@@ -2676,6 +2676,30 @@ function calendarStudentName(
   return student ? `${student.firstName} ${student.lastName}`.trim() : "";
 }
 
+function RegistrationSettings() {
+  const [terms, setTerms] = useState<{ enabled: boolean; minRateEur: number } | null>(null);
+  const [rate, setRate] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  useEffect(() => { fetch("/api/settings", { cache: "no-store" }).then((r) => r.json() as Promise<{ installmentTerms?: { enabled: boolean; minRateEur: number } }>).then((r) => { const t = r.installmentTerms || { enabled: true, minRateEur: 300 }; setTerms(t); setRate(String(t.minRateEur)); }).catch(() => setNotice("Einstellungen konnten nicht geladen werden.")); }, []);
+  async function save(next: { enabled: boolean; minRateEur: number }) {
+    setSaving(true); setNotice("");
+    const response = await fetch("/api/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ installmentTerms: next }) });
+    const result = await response.json().catch(() => ({})) as { installmentTerms?: { enabled: boolean; minRateEur: number } };
+    setSaving(false);
+    if (response.ok && result.installmentTerms) { setTerms(result.installmentTerms); setRate(String(result.installmentTerms.minRateEur)); setNotice("Gespeichert."); } else setNotice("Einstellung konnte nicht gespeichert werden.");
+  }
+  const min = Number(rate.replace(",", "."));
+  return <div className="core-content output-settings">
+    <SettingsSectionHead icon={<Globe2 size={20} />} eyebrow="Online-Anmeldung" title="Online-Anmeldung" description="Hinweise, die Bewerber im Anmeldeformular sehen." />
+    {notice && <p className="record-note" role="status">{notice}</p>}
+    <section className="core-card output-settings-group"><header><div><h2>Ratenzahlung</h2><p>Erscheint, sobald im Formular „Ratenzahlung“ gewählt wird</p></div></header><div className="output-settings-list">
+      <div><span><strong>Bedingungen anzeigen und bestätigen lassen</strong><small>Bewerber bzw. Eltern sehen: Mindestrate pro Monat · bei ausbleibender Rate ruht die Ausbildung · die Ratenzahlung ist zinslos. Die Anmeldung lässt sich erst absenden, wenn das Häkchen „Bedingungen gelesen“ gesetzt ist und die gewünschte Rate die Mindestrate erreicht.</small></span><Switch checked={Boolean(terms?.enabled)} disabled={!terms || saving} onCheckedChange={(enabled) => terms && void save({ ...terms, enabled })} aria-label="Bedingungen zur Ratenzahlung anzeigen" /></div>
+      <div><span><strong>Mindestrate pro Monat</strong><small>Betrag in Euro, z. B. 300. 0 = keine Mindestrate.</small></span><span style={{ display: "flex", gap: 8, alignItems: "center" }}><input className="form-control" style={{ width: 110 }} inputMode="numeric" value={rate} disabled={!terms || saving || !terms.enabled} onChange={(e) => setRate(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} aria-label="Mindestrate pro Monat in Euro" /><span>€</span><button type="button" className="secondary-button" disabled={!terms || saving || !terms.enabled || !Number.isFinite(min) || min === terms.minRateEur} onClick={() => terms && void save({ ...terms, minRateEur: min })}>Speichern</button></span></div>
+    </div></section>
+  </div>;
+}
+
 function CalendarSettings() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
@@ -4690,6 +4714,7 @@ type SettingsSection =
   | "access"
   | "activities"
   | "calendar"
+  | "registration"
   | "outputs"
   | "automessages"
   | "audit";
@@ -4903,6 +4928,12 @@ function SettingsView({
       icon: <Smartphone size={18} />,
     },
     {
+      id: "registration",
+      label: "Online-Anmeldung",
+      hint: "Hinweis und Mindestrate bei Ratenzahlung",
+      icon: <Globe2 size={18} />,
+    },
+    {
       id: "calendar",
       label: "Kalender & Fahrstunden",
       hint: "Termine verschieben, Beifahrten",
@@ -5001,6 +5032,7 @@ function SettingsView({
         )}
         {section === "import" && <ImportCenter afterSave={afterSave} />}
         {section === "calendar" && <CalendarSettings />}
+        {section === "registration" && <RegistrationSettings />}
         {section === "logbook" && (
           <div className="core-content logbook-settings-view">
             <SettingsSectionHead

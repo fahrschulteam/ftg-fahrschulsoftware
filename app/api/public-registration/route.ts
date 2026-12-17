@@ -1,6 +1,10 @@
 import { POST as recordRegistration } from "../registrations/route";
 import { registrationGroups } from "../../../lib/registration-fields";
 import { sameOriginMutation } from "../../../lib/access-policy";
+import { readInstallmentTerms } from "../../../lib/installment-terms-server";
+
+// Öffentlich: Bedingungen zur Ratenzahlung für den Hinweis im Formular
+export async function GET() { return Response.json({ installmentTerms: await readInstallmentTerms() }, { headers: { "Cache-Control": "no-store" } }); }
 
 const classes = new Set(["B", "B197", "B78", "B196", "BE", "B96", "AM", "A1", "A2", "A", "C1", "C1E", "C", "CE", "D1", "D1E", "D", "DE", "L", "T"]);
 const branches = new Set(["Darme · Hauptstelle", "Bramsche (Lingen)", "Emsbüren", "Dalum", "Lingen-City"]);
@@ -21,10 +25,11 @@ export async function POST(request: Request) {
     const selected = raw.licenseClasses;
     if (!Array.isArray(selected) || !selected.length || selected.length > 10 || selected.some(value => !classes.has(value))) return fail("Bitte gültige Fahrerlaubnisklassen auswählen.");
     if (!branches.has(input.branch)) return fail("Bitte einen FTG-Standort auswählen.");
+    const terms = await readInstallmentTerms();
     const allowed = new Set([
       "street", "houseNo", "postalCode", "city", "preferredContact", "note",
       "bindingConsent", "privacyConsent", "contactConsent", "contractBf17", "schoolChange",
-      ...registrationGroups(raw, selected, String(input.birthDate || "")).flatMap(group => group.fields.map(field => field.key))
+      ...registrationGroups(raw, selected, String(input.birthDate || ""), terms).flatMap(group => group.fields.map(field => field.key))
     ]);
     const data: Record<string, unknown> = {};
     for (const key of allowed) {
@@ -34,6 +39,7 @@ export async function POST(request: Request) {
     }
     data.licenseClasses = [...new Set(selected)];
     data.registrationFormVersion = 2;
+    if (data.installmentTermsAccepted === true) { data.installmentTermsAcceptedAt = new Date().toISOString(); data.installmentTermsMinRateEur = terms.minRateEur; }
     const payload = Object.fromEntries(["firstName", "lastName", "birthDate", "email", "phone", "branch"].map(key => [key, typeof input[key] === "string" ? input[key] : ""]));
     const response = await recordRegistration(new Request(request.url, {
       method: "POST", headers: { "Content-Type": "application/json" },

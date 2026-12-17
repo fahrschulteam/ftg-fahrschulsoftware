@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { appSettings } from "../../../db/schema";
 import { outputIds } from "../../../lib/output-catalog";
+import { readInstallmentTerms, writeInstallmentTerms } from "../../../lib/installment-terms-server";
 
 const LOGBOOK_KEY = "logbook_enabled";
 const DOCUMENT_ORDER_KEY = "document_order";
@@ -17,7 +18,7 @@ export async function GET() {
     try { const parsed = JSON.parse(values.get(DOCUMENT_ORDER_KEY) || "[]"); if (Array.isArray(parsed)) documentOrder = parsed.filter((item): item is string => typeof item === "string" && documentTypes.has(item)); } catch { documentOrder = []; }
     let outputVisibility: Record<string, boolean> = {};
     try { const parsed = JSON.parse(values.get(OUTPUT_VISIBILITY_KEY) || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) Object.entries(parsed).forEach(([key, value]) => { if (outputIds.has(key) && typeof value === "boolean") outputVisibility[key] = value; }); } catch { outputVisibility = {}; }
-    return Response.json({ logbookEnabled: values.get(LOGBOOK_KEY) !== "false", calendarDragEnabled: values.get(CALENDAR_DRAG_KEY) !== "false", documentOrder, outputVisibility });
+    return Response.json({ installmentTerms: await readInstallmentTerms(), logbookEnabled: values.get(LOGBOOK_KEY) !== "false", calendarDragEnabled: values.get(CALENDAR_DRAG_KEY) !== "false", documentOrder, outputVisibility });
   } catch {
     return Response.json({ logbookEnabled: true, calendarDragEnabled: true, documentOrder: [], outputVisibility: {}, unavailable: true });
   }
@@ -30,6 +31,8 @@ export async function PUT(request: Request) {
     const hasDocumentOrder = Array.isArray(payload.documentOrder);
     const hasOutputVisibility = Boolean(payload.outputVisibility && typeof payload.outputVisibility === "object" && !Array.isArray(payload.outputVisibility));
     const hasCalendarDrag = typeof payload.calendarDragEnabled === "boolean";
+    const hasInstallmentTerms = Boolean(payload.installmentTerms && typeof payload.installmentTerms === "object");
+    if (hasInstallmentTerms) { const installmentTerms = await writeInstallmentTerms(payload.installmentTerms); if (!hasLogbook && !hasDocumentOrder && !hasOutputVisibility && !hasCalendarDrag) return Response.json({ ok: true, installmentTerms }); }
     if (!hasLogbook && !hasDocumentOrder && !hasOutputVisibility && !hasCalendarDrag) return Response.json({ error: "Ungültige Einstellung." }, { status: 400 });
     const now = new Date().toISOString();
     const db = getDb();
