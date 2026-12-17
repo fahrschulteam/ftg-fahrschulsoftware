@@ -2705,6 +2705,14 @@ function CalendarSettings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => { fetch("/api/settings", { cache: "no-store" }).then((r) => r.json() as Promise<{ calendarDragEnabled?: boolean }>).then((r) => setEnabled(r.calendarDragEnabled !== false)).catch(() => setError("Einstellungen konnten nicht geladen werden.")); }, []);
+  const [arrearAlerts, setArrearAlerts] = useState<boolean | null>(null);
+  useEffect(() => { fetch("/api/settings", { cache: "no-store" }).then((r) => r.json() as Promise<{ installmentAlertsEnabled?: boolean }>).then((r) => setArrearAlerts(r.installmentAlertsEnabled !== false)).catch(() => undefined); }, []);
+  async function changeArrearAlerts(value: boolean) {
+    setSaving(true); setError("");
+    const response = await fetch("/api/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ installmentAlertsEnabled: value }) });
+    setSaving(false);
+    if (response.ok) setArrearAlerts(value); else setError("Einstellung konnte nicht gespeichert werden.");
+  }
   const [rideAlongs, setRideAlongs] = useState<boolean | null>(null);
   useEffect(() => { fetch("/api/ride-alongs?settings=1", { cache: "no-store" }).then((r) => r.json() as Promise<{ enabled?: boolean }>).then((r) => setRideAlongs(r.enabled !== false)).catch(() => undefined); }, []);
   async function changeRideAlongs(value: boolean) {
@@ -2720,10 +2728,11 @@ function CalendarSettings() {
     if (response.ok) setEnabled(value); else setError("Einstellung konnte nicht gespeichert werden.");
   }
   return <div className="core-content output-settings">
-    <SettingsSectionHead icon={<CalendarDays size={20} />} eyebrow="Kalender" title="Kalender und Fahrstunden" description="Bedienung des Wochenkalenders und Beifahrten in Bildungsmaßnahmen." />
+    <SettingsSectionHead icon={<CalendarDays size={20} />} eyebrow="Kalender" title="Kalender und Fahrstunden" description="Bedienung des Wochenkalenders, Beifahrten in Bildungsmaßnahmen und Hinweise für Fahrlehrer." />
     {error && <p className="record-note" role="alert">{error}</p>}
     <section className="core-card output-settings-group"><header><div><h2>Termine verschieben</h2><p>Gilt für den Wochenkalender in der Verwaltung</p></div></header><div className="output-settings-list"><div><span><strong>Gedrückt halten und ziehen</strong><small>Einen Termin 2 Sekunden gedrückt halten (Maus oder Finger), dann an den neuen Tag bzw. die neue Uhrzeit ziehen und loslassen.</small><small>Vor dem Speichern fragt die Verwaltung nach. Abgesagte und erledigte Termine lassen sich nicht verschieben. Fahrlehrer schalten die Funktion in ihrer App unter Einstellungen → Wochenansicht selbst ein oder aus.</small></span><Switch checked={Boolean(enabled)} disabled={enabled === null || saving} onCheckedChange={(value) => void change(value)} aria-label="Termine verschieben per Drücken und Ziehen" /></div></div></section>
     <section className="core-card output-settings-group"><header><div><h2>Beifahrten in Bildungsmaßnahmen</h2><p>Fahrstunden in Verwaltung und Fahrlehrer-App</p></div></header><div className="output-settings-list"><div><span><strong>Beifahrer bei Fahrstunden eintragen</strong><small>Teilnehmer einer AZAV-Maßnahme können bei Fahrstunden anderer Schüler als Beifahrer eingetragen werden und bestätigen die Mitfahrt mit ihrer Unterschrift.</small><small>Das Soll je Teilnehmer steht in den Stammdaten bei der AZAV-Maßnahme. Zähler und Nachweis zum Drucken stehen in der Schülerakte unter „Praxis“.</small></span><Switch checked={Boolean(rideAlongs)} disabled={rideAlongs === null || saving} onCheckedChange={(value) => void changeRideAlongs(value)} aria-label="Beifahrten in Bildungsmaßnahmen" /></div></div></section>
+    <section className="core-card output-settings-group"><header><div><h2>Ausgebliebene Raten</h2><p>Hinweis in der Fahrlehrer-App</p></div></header><div className="output-settings-list"><div><span><strong>Fahrlehrer auf offene Raten hinweisen</strong><small>Bei Fahrstunden von Ratenzahlern erscheint im Wochenplan „1 Rate offen“ bzw. „2 Raten offen“ und im Termin ein roter Hinweis mit Fälligkeitsdatum. So kann der Fahrlehrer den Schüler ansprechen und die Stundenplanung anpassen.</small><small>Gezählt wird ab dem 5. Tag nach Fälligkeit und nur, wenn der Zahlungsstand im Büro bis dahin geprüft ist. Beträge sehen die Fahrlehrer nicht. Jeder Fahrlehrer kann den Hinweis zusätzlich in seiner App ausschalten.</small></span><Switch checked={Boolean(arrearAlerts)} disabled={arrearAlerts === null || saving} onCheckedChange={(value) => void changeArrearAlerts(value)} aria-label="Hinweis bei ausgebliebenen Raten" /></div></div></section>
   </div>;
 }
 
@@ -4936,7 +4945,7 @@ function SettingsView({
     {
       id: "calendar",
       label: "Kalender & Fahrstunden",
-      hint: "Termine verschieben, Beifahrten",
+      hint: "Termine verschieben, Beifahrten, offene Raten",
       icon: <CalendarDays size={18} />,
     },
     {

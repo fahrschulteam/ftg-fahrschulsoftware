@@ -6,6 +6,7 @@ import {readStudentAccess,sendStudentAccess} from '@/lib/student-app-access';
 import {theoryQr} from '@/lib/theory-qr';
 import { GET as getRideAlongs, POST as postRideAlong, PUT as putRideAlong, DELETE as deleteRideAlong } from "../../ride-alongs/route";
 import { rideAlongAppointment } from "@/lib/ride-alongs";
+import { installmentAlertsEnabled, installmentArrears } from "@/lib/installment-arrears";
 import { notifyArrival } from "@/lib/arrival-sms";
 import { notifyNewDrivingAppointment } from "@/lib/appointment-sms";
 import {diagramShares,writeDiagramShare,diagramDayOverview,writeDiagramContact} from '@/lib/diagram-sharing';
@@ -210,6 +211,13 @@ export async function serveDriverRequest(request: Request, capturedAt?: string, 
       const search = query.split(/\s+/).filter(Boolean).map(part => or(like(students.firstName,`%${part}%`),like(students.lastName,`%${part}%`),like(students.studentNo,`%${part}%`))!);
       const rows = await db.select({id:students.id,firstName:students.firstName,lastName:students.lastName,studentNo:students.studentNo,licenseClass:students.licenseClass}).from(students).where(and(notInArray(students.status,["archiviert"]),...(ids.length?[inArray(students.id,ids)]:search))).orderBy(students.lastName,students.firstName).limit(ids.length?100:30);
       return Response.json({students:rows});
+    }
+    // Hinweis „Raten ausgeblieben“: eigene Schüler und Schüler aus eigenen Terminen, nur Anzahl und Datum (keine Beträge)
+    if (target.pathname === "/api/mobile/installment-arrears") {
+      if (!(await installmentAlertsEnabled())) return Response.json({ enabled: false, arrears: [] }, { headers: { "Cache-Control": "no-store" } });
+      const own = await db.select({ studentId: appointments.studentId }).from(appointments).where(eq(appointments.instructor, name));
+      const ids = [...new Set([...assigned, ...own.map((row) => row.studentId).filter((id): id is string => Boolean(id))])];
+      return Response.json({ enabled: true, arrears: await installmentArrears(ids) }, { headers: { "Cache-Control": "no-store" } });
     }
     if (target.pathname === "/api/students") {
       const search = (target.searchParams.get("query") || "").trim().slice(0, 120);

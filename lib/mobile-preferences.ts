@@ -9,6 +9,7 @@ export const mobileDefaults = {
   logbookEnabled: false, logbookPauseMinutes: 45,
   weeklyInactiveDigest: true,
   calendarDragEnabled: true,
+  installmentAlertsEnabled: true,
 };
 export type MobilePreferences = typeof mobileDefaults;
 export function normalizeMobilePreferences(input: Partial<MobilePreferences>): MobilePreferences {
@@ -21,6 +22,6 @@ export function normalizeMobilePreferences(input: Partial<MobilePreferences>): M
     startPage: ["plan","appointments","students","activities","unterricht"].includes(p.startPage) ? p.startPage : "plan",
     theme: ["light","dark","system"].includes(p.theme) ? p.theme : "system", federalState: p.federalState === "NW" ? "NW" : "NI",
     vehicle: String(p.vehicle || "").slice(0,120), branch: String(p.branch || "").slice(0,120),
-    ...Object.fromEntries(["rememberLastStudent","showHolidays","warnHolidays","warnAvailability","showPrice","showBalance","smsArrivalEnabled","smsAppointmentsEnabled","diagramEnabled","logbookEnabled","weeklyInactiveDigest","calendarDragEnabled"].map(key => [key, typeof p[key as keyof MobilePreferences] === "boolean" ? p[key as keyof MobilePreferences] : mobileDefaults[key as keyof MobilePreferences]])),
+    ...Object.fromEntries(["rememberLastStudent","showHolidays","warnHolidays","warnAvailability","showPrice","showBalance","smsArrivalEnabled","smsAppointmentsEnabled","diagramEnabled","logbookEnabled","weeklyInactiveDigest","calendarDragEnabled","installmentAlertsEnabled"].map(key => [key, typeof p[key as keyof MobilePreferences] === "boolean" ? p[key as keyof MobilePreferences] : mobileDefaults[key as keyof MobilePreferences]])),
   };
 }
