@@ -236,7 +236,7 @@ body .student-record-page .student-record-nav {top:2.4rem}
 .invoice-pdf-actions{display:flex;flex-wrap:wrap;gap:8px}
 .invoice-pdf-actions :is(a,button){display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;font-size:14px;text-decoration:none}
 .invoice-pdf-frame iframe{width:100%;height:min(78vh,1000px);border:1px solid #cfd4d9;border-radius:8px;background:#fff}
-.invoice-pdf-loading{padding:40px;text-align:center;color:#68717b}
+.invoice-pdf-loading{padding:40px;text-align:center;color:var(--ds-muted)}
 .invoice-totals-compact{margin-top:0}
 /* Theoriethemen: Thema bekommt immer genug Platz, Datumsangaben brechen sauber um */
 body .student-tab-content .theory-topic-list .info-row,body .theory-topic-list .info-row{display:grid!important;grid-template-columns:minmax(14rem,1fr) minmax(0,45%);align-items:baseline;gap:.4rem 1rem}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { appIcons } from "@/lib/app-icons";
 import ButtonIcons from "@/components/button-icons";
 import "./globals.css";
+import "./design-system.css";
 import "./din-5008.css";
 import "./dunning-detail.css";
 import "./student-directory.css";

@@ -11,8 +11,8 @@
 .student-directory-controls .student-filter-panel{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
 .student-directory-controls .student-filter-bar{padding:14px 20px;gap:12px;min-height:64px}
 .student-directory-controls .student-filter-bar>strong{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.student-directory-controls .student-filter-bar>strong>span{font-size:13px;font-weight:500;color:#748090;margin-left:3px}
-.student-directory-controls .student-filter-bar>label{font-size:12px;color:#748090;gap:8px}
+.student-directory-controls .student-filter-bar>strong>span{font-size:13px;font-weight:500;color:var(--ds-muted);margin-left:3px}
+.student-directory-controls .student-filter-bar>label{font-size:12px;color:var(--ds-muted);gap:8px}
 .student-directory-controls .student-filter-bar>label>button{min-width:74px;width:88px;min-height:36px}
 .student-directory-controls .student-filter-toggle,.student-directory-controls .student-filter-reset{font-size:12px}
 .student-directory-controls .student-filter-reset{padding:8px;border-radius:7px;min-height:36px}
@@ -34,7 +34,7 @@
 .student-directory-view .student-quick-actions :is(a,button){width:36px;height:36px;border:1px solid #e6eaf0;background:#fff;border-radius:10px;color:#697687}
 .student-directory-view .student-quick-actions .student-more-trigger{background:#f4f5f8;border-color:transparent}
 .student-action-menu{min-width:230px;border-radius:12px;padding:6px;background:#fff;border:1px solid #e0e5ec;box-shadow:0 12px 32px #202b4026}
-.student-action-menu [data-slot=dropdown-menu-label]{font-size:11px;color:#748090;padding:10px}
+.student-action-menu [data-slot=dropdown-menu-label]{font-size:11px;color:var(--ds-muted);padding:10px}
 .student-action-menu [data-slot=dropdown-menu-item]{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13px;line-height:1.4;border-radius:7px;cursor:pointer;text-decoration:none}
 .student-action-menu [data-slot=dropdown-menu-item]:focus{background:#f7f8fb}
 .student-action-menu [data-variant=destructive]{color:#bc1b2d}
