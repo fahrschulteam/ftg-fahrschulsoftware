@@ -11249,3 +11249,19 @@ button.data-row:hover {
 .time-event-alert{display:inline-block;align-self:flex-start;margin:1px 0;padding:1px 7px;border-radius:999px;background:#c51d2a;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.01em}
 .installment-arrear-note{display:grid;gap:4px;margin:10px 0;padding:12px 14px;border:1px solid #f3c7cc;border-left:4px solid #c51d2a;border-radius:10px;background:#fdf1f2;color:#5c0d14;font-size:14px}
 .installment-arrear-note strong{color:#a3141f;font-size:15px}
+/* Einstellungen: Funktionskarten mit Schalter (volle Breite, 3 Spalten) */
+.feature-switch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:stretch}
+.feature-switch-card{display:flex;flex-direction:column;gap:.75rem;padding:1.15rem 1.25rem 1rem;border-top:4px solid #d5d9de;transition:border-color .2s}
+.feature-switch-card.is-on{border-top-color:#c51d2a}
+.feature-switch-card header{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:start}
+.feature-switch-card h2{margin:0;font-size:1.05rem;line-height:1.25}
+.feature-switch-card header p{margin:.2rem 0 0;color:#66717e;font-size:.8rem}
+.feature-switch-icon{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.7rem;background:#fdecee;color:#c51d2a}
+.feature-switch-card:not(.is-on) .feature-switch-icon{background:#eef0f2;color:#66717e}
+.feature-switch-text{margin:0;color:#2f353c;font-size:.9rem;line-height:1.45}
+.feature-switch-card ul{margin:0;padding:0;list-style:none;display:grid;gap:.35rem}
+.feature-switch-card li{position:relative;padding-left:1.1rem;color:#4a5059;font-size:.82rem;line-height:1.35}
+.feature-switch-card li::before{content:"";position:absolute;left:.2rem;top:.45em;width:.42rem;height:.42rem;border-radius:50%;background:#c51d2a}
+.feature-switch-card:not(.is-on) li::before{background:#9aa1a9}
+.feature-switch-card footer{margin-top:auto;padding-top:.7rem;border-top:1px solid #edf0f2;font-size:.78rem;font-weight:700;color:#66717e;text-transform:uppercase;letter-spacing:.05em}
+.feature-switch-card.is-on footer{color:#1f6b40}
