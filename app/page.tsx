@@ -362,6 +362,8 @@ type Appointment = {
 };
 type StaffMember = {
   logbookEnabled?: boolean;
+  /** Stammdaten kommen aus der Fahrschulverwaltung (Mitarbeiter-Abgleich) und sind hier schreibgeschützt. */
+  synced?: boolean;
   id: string;
   employeeNo: string;
   firstName: string;
@@ -10779,13 +10781,14 @@ function ActivitySheet({
 // Monatsmodell der Fahrlehrer: z. B. 195 Stunden à 45 Min. auf 25 Arbeitstage im Monat verteilt.
 const MONTH_WORKDAYS = 25;
 /** Zahlenfeld, das während der Eingabe den Text behält (z. B. „6,“) und erst gültige Zahlen weitergibt. */
-function LinkedNumberInput({ value, max, decimals, onValue }: { value: number; max: number; decimals?: boolean; onValue: (v: number) => void }) {
+function LinkedNumberInput({ value, max, decimals, onValue, disabled }: { value: number; max: number; decimals?: boolean; onValue: (v: number) => void; disabled?: boolean }) {
   const shown = decimals ? String(value).replace(".", ",") : String(value);
   const [text, setText] = useState(shown);
   const [editing, setEditing] = useState(false);
   return (
     <input
       className="form-control"
+      disabled={disabled}
       inputMode={decimals ? "decimal" : "numeric"}
       value={editing ? text : shown}
       onFocus={() => { setText(shown); setEditing(true); }}
@@ -10820,6 +10823,7 @@ function StaffSheet({
   }, [draft]);
   const set = (key: keyof StaffDraft, value: string) =>
     setForm({ ...form, [key]: value });
+  const locked = Boolean(form.synced);
   async function save() {
     setSaving(true);
     setError("");
@@ -10858,14 +10862,22 @@ function StaffSheet({
           </SheetDescription>
         </SheetHeader>
         <div className="simple-form">
+          {locked && (
+            <p className="staff-synced-note">
+              Name, Rolle, Kontakt, Standort, Klassen, Monatsstunden und Austritt werden in der{" "}
+              <strong>Fahrschulverwaltung</strong> gepflegt und automatisch übernommen. Bitte dort ändern.
+            </p>
+          )}
           <div className="form-grid">
             <Field
               label="Vorname *"
+              disabled={locked}
               value={form.firstName}
               set={(value) => set("firstName", value)}
             />
             <Field
               label="Nachname *"
+              disabled={locked}
               value={form.lastName}
               set={(value) => set("lastName", value)}
             />
@@ -10876,6 +10888,7 @@ function StaffSheet({
             />
             <SelectField
               label="Rolle"
+              disabled={locked}
               value={form.role}
               options={[
                 "Fahrlehrer",
@@ -10892,23 +10905,27 @@ function StaffSheet({
             />
             <Field
               label="Telefon"
+              disabled={locked}
               value={form.phone}
               set={(value) => set("phone", value)}
             />
             <Field
               label="E-Mail"
+              disabled={locked}
               type="email"
               value={form.email}
               set={(value) => set("email", value)}
             />
             <Field
               label="Standorte (kommagetrennt)"
+              disabled={locked}
               wide
               value={form.branches}
               set={(value) => set("branches", value)}
             />
             <Field
               label="Fahrerlaubnisklassen (kommagetrennt)"
+              disabled={locked}
               wide
               value={form.licenseClasses}
               set={(value) => set("licenseClasses", value)}
@@ -10924,6 +10941,7 @@ function StaffSheet({
               <LinkedNumberInput
                 value={Math.round((Number(form.dailyTargetMinutes) || 0) * MONTH_WORKDAYS / 45)}
                 max={400}
+                disabled={locked}
                 onValue={(units) => set("dailyTargetMinutes", String(Math.round((units * 45) / MONTH_WORKDAYS)))}
               />
               <small>Verteilt auf {MONTH_WORKDAYS} Arbeitstage im Monat</small>
@@ -10934,6 +10952,7 @@ function StaffSheet({
                 value={Math.round(((Number(form.dailyTargetMinutes) || 0) / 60) * 100) / 100}
                 max={24}
                 decimals
+                disabled={locked}
                 onValue={(hours) => set("dailyTargetMinutes", String(Math.round(hours * 60)))}
               />
               <small>
@@ -10942,6 +10961,7 @@ function StaffSheet({
             </label>
             <SelectField
               label="Status"
+              disabled={locked}
               value={form.status}
               options={["aktiv", "abwesend", "inaktiv"]}
               set={(value) => set("status", value)}
@@ -11342,18 +11362,21 @@ function Field({
   set,
   type = "text",
   wide,
+  disabled,
 }: {
   label: string;
   value: string;
   set: (v: string) => void;
   type?: string;
   wide?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <label className={`field-label ${wide ? "field-wide" : ""}`}>
       {label}
       <input
         className="form-control"
+        disabled={disabled}
         type={type}
         step={type === "time" ? 900 : undefined}
         value={value}
@@ -11367,17 +11390,20 @@ function SelectField({
   value,
   options,
   set,
+  disabled,
 }: {
   label: string;
   value: string;
   options: string[];
   set: (v: string) => void;
+  disabled?: boolean;
 }) {
   return (
     <label className="field-label">
       {label}
       <SearchableSelect
         className="form-control"
+        disabled={disabled}
         value={value}
         onChange={(e) => set(e.target.value)}
       >

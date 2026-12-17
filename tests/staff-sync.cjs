@@ -32,6 +32,14 @@ ins('appointments', { id: 'a1', instructor: 'Robin Christian Enterlein' });
   // zweiter Lauf ohne Änderungen: nichts
   r = await lib.syncStaff([{ id: 'v-robin', vorname: 'Robin', nachname: 'Enterlein', rolle: 'Fahrlehrer', status: 'aktiv' }], DB);
   assert.equal(r.updated.length + r.created.length, 0);
+  // Klassen, Monatsstunden, Standort, Austritt
+  r = await lib.syncStaff([{ id: 'v-robin', vorname: 'Robin', nachname: 'Enterlein', rolle: 'Fahrlehrer', status: 'aktiv', ausbildungsklassen: ['B', 'B 196', 'CE'], monatsstunden: 195, standort: 'Darme' }, { id: 'v-laura', vorname: 'Laura', nachname: 'Hopmann', rolle: 'Bürokraft', status: 'archiviert' }], DB);
+  const rb = sqlite.prepare("SELECT * FROM staff_members WHERE last_name='Enterlein'").get();
+  assert.equal(rb.license_classes, '["B","B196","CE"]'); assert.equal(rb.daily_target_minutes, 351); assert.equal(rb.branches, '["Darme · Hauptstelle"]');
+  assert.equal(sqlite.prepare("SELECT status FROM staff_members WHERE last_name='Hopmann'").get().status, 'inaktiv');
+  // leere Werte überschreiben nichts
+  await lib.syncStaff([{ id: 'v-robin', vorname: 'Robin', nachname: 'Enterlein', rolle: 'Fahrlehrer', status: 'aktiv', ausbildungsklassen: [], monatsstunden: null }], DB);
+  assert.equal(sqlite.prepare("SELECT license_classes FROM staff_members WHERE last_name='Enterlein'").get().license_classes, '["B","B196","CE"]');
   await lib.setStaffSyncEnabled(false, DB); r = await lib.syncStaff([{ id: 'v-neu', vorname: 'A', nachname: 'B', rolle: 'Fahrlehrer', status: 'aktiv' }], DB); assert.equal(r.created.length, 0);
   console.log('staff-sync ok');
 })().catch((e) => { console.error(e); process.exit(1); });

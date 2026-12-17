@@ -11438,3 +11438,4 @@ body[data-ftg-density=compact] .activity-summary-tile > span.activity-tile-meta{
 [role=dialog] [tabindex="-1"]:focus{outline:none}
 [role=dialog] [data-slot=sheet-title]{padding-right:40px}
 .ftg-search-select .ftg-search-input[readonly]{-webkit-user-select:none;user-select:none;caret-color:transparent}
+.staff-synced-note{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#eef4fb;border:1px solid #cddcee;color:#28415d;font-size:13px;line-height:1.5}
