@@ -2897,62 +2897,72 @@ function ScheduleView({
     <div className="core-content">
       {attendanceId&&<LessonParticipants appointmentId={attendanceId} students={students} onClose={()=>setAttendanceId(null)} onSaved={async()=>{setAttendanceId(null);await reload();setMessage("Unterricht und Teilnahmen wurden gespeichert.")}}/>}
       <div className="calendar-mode-bar">
-        <div className="calendar-mode-switch">
+        <div className="calendar-mode-switch" role="tablist" aria-label="Ansicht">
           <button
+            role="tab"
+            aria-selected={calendarMode === "week"}
             className={calendarMode === "week" ? "active" : ""}
             onClick={() => setCalendarMode("week")}
           >
             <CalendarDays size={16} /> Wochenkalender
           </button>
           <button
+            role="tab"
+            aria-selected={calendarMode === "vehicles"}
             className={calendarMode === "vehicles" ? "active" : ""}
             onClick={() => setCalendarMode("vehicles")}
           >
             <Car size={16} /> Fahrzeugbelegung
           </button>
           <button
+            role="tab"
+            aria-selected={calendarMode === "staff"}
             className={calendarMode === "staff" ? "active" : ""}
             onClick={() => setCalendarMode("staff")}
           >
             <UsersRound size={16} /> Mitarbeiterplanung
           </button>
         </div>
-        <span>Feiertage in Niedersachsen werden dezent markiert.</span>
+        <button className="primary-button calendar-new-button" onClick={()=>onNew()}>
+          <Plus size={17} /> Neuer Termin
+        </button>
       </div>
       <div className="schedule-toolbar">
         <div className="week-navigation">
-          <button
-            className="icon-button"
-            onClick={() => setWeekStart(addDays(weekStart, -7))}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <div>
-            <strong>
-              {days[0].toLocaleDateString("de-DE", {
-                day: "2-digit",
-                month: "short",
-              })}{" "}
-              –{" "}
-              {days[6].toLocaleDateString("de-DE", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              })}
-            </strong>
-            <button onClick={() => setWeekStart(startOfWeek(new Date()))}>
-              Diese Woche
+          <div className="week-stepper">
+            <button
+              className="week-step"
+              aria-label="Vorherige Woche"
+              onClick={() => setWeekStart(addDays(weekStart, -7))}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <div className="week-label">
+              <strong>
+                {days[0].toLocaleDateString("de-DE", { day: "2-digit", month: "short" })} –{" "}
+                {days[6].toLocaleDateString("de-DE", { day: "2-digit", month: "short", year: "numeric" })}
+              </strong>
+              <small>KW {calendarWeek(days[0])}</small>
+            </div>
+            <button
+              className="week-step"
+              aria-label="Nächste Woche"
+              onClick={() => setWeekStart(addDays(weekStart, 7))}
+            >
+              <ChevronRight size={18} />
             </button>
           </div>
-          <button
-            className="icon-button"
-            onClick={() => setWeekStart(addDays(weekStart, 7))}
-          >
-            <ChevronRight size={18} />
-          </button>
+          {weekStart.toDateString() === startOfWeek(new Date()).toDateString() ? (
+            <span className="week-current">Aktuelle Woche</span>
+          ) : (
+            <button className="week-today" onClick={() => setWeekStart(startOfWeek(new Date()))}>
+              Zur aktuellen Woche
+            </button>
+          )}
         </div>
         <div className="schedule-filters">
           <SearchableSelect
+            aria-label="Standort"
             value={branch}
             onChange={(event) => setBranch(event.target.value)}
           >
@@ -2961,6 +2971,7 @@ function ScheduleView({
             ))}
           </SearchableSelect>
           <SearchableSelect
+            aria-label="Fahrlehrer"
             value={instructor}
             onChange={(event) => setInstructor(event.target.value)}
           >
@@ -2968,9 +2979,6 @@ function ScheduleView({
               <option key={item}>{item}</option>
             ))}
           </SearchableSelect>
-          <button className="primary-button" onClick={()=>onNew()}>
-            <Plus size={17} /> Neuer Termin
-          </button>
         </div>
       </div>
       {calendarMode === "staff" ? (
@@ -10803,6 +10811,14 @@ function LinkedNumberInput({ value, max, decimals, onValue, disabled }: { value:
   );
 }
 
+/** ISO-Kalenderwoche (KW) eines Datums. */
+function calendarWeek(date: Date) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const day = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - day + 3);
+  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((d.getTime() - firstThursday.getTime()) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+}
 function StaffSheet({
   draft,
   close,

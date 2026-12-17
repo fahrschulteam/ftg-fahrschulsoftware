@@ -11439,3 +11439,29 @@ body[data-ftg-density=compact] .activity-summary-tile > span.activity-tile-meta{
 [role=dialog] [data-slot=sheet-title]{padding-right:40px}
 .ftg-search-select .ftg-search-input[readonly]{-webkit-user-select:none;user-select:none;caret-color:transparent}
 .staff-synced-note{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#eef4fb;border:1px solid #cddcee;color:#28415d;font-size:13px;line-height:1.5}
+
+/* Kalender-Kopfzeile (Büro): eine Linie, einheitlich 40 px hoch, ausreichender Kontrast */
+.core-content .calendar-mode-bar{align-items:center;gap:12px;flex-wrap:wrap}
+.core-content .calendar-mode-switch{padding:3px;border-radius:12px;border-color:#d5dbe2}
+.core-content .calendar-mode-switch button{min-height:32px;height:32px;padding:0 14px;font-size:13.5px;color:#4b5563;border-radius:9px}
+.core-content .calendar-mode-switch button:hover:not(.active){background:#f1f3f6;color:#1f2933}
+.core-content .calendar-mode-switch button.active{background:#262b33;color:#fff;box-shadow:none}
+.core-content .calendar-mode-bar .calendar-new-button{height:40px;min-height:40px;padding:0 18px;border-radius:10px;font-size:14px;box-shadow:none;margin-left:auto}
+.core-content .schedule-toolbar{gap:12px;flex-wrap:wrap;align-items:center}
+.core-content .week-navigation{display:flex;align-items:center;gap:12px}
+.core-content .week-stepper{display:inline-flex;align-items:stretch;height:40px;border:1px solid #d5dbe2;border-radius:10px;background:#fff;overflow:hidden}
+.core-content .week-stepper .week-step{display:grid;place-items:center;width:40px;border:0;background:#fff;color:#374151;cursor:pointer}
+.core-content .week-stepper .week-step:hover{background:#f1f3f6}
+.core-content .week-stepper .week-label{display:flex;align-items:baseline;gap:8px;padding:0 14px;border-left:1px solid #e5e9ee;border-right:1px solid #e5e9ee;min-width:0;align-self:center;white-space:nowrap}
+.core-content .week-stepper .week-label strong{font-size:14px;color:#1f2933}
+.core-content .week-stepper .week-label small{font-size:12.5px;font-weight:700;color:#4b5563}
+.core-content .week-current{font-size:13px;font-weight:700;color:#4b5563}
+.core-content .week-today{height:40px;padding:0 14px;border:1px solid #b71926;border-radius:10px;background:#fff;color:#a3141f;font-size:13.5px;font-weight:700;cursor:pointer}
+.core-content .week-today:hover{background:#fff5f6}
+.schedule-toolbar .schedule-filters{display:grid;grid-template-columns:repeat(2,minmax(0,240px));gap:10px;width:auto;margin-left:auto}
+.schedule-toolbar .schedule-filters .ftg-search-select{width:100%;min-width:0}
+.schedule-toolbar .schedule-filters .ftg-search-input{height:40px;min-height:40px;border-radius:10px;font-size:14px}
+@media(max-width:850px){.schedule-toolbar .schedule-filters{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-left:0}}
+@media(max-width:620px){.schedule-toolbar .schedule-filters{grid-template-columns:1fr}.core-content .calendar-mode-bar .calendar-new-button{width:100%}}
+@media(max-width:1100px){.core-content .schedule-toolbar{flex-direction:row;align-items:center}.core-content .week-navigation{justify-content:flex-start;width:auto}}
+@media(max-width:850px){.core-content .calendar-mode-bar{flex-direction:row}.core-content .week-navigation{width:100%}.core-content .calendar-mode-switch{width:100%}.core-content .calendar-mode-bar .calendar-new-button{width:100%}}
