@@ -107,8 +107,7 @@ import {
   Undo2,
   Ban,
   FileX,
-  ShieldCheck,
-} from "lucide-react";
+  ShieldCheck, FileWarning } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -2722,6 +2721,14 @@ function CalendarSettings() {
     setSaving(false);
     if (response.ok) setArrearAlerts(value); else setError("Einstellung konnte nicht gespeichert werden.");
   }
+  const [contractWarn, setContractWarn] = useState<boolean | null>(null);
+  useEffect(() => { fetch("/api/settings", { cache: "no-store" }).then((r) => r.json() as Promise<{ contractWarningEnabled?: boolean }>).then((r) => setContractWarn(r.contractWarningEnabled !== false)).catch(() => undefined); }, []);
+  async function changeContractWarn(value: boolean) {
+    setSaving(true); setError("");
+    const response = await fetch("/api/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ contractWarningEnabled: value }) });
+    setSaving(false);
+    if (response.ok) setContractWarn(value); else setError("Einstellung konnte nicht gespeichert werden.");
+  }
   const [rideAlongs, setRideAlongs] = useState<boolean | null>(null);
   useEffect(() => { fetch("/api/ride-alongs?settings=1", { cache: "no-store" }).then((r) => r.json() as Promise<{ enabled?: boolean }>).then((r) => setRideAlongs(r.enabled !== false)).catch(() => undefined); }, []);
   async function changeRideAlongs(value: boolean) {
@@ -2740,6 +2747,7 @@ function CalendarSettings() {
     { key: "drag", icon: <CalendarDays size={20} />, title: "Termine verschieben", where: "Wochenkalender · Verwaltung und Fahrlehrer-App", on: enabled, set: (v) => void change(v), text: "Termin 2 Sekunden gedrückt halten, an den neuen Tag bzw. die neue Uhrzeit ziehen und loslassen.", points: ["Vor dem Speichern wird nachgefragt", "Abgesagte und erledigte Termine bleiben fest", "Fahrlehrer: App → Einstellungen → Wochenansicht"] },
     { key: "ride", icon: <UsersRound size={20} />, title: "Beifahrten in Bildungsmaßnahmen", where: "Fahrstunden · Verwaltung und Fahrlehrer-App", on: rideAlongs, set: (v) => void changeRideAlongs(v), text: "Teilnehmer einer AZAV-Maßnahme als Beifahrer bei Fahrstunden eintragen; die Mitfahrt wird unterschrieben.", points: ["Soll je Teilnehmer: Stammdaten → AZAV-Maßnahme", "Zähler und Nachweis: Schülerakte → Praxis", "Nur Teilnehmer mit Maßnahme auswählbar"] },
     { key: "rates", icon: <CircleAlert size={20} />, title: "Ausgebliebene Raten", where: "Hinweis in der Fahrlehrer-App", on: arrearAlerts, set: (v) => void changeArrearAlerts(v), text: "Fahrstunden von Ratenzahlern mit offener Rate werden im Wochenplan markiert, im Termin steht ein roter Hinweis.", points: ["Ab dem 5. Tag nach Fälligkeit", "Nur bei geprüftem Zahlungsstand im Büro", "Ohne Beträge · je Fahrlehrer abschaltbar"] },
+    { key: "contract", icon: <FileWarning size={20} />, title: "Ausbildungsvertrag fehlt", where: "Hinweis beim Planen in der Fahrlehrer-App", on: contractWarn, set: (v) => void changeContractWarn(v), text: "Plant ein Fahrlehrer eine Fahrstunde für einen Schüler ohne gültiges Vertragsdatum, erscheint ein gelber Hinweis und vor dem Speichern eine Rückfrage.", points: ["Nur Warnung – die Fahrstunde kann trotzdem gespeichert werden", "Unterschreiben geht nur, wenn der Vertrag spätestens am Tag der Fahrstunde unterschrieben war", "In der Verwaltung bleibt der Hinweis immer sichtbar"] },
   ];
   return <div className="core-content output-settings">
     <SettingsSectionHead icon={<CalendarDays size={20} />} eyebrow="Kalender" title="Kalender und Fahrstunden" description="Bedienung des Wochenkalenders, Beifahrten in Bildungsmaßnahmen und Hinweise für Fahrlehrer." />
