@@ -8,8 +8,9 @@ export function normalizeInstallmentTerms(input: unknown): InstallmentTerms {
   return { enabled: value.enabled !== false, minRateEur: Number.isFinite(min) && min >= 0 ? Math.min(5000, Math.round(min)) : defaultInstallmentTerms.minRateEur };
 }
 export const installmentTermsText = (t: InstallmentTerms) => [
+  "Die Raten werden im Voraus gezahlt. Ausbildungsleistungen erbringen wir im Rahmen der bereits gezahlten Beträge.",
   ...(t.minRateEur > 0 ? [`Die monatliche Rate beträgt mindestens ${t.minRateEur.toLocaleString("de-DE")} €.`] : []),
-  "Bleibt eine Rate aus, ruht die Ausbildung, bis der Rückstand ausgeglichen ist.",
+  "Bleiben Raten aus, kann die Ausbildung ruhen, bis der Rückstand ausgeglichen ist.",
   "Die Ratenzahlung ist zinslos – es fallen keine Zinsen oder Ratengebühren an.",
 ];
 export const parseEuro = (value: unknown) => { const n = Number(String(value ?? "").replace(/\s|€/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
