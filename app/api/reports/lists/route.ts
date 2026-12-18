@@ -5,7 +5,8 @@ import {loadLegacyPayers,loadLegacyTrainingTotals,withLegacyPayers} from '@/lib/
 import {loadLegacyPractice} from '@/lib/legacy-events-load';
 import {like} from 'drizzle-orm';
 import {studentList,listTitles} from '@/lib/student-lists';
-import {debtReport,dateValid} from '@/lib/office-reports';
+import {currentBillingServices} from '@/lib/legacy-transition';
+import {debtReport,dateValid,jsonData} from '@/lib/office-reports';
 export async function GET(request:Request){try{
  const p=new URL(request.url).searchParams,kind=p.get('kind')||'birthdays',branch=p.get('branch')||'',licenseClass=p.get('licenseClass')||'',scope=p.get('scope')||'active',from=p.get('from')||'',to=p.get('to')||'';
  if(![...Object.keys(listTitles),'balances','minimum','services'].includes(kind)||!['active','archived','all'].includes(scope)||branch.length>150||licenseClass.length>30)return Response.json({error:'Ungültige Berichtsauswahl.'},{status:400});
@@ -14,7 +15,7 @@ export async function GET(request:Request){try{
  const db=getDb();let report;let serviceDetails:Array<{studentId:string;description:string;quantity:number;grossCents:number;status:string}>=[];
  if(['balances','minimum','services'].includes(kind)){
   const [ss,ii,pp,cc,bb,se]=await db.batch([db.select().from(students),db.select().from(invoices),db.select().from(paymentAllocations),db.select().from(cashEntries),db.select().from(bankEntries),db.select().from(serviceEntries)]);
-  if(kind==='services'){const grouped=new Map<string,typeof serviceDetails[number]>();for(const entry of se){if(entry.status==='storniert')continue;const key=[entry.studentId,entry.description,entry.status].join('\u0000');const row=grouped.get(key)||{studentId:entry.studentId,description:entry.description,quantity:0,grossCents:0,status:entry.status};row.quantity+=entry.quantity;row.grossCents+=Math.round(entry.quantity*entry.unitPriceCents*(1+entry.taxRate/100));grouped.set(key,row);}serviceDetails=[...grouped.values()];}
+  if(kind==='services'){const owners=new Map(ss.map(s=>[s.id,jsonData(s.data)]));const grouped=new Map<string,typeof serviceDetails[number]>();for(const entry of se){if(entry.status==='storniert'||entry.status==='offen'&&!currentBillingServices(owners.get(entry.studentId)||{},[entry]).length)continue;const key=[entry.studentId,entry.description,entry.status].join('\u0000');const row=grouped.get(key)||{studentId:entry.studentId,description:entry.description,quantity:0,grossCents:0,status:entry.status};row.quantity+=entry.quantity;row.grossCents+=Math.round(entry.quantity*entry.unitPriceCents*(1+entry.taxRate/100));grouped.set(key,row);}serviceDetails=[...grouped.values()];}
   report=debtReport(ss,ii,pp,cc,bb,se,{branch,minimumCents:kind==='minimum'?minimumCents:0,includeCredits:p.get('includeCredits')!=='false',includeUnbilled:true,includeZero:kind!=='minimum'});
  }else{
   const [ss,es]=await db.batch([db.select().from(students),db.select().from(studentEvents)]);

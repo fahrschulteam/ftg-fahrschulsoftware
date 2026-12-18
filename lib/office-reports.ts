@@ -1,3 +1,4 @@
+import {transitionOf,currentBillingServices} from './legacy-transition';
 export type ReportStudent = {id:string;studentNo:string;firstName:string;lastName:string;branch:string;licenseClass:string;status:string;createdAt:string;data:string};
 export type ReportRegistration = Omit<ReportStudent,'studentNo'> & {referenceNo:string};
 export type EnrollmentRow = {id:string;number:string;name:string;date:string;branch:string;classes:string[];status:string;source:string;enrolled:boolean};
@@ -7,8 +8,8 @@ export type DebtInvoice = {id:string;studentId:string;grossAmountCents:number;st
 export type Allocation = {invoiceId:string;bankEntryId:string;amountCents:number};
 export type DebtCash = {id:string;kind:string;amountCents:number;note:string};
 export type DebtBank = {id:string;invoiceId:string|null;amountCents:number};
-export type DebtService = {studentId:string;status:string;invoiceId:string|null;quantity:number;unitPriceCents:number;taxRate:number};
-export type DebtRow = {id:string;number:string;name:string;branch:string;classes:string[];status:string;invoicedCents:number;paymentsCents:number;unbilledCents:number;balanceCents:number;manualPaidCents:number};
+export type DebtService = {serviceDate?:string;studentId:string;status:string;invoiceId:string|null;quantity:number;unitPriceCents:number;taxRate:number};
+export type DebtRow = {id:string;number:string;name:string;branch:string;classes:string[];status:string;invoicedCents:number;paymentsCents:number;unbilledCents:number;legacyCents:number;balanceCents:number;manualPaidCents:number};
 export function jsonData(value:string):Record<string,unknown>{try{const d=JSON.parse(value);return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch{return {}}}
 export function classesFor(row:{data:string;licenseClass:string}){const d=jsonData(row.data);const values=Array.isArray(d.licenseClasses)&&d.licenseClasses.length?d.licenseClasses:[row.licenseClass];return [...new Set(values.flatMap(v=>typeof v==='string'?v.split(/[,/+]/).map(x=>x.trim()).filter(Boolean):[]))].sort((a,b)=>a.localeCompare(b,'de'))}
 export function dateValid(value:string){return /^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value}
@@ -39,10 +40,10 @@ export function enrollmentReport(students:ReportStudent[],registrations:ReportRe
   return{kind:'enrollments' as const,filters,branches,classes,total:selected.length,classAssignments:selected.reduce((n,r)=>n+(filters.licenseClass?1:Math.max(1,r.classes.length)),0),groups:[...groups].sort(([a],[b])=>a.localeCompare(b,'de')).map(([title,rows])=>({title,rows,count:rows.length}))};
 }
 export function debtReport(students:ReportStudent[],invoices:DebtInvoice[],allocations:Allocation[],cash:DebtCash[],bank:DebtBank[],services:DebtService[],filters:DebtFilters){
-  const rows=new Map<string,DebtRow>(students.map(s=>[s.id,{id:s.id,number:s.studentNo,name:`${s.lastName}, ${s.firstName}`,branch:branchName(s.branch),classes:classesFor(s),status:s.status,invoicedCents:0,paymentsCents:0,unbilledCents:0,balanceCents:0,manualPaidCents:0}]));
-  // Altsalden aus Fahrschuloffice werden getrennt geführt und hier nur als Hinweis ausgewiesen.
-  let legacyCount=0,legacyReceivableCents=0,legacyCreditCents=0;
-  for(const s of students){if(filters.branch&&branchName(s.branch)!==filters.branch)continue;const t=jsonData(s.data).legacyTransition as {balanceCents?:number|null;closed?:boolean}|undefined;if(!t||t.closed||typeof t.balanceCents!=='number'||!t.balanceCents)continue;legacyCount++;if(t.balanceCents>0)legacyReceivableCents+=t.balanceCents;else legacyCreditCents-=t.balanceCents}
+  const rows=new Map<string,DebtRow>(students.map(s=>[s.id,{id:s.id,number:s.studentNo,name:`${s.lastName}, ${s.firstName}`,branch:branchName(s.branch),classes:classesFor(s),status:s.status,invoicedCents:0,paymentsCents:0,unbilledCents:0,legacyCents:0,balanceCents:0,manualPaidCents:0}]));
+  // Altsalden aus Fahrschuloffice (fester Stand der Saldenliste) zählen mit, solange sie nicht als abgegolten bestätigt sind.
+  const dataOf=new Map(students.map(s=>[s.id,jsonData(s.data)])),legacyDates=new Set<string>();
+  for(const row of rows.values()){const t=transitionOf(dataOf.get(row.id)||{});if(!t||t.closed||typeof t.balanceCents!=='number'||!t.balanceCents)continue;row.legacyCents=t.balanceCents;if(t.balanceAsOf)legacyDates.add(t.balanceAsOf)}
   const bills=new Map(invoices.map(i=>[i.id,i]));
   const allocationCount=new Map<string,number>(),usedBySource=new Map<string,number>();
   let unassignedBankCents=0,unassignedBankCount=0,orphanInvoices=0,unpricedServices=0;
@@ -52,12 +53,12 @@ export function debtReport(students:ReportStudent[],invoices:DebtInvoice[],alloc
   // Allocated payments are already included. Only the residual of each source is added.
   for(const entry of cash){const meta=jsonData(entry.note);const row=rows.get(String(meta.customerId||''));if(!row||!['einnahme','ausgabe'].includes(entry.kind))continue;row.paymentsCents+=(entry.kind==='einnahme'?1:-1)*entry.amountCents-(usedBySource.get(`cash:${entry.id}`)||0)}
   for(const entry of bank){if(entry.amountCents===0)continue;const remainder=entry.amountCents-(usedBySource.get(entry.id)||0);if(remainder===0)continue;const owner=entry.invoiceId?rows.get(bills.get(entry.invoiceId)?.studentId||''):undefined;if(owner){owner.paymentsCents+=remainder;continue}if(remainder>0){unassignedBankCents+=remainder;unassignedBankCount++}}
-  for(const s of services){const row=rows.get(s.studentId);if(!row||s.status!=='offen'||s.invoiceId)continue;row.unbilledCents+=Math.round(s.quantity*s.unitPriceCents*(1+s.taxRate/100));if(s.unitPriceCents===0&&(!filters.branch||row.branch===filters.branch))unpricedServices++}
-  for(const row of rows.values())row.balanceCents=row.invoicedCents-row.paymentsCents+(filters.includeUnbilled?row.unbilledCents:0);
+  for(const s of services){const row=rows.get(s.studentId);if(!row||s.status!=='offen'||s.invoiceId||!currentBillingServices(dataOf.get(s.studentId)||{},[s]).length)continue;row.unbilledCents+=Math.round(s.quantity*s.unitPriceCents*(1+s.taxRate/100));if(s.unitPriceCents===0&&(!filters.branch||row.branch===filters.branch))unpricedServices++}
+  for(const row of rows.values())row.balanceCents=row.legacyCents+row.invoicedCents-row.paymentsCents+(filters.includeUnbilled?row.unbilledCents:0);
   const selected=[...rows.values()].filter(r=>(!filters.branch||r.branch===filters.branch)&&((r.balanceCents>0&&r.balanceCents>=filters.minimumCents)||(filters.includeCredits&&r.balanceCents<0)||(filters.includeZero&&r.balanceCents===0))).sort((a,b)=>a.branch.localeCompare(b.branch,'de')||b.balanceCents-a.balanceCents||compare(a,b));
   const groups=new Map<string,DebtRow[]>();for(const row of selected){if(!groups.has(row.branch))groups.set(row.branch,[]);groups.get(row.branch)!.push(row)};
   const totals=(items:DebtRow[])=>({count:items.length,receivablesCents:items.reduce((n,r)=>n+Math.max(0,r.balanceCents),0),creditCents:items.reduce((n,r)=>n+Math.max(0,-r.balanceCents),0),netCents:items.reduce((n,r)=>n+r.balanceCents,0)});
-  return{kind:'debts' as const,filters,branches:[...new Set([...rows.values()].map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'de')),groups:[...groups].map(([title,rows])=>({title,rows,...totals(rows)})),totals:totals(selected),warnings:{legacyCount,legacyReceivableCents,legacyCreditCents,unassignedBankCents,unassignedBankCount,orphanInvoices,unpricedServices,manualPaidCents:selected.reduce((n,r)=>n+r.manualPaidCents,0)}};
+  return{kind:'debts' as const,filters,branches:[...new Set([...rows.values()].map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'de')),groups:[...groups].map(([title,rows])=>({title,rows,...totals(rows)})),totals:totals(selected),warnings:{legacyCount:selected.filter(r=>r.legacyCents!==0).length,legacyAsOf:[...legacyDates].sort().at(-1)||'',unassignedBankCents,unassignedBankCount,orphanInvoices,unpricedServices,manualPaidCents:selected.reduce((n,r)=>n+r.manualPaidCents,0)}};
 }
 export type EnrollmentReport = ReturnType<typeof enrollmentReport>;
 export type DebtReport = ReturnType<typeof debtReport>;

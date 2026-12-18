@@ -10,7 +10,7 @@ const student=(id,classes,data={},created='2026-10-02T12:00:00Z')=>sql.prepare("
 const training=(sid,c,contract,start,progress={})=>sql.prepare('INSERT INTO legacy_trainings(id,student_id,source_student_id,license_class,contract_date,start_date,training_progress) VALUES(?,?,?,?,?,?,?)').run(sid+c,sid,sid,c,contract,start,JSON.stringify(progress));
 const snapshot=(sid,raw)=>sql.prepare("INSERT INTO legacy_snapshots(id,run_id,kind,source_key,linked_id,payload,created_at) VALUES(?,'r','student',?,?,?,'')").run('x'+sid,sid,sid,JSON.stringify({Name:sid,Vorname:'Vor',...raw}));
 const theory=n=>Array.from({length:n},()=>({Datum:'01.02.2025 18:00',Klasse:'Grundstoff',Thema:'Risikofaktor Mensch',DauerInMinuten:90}));
-student('a',['B','BE','Mofa'],{legacySourceId:'a',legacyTransition:{balanceCents:12300,closed:false}});
+student('a',['B','BE','Mofa'],{legacySourceId:'a',legacyTransition:{balanceCents:12300,closed:false,cutoff:'2026-10-02',balanceAsOf:'2026-10-02'}});
 training('a','Mofa','','2020-03-01');training('a','B','2025-01-10','2025-01-15',{Theoriebesuche:[...theory(3),{Datum:'03.02.2025 18:00',Klasse:'B-Klassen',DauerInMinuten:90}],Fahrstunden:[{Datum:'01.03.2025 08:00',Art:'Übungsstunde',DauerInMinuten:90},{Datum:'02.03.2025 08:00',Art:'Überlandfahrt',DauerInMinuten:45},{Datum:'03.03.2025 08:00',Art:'Übungsstunde',DauerInMinuten:0}]});training('a','BE','2025-01-10','2025-01-15');
 snapshot('a',{Ausbildungen:[{Klasse:'Mofa',Beginn:'01.03.2020'},{Klasse:'B',Beginn:'15.01.2025',Rechnungsempfaenger:{Firma:'Muster GmbH',Adresse:{Strasse:'Weg 1',PLZ:'49809',Ort:'Lingen'},Email:'r@example.test'}}]});
 student('b',['B'],{legacySourceId:'b',legacyTransition:{balanceCents:-500,closed:false}});training('b','B','2024-05-01','2024-05-02');snapshot('b',{Ausbildungen:[{Klasse:'B',Beginn:'02.05.2024',Rechnungsempfaenger:{Name:'b',Vorname:'Vor'}}]});
@@ -21,9 +21,10 @@ const enroll=async(from,to)=>{const r=await office.GET(new Request(`https://test
 let rows=await enroll('2026-01-01','2026-12-31');assert.deepEqual(rows.map(r=>r.id),['neu'],'Übernahmetag ist keine Anmeldung');
 rows=await enroll('2025-01-01','2025-12-31');assert.equal(rows.length,1);assert.equal(rows[0].date,'2025-01-10');assert.deepEqual(rows[0].classes,['B','BE']);
 rows=await enroll('2020-01-01','2020-12-31');assert.deepEqual(rows[0].classes,['Mofa']);
+const service=(id,day,cents)=>sql.prepare("INSERT INTO service_entries(id,student_id,service_date,kind,description,quantity,unit_price_cents,tax_rate,status) VALUES(?,'a',?,'uebungsfahrt','Test',1,?,0,'offen')").run(id,day,cents);service('alt','2026-09-01',9900);service('neu','2026-11-01',4000);
 const list=async kind=>{const r=await lists.GET(new Request('https://test/l?scope=active&kind='+kind));assert.equal(r.status,200);return r.json()};
 const t=(await list('training')).rows.find(r=>r.id==='a');assert.match(t.cells[2],/^3 \//);assert.match(t.cells[3],/^1 \//);assert.equal(t.cells[4],'3 / 1 / 0 / 0');
 const payers=(await list('payers')).rows;assert.deepEqual(payers.map(r=>[r.id,r.cells[2]]),[['a','Muster GmbH'],['c','AA Nordhorn']]);assert.match(payers[0].cells[3],/Weg 1, 49809, Lingen · r@example.test/);
-const debt=await list('balances');assert.equal(debt.warnings.legacyCount,2);assert.equal(debt.warnings.legacyReceivableCents,12300);assert.equal(debt.warnings.legacyCreditCents,500);
+const debt=await list('balances');const debtRow=id=>debt.groups.flatMap(g=>g.rows).find(r=>r.id===id);assert.equal(debt.warnings.legacyCount,2);assert.equal(debt.warnings.legacyAsOf,'2026-10-02');assert.equal(debtRow('a').legacyCents,12300);assert.equal(debtRow('a').unbilledCents,4000,'Leistung vor dem Stichtag steckt schon im Altsaldo');assert.equal(debtRow('a').balanceCents,16300);assert.equal(debtRow('b').balanceCents,-500);assert.equal(debtRow('c').balanceCents,0,'abgegolten zählt nicht');
 console.log('PASS Auswertungen mit Altbestand: Anmeldedatum, Stunden, Kostenträger, Altsalden-Hinweis');
 })().catch(e=>{console.error(e);process.exit(1)});
