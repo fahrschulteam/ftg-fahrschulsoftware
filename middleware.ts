@@ -13,6 +13,11 @@ function trustIncomingIdentity() {
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // Standardsymbol des Browsers: aktuelles App-Symbol statt des alten FTG-Symbols (Portal = Schüler-App, sonst Verwaltung).
+  if (/^\/favicon(?:-v2)?\.ico$|^\/favicon\.svg$|^\/favicon-32-v2\.png$/.test(path)) {
+    const app = request.nextUrl.hostname.startsWith('ftg-portal.') ? 'schueler' : 'verwaltung';
+    return NextResponse.redirect(new URL(`/assets/app-icons/v5/${app}-192.png`, request.url));
+  }
   await refreshOfficeAllowList();
   const cfg = env as { CF_ACCESS_TEAM_DOMAIN?: string; CF_ACCESS_AUD?: string };
   const headers = await trustedIdentityHeaders(request, { teamDomain: cfg.CF_ACCESS_TEAM_DOMAIN, audience: cfg.CF_ACCESS_AUD, trustIncoming: trustIncomingIdentity() });

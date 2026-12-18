@@ -20,7 +20,7 @@ export function isPublicPortalPath(path: string, method: string): boolean {
       || path === '/api/mobile-device-session' || path === '/api/mobile/driver'
       || path === '/forms/FTG-Anmeldeformular.pdf'
       || /^\/adk-images\/[a-f0-9]{24}\.jpg$/.test(path) || /^\/api\/diagram-images\/[a-f0-9-]{36}$/.test(path)
-      || path === '/ftg-logo.jpg' || path === '/favicon.svg'
+      || path === '/ftg-logo.jpg' || path === '/ftg-logo-mail.png' || path === '/favicon.svg'
       || /^\/(?:app-icon-(?:192|512|maskable-512)-v2\.png|apple-touch-icon-v2\.png|favicon-(?:v2\.ico|32-v2\.png))$/.test(path) || path === '/lernmaterial/Begriffsbestimmungen.pdf'
       || path === '/buero-verbinden' || path === '/anmelden' || path === '/passwort-setzen' || path === '/manifest-v2.webmanifest' || path === '/manifest.webmanifest' || path === '/api/public-kva-prices' || path === '/api/lesson-plan' || path === '/api/portal/me'
       || /^\/api\/portal\/invoices\/[A-Za-z0-9_-]+\/pdf$/.test(path)

@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import QRCode from 'qrcode';
 import { portalDb, officeRequest, portalOrigin, randomSecret, hashSecret, privateHeaders } from '@/lib/portal-auth';
 import { invitationHtml, invitationText } from '@/lib/portal-invitation';
+import { mailHeader } from '@/lib/mail-logo';
 type Context = {params:Promise<{id:string}>};
 export async function GET(request:Request,{params}:Context) {
   if(!officeRequest(request)) return Response.json({error:'Nicht berechtigt.'},{status:403});
@@ -33,7 +34,7 @@ export async function POST(request:Request,{params}:Context) {
     await db.prepare('INSERT INTO portal_invitations(id,student_id,token_hash,email,channel,status,expires_at,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(invitationId,id,await hashSecret(token),student.email,channel,'pending',expiresAt,now).run();
     let messageId='';
     if(channel==='email') {
-      const response=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':env.BREVO_API_KEY!,'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),body:JSON.stringify({sender:{email:env.BREVO_SENDER_EMAIL,name:env.BREVO_SENDER_NAME||'Fahrschulteam'},to:[{email:student.email,name:student.first_name}],subject:'Dein persönlicher Zugang zur Fahrschüler-App',htmlContent:invitationHtml(student.first_name,url),textContent:invitationText(student.first_name,url),attachment:[{name:'Fahrschueler-App-QR.png',content:qr.split(',')[1]}],tags:['fahrschueler-einladung']})});
+      const response=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':env.BREVO_API_KEY!,'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),body:JSON.stringify({sender:{email:env.BREVO_SENDER_EMAIL,name:env.BREVO_SENDER_NAME||'Fahrschulteam'},to:[{email:student.email,name:student.first_name}],subject:'Dein persönlicher Zugang zur Fahrschüler-App',htmlContent:invitationHtml(student.first_name,url,mailHeader('<span style="color:#c51d2a;font-size:14px;font-weight:700">Fahrschulteam Thorsten Gels</span>')),textContent:invitationText(student.first_name,url),attachment:[{name:'Fahrschueler-App-QR.png',content:qr.split(',')[1]}],tags:['fahrschueler-einladung']})});
       if(!response.ok) throw Error('Mail provider rejected request');
       const result=await response.json() as {messageId?:string};messageId=result.messageId||'';
     }
