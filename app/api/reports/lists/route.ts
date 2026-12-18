@@ -1,6 +1,7 @@
 import { getDb } from '@/db';
 import {students,studentEvents,invoices,paymentAllocations,cashEntries,bankEntries,serviceEntries,appSettings,appointments} from '@/db/schema';
 import {withAppointmentClasses} from '@/lib/auto-messages';
+import {loadLegacyPayers,loadLegacyTrainingTotals,withLegacyPayers} from '@/lib/legacy-reports-load';
 import {loadLegacyPractice} from '@/lib/legacy-events-load';
 import {like} from 'drizzle-orm';
 import {studentList,listTitles} from '@/lib/student-lists';
@@ -19,8 +20,9 @@ export async function GET(request:Request){try{
   const [ss,es]=await db.batch([db.select().from(students),db.select().from(studentEvents)]);
   const followUps:Record<string,string>={};
   if(kind==='doubleclass')for(const row of await db.select().from(appSettings).where(like(appSettings.key,'auto:followup:%'))){const [, , studentId]=row.key.split(':');try{const v=JSON.parse(row.value) as {sentOn?:string};followUps[studentId]=v.sentOn||row.updatedAt.slice(0,10)}catch{followUps[studentId]=row.updatedAt.slice(0,10)}}
-  const listEvents=kind==='doubleclass'?[...withAppointmentClasses(es,new Map((await db.select({id:appointments.id,licenseClass:appointments.licenseClass}).from(appointments)).filter(a=>a.licenseClass).map(a=>[a.id,a.licenseClass]))),...await loadLegacyPractice(scope)]:es;
-  report=studentList(ss,listEvents,{kind,branch,licenseClass,scope,from,to},followUps);
+  const listEvents=kind==='doubleclass'?[...withAppointmentClasses(es,new Map((await db.select({id:appointments.id,licenseClass:appointments.licenseClass}).from(appointments)).filter(a=>a.licenseClass).map(a=>[a.id,a.licenseClass]))),...await loadLegacyPractice(scope)]:kind==='training'?[...es,...await loadLegacyTrainingTotals(scope)]:es;
+  const listStudents=['payers','debtors'].includes(kind)?withLegacyPayers(ss,await loadLegacyPayers()):ss;
+  report=studentList(listStudents,listEvents,{kind,branch,licenseClass,scope,from,to},followUps);
  }
  return Response.json({...report,serviceDetails,generatedAt:new Date().toISOString()},{headers:{'Cache-Control':'private, no-store'}});
 }catch{return Response.json({error:'Bericht konnte nicht geladen werden.'},{status:500})}}

@@ -15,11 +15,21 @@ export function dateValid(value:string){return /^\d{4}-\d{2}-\d{2}$/.test(value)
 export function berlinDate(value:string){if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;const normalized=value.includes('T')?value:value.replace(' ','T')+'Z';const d=new Date(normalized);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(d):''}
 const branchName=(s:string)=>s.trim()||'Ohne Standort';
 const compare=(a:{name:string;id:string},b:{name:string;id:string})=>a.name.localeCompare(b.name,'de')||a.id.localeCompare(b.id);
-export function enrollmentReport(students:ReportStudent[],registrations:ReportRegistration[],filters:EnrollmentFilters){
+export function enrollmentReport(students:ReportStudent[],registrations:ReportRegistration[],filters:EnrollmentFilters,legacy:Array<{studentId:string;licenseClass:string;date:string}>=[]){
   const byStudent=new Map<string,ReportRegistration>();
   for(const r of registrations){const id=jsonData(r.data).acceptedStudentId;if(typeof id==='string'&&!byStudent.has(id))byStudent.set(id,r)}
   const studentIds=new Set(students.map(s=>s.id));
-  const rows:EnrollmentRow[]=students.map(s=>{const r=byStudent.get(s.id);return{id:s.id,number:s.studentNo,name:`${s.lastName}, ${s.firstName}`,date:berlinDate(r?.createdAt||s.createdAt),branch:branchName(s.branch),classes:classesFor(s),status:s.status,source:r?'Online':'Schülerakte',enrolled:true}});
+  // Aus Fahrschuloffice übernommene Schüler: Das Anlagedatum ist nur der Tag der Übernahme.
+  // Maßgeblich ist das Datum je Ausbildung; Klassen mit gleichem Datum sind eine Anmeldung.
+  const history=new Map<string,Map<string,Set<string>>>();
+  for(const t of legacy){const dates=history.get(t.studentId)||new Map<string,Set<string>>();const set=dates.get(t.date)||new Set<string>();set.add(t.licenseClass);dates.set(t.date,set);history.set(t.studentId,dates)}
+  const rows:EnrollmentRow[]=students.flatMap(s=>{const r=byStudent.get(s.id),d=jsonData(s.data),base={number:s.studentNo,name:`${s.lastName}, ${s.firstName}`,branch:branchName(s.branch),status:s.status,enrolled:true};
+   if(!history.has(s.id)&&!d.legacySourceId)return[{id:s.id,date:berlinDate(r?.createdAt||s.createdAt),classes:classesFor(s),source:r?'Online':'Schülerakte',...base}];
+   const dates=new Map([...(history.get(s.id)||[])].map(([date,set])=>[date,new Set(set)])),known=new Set([...dates.values()].flatMap(set=>[...set])),own=(d.classTraining&&typeof d.classTraining==='object'?d.classTraining:{}) as Record<string,Record<string,unknown>>;
+   const result:EnrollmentRow[]=[];
+   for(const c of classesFor(s))if(!known.has(c)){const day=r?berlinDate(r.createdAt):String(own[c]?.contractDate||own[c]?.trainingStart||'');if(!dateValid(day))continue;result.push({id:`${s.id}:neu:${c}`,date:day,classes:[c],source:r?'Online':'Schülerakte',...base})}
+   for(const [date,set] of dates)result.push({id:`${s.id}:${date}`,date,classes:[...set].sort((a,b)=>a.localeCompare(b,'de')),source:'Fahrschuloffice',...base});
+   return result});
   for(const r of registrations){const d=jsonData(r.data);if(typeof d.acceptedStudentId==='string'&&studentIds.has(d.acceptedStudentId))continue;rows.push({id:`registration:${r.id}`,number:r.referenceNo,name:`${r.lastName}, ${r.firstName}`,date:berlinDate(r.createdAt),branch:branchName(r.branch),classes:classesFor(r),status:r.status,source:'Online',enrolled:r.status==='übernommen'})}
   const branches=[...new Set(rows.map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'de'));
   const classes=[...new Set(rows.flatMap(r=>r.classes))].sort((a,b)=>a.localeCompare(b,'de'));
@@ -30,6 +40,9 @@ export function enrollmentReport(students:ReportStudent[],registrations:ReportRe
 }
 export function debtReport(students:ReportStudent[],invoices:DebtInvoice[],allocations:Allocation[],cash:DebtCash[],bank:DebtBank[],services:DebtService[],filters:DebtFilters){
   const rows=new Map<string,DebtRow>(students.map(s=>[s.id,{id:s.id,number:s.studentNo,name:`${s.lastName}, ${s.firstName}`,branch:branchName(s.branch),classes:classesFor(s),status:s.status,invoicedCents:0,paymentsCents:0,unbilledCents:0,balanceCents:0,manualPaidCents:0}]));
+  // Altsalden aus Fahrschuloffice werden getrennt geführt und hier nur als Hinweis ausgewiesen.
+  let legacyCount=0,legacyReceivableCents=0,legacyCreditCents=0;
+  for(const s of students){if(filters.branch&&branchName(s.branch)!==filters.branch)continue;const t=jsonData(s.data).legacyTransition as {balanceCents?:number|null;closed?:boolean}|undefined;if(!t||t.closed||typeof t.balanceCents!=='number'||!t.balanceCents)continue;legacyCount++;if(t.balanceCents>0)legacyReceivableCents+=t.balanceCents;else legacyCreditCents-=t.balanceCents}
   const bills=new Map(invoices.map(i=>[i.id,i]));
   const allocationCount=new Map<string,number>(),usedBySource=new Map<string,number>();
   let unassignedBankCents=0,unassignedBankCount=0,orphanInvoices=0,unpricedServices=0;
@@ -44,7 +57,7 @@ export function debtReport(students:ReportStudent[],invoices:DebtInvoice[],alloc
   const selected=[...rows.values()].filter(r=>(!filters.branch||r.branch===filters.branch)&&((r.balanceCents>0&&r.balanceCents>=filters.minimumCents)||(filters.includeCredits&&r.balanceCents<0)||(filters.includeZero&&r.balanceCents===0))).sort((a,b)=>a.branch.localeCompare(b.branch,'de')||b.balanceCents-a.balanceCents||compare(a,b));
   const groups=new Map<string,DebtRow[]>();for(const row of selected){if(!groups.has(row.branch))groups.set(row.branch,[]);groups.get(row.branch)!.push(row)};
   const totals=(items:DebtRow[])=>({count:items.length,receivablesCents:items.reduce((n,r)=>n+Math.max(0,r.balanceCents),0),creditCents:items.reduce((n,r)=>n+Math.max(0,-r.balanceCents),0),netCents:items.reduce((n,r)=>n+r.balanceCents,0)});
-  return{kind:'debts' as const,filters,branches:[...new Set([...rows.values()].map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'de')),groups:[...groups].map(([title,rows])=>({title,rows,...totals(rows)})),totals:totals(selected),warnings:{unassignedBankCents,unassignedBankCount,orphanInvoices,unpricedServices,manualPaidCents:selected.reduce((n,r)=>n+r.manualPaidCents,0)}};
+  return{kind:'debts' as const,filters,branches:[...new Set([...rows.values()].map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'de')),groups:[...groups].map(([title,rows])=>({title,rows,...totals(rows)})),totals:totals(selected),warnings:{legacyCount,legacyReceivableCents,legacyCreditCents,unassignedBankCents,unassignedBankCount,orphanInvoices,unpricedServices,manualPaidCents:selected.reduce((n,r)=>n+r.manualPaidCents,0)}};
 }
 export type EnrollmentReport = ReturnType<typeof enrollmentReport>;
 export type DebtReport = ReturnType<typeof debtReport>;
