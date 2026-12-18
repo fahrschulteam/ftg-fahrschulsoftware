@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { getDb } from '@/db';
-import { legacySnapshots, legacyTrainings } from '@/db/schema';
+import { legacySnapshots, legacyTrainings, students } from '@/db/schema';
 import { legacyEvents } from './legacy-events';
 
 // Alte Ausbildungsnachweise (DEGENER-Übernahme) eines Schülers als Ereignisse,
@@ -17,4 +17,17 @@ export async function loadLegacyEvents(studentId: string) {
     if (snapshot.kind === 'vehicle') names.vehicles[snapshot.sourceKey] = [record.Kennzeichen, record.Bezeichnung].filter(Boolean).join(' · ').trim();
   }
   return legacyEvents(historical, names);
+}
+
+/**
+ * Fahrstunden und Praxisprüfungen aus der Fahrschuloffice-Übernahme für alle Fahrschüler mit mehreren Klassen.
+ * Lädt nur die beiden benötigten Bereiche, weil der gesamte Altbestand sehr groß ist.
+ */
+export async function loadLegacyPractice(scope: string) {
+  const rows = await getDb().select({
+    id: legacyTrainings.id, studentId: legacyTrainings.studentId, licenseClass: legacyTrainings.licenseClass, startDate: legacyTrainings.startDate,
+    trainingProgress: sql<string>`json_object('Fahrstunden', json_extract(${legacyTrainings.trainingProgress}, '$.Fahrstunden'), 'Praxispruefungen', json_extract(${legacyTrainings.trainingProgress}, '$.Praxispruefungen'))`,
+  }).from(legacyTrainings).innerJoin(students, eq(students.id, legacyTrainings.studentId))
+    .where(sql`json_array_length(${students.data}, '$.licenseClasses') > 1${scope === 'active' ? sql` AND ${students.status} <> 'archiviert'` : scope === 'archived' ? sql` AND ${students.status} = 'archiviert'` : sql``}`);
+  return legacyEvents(rows as unknown as Parameters<typeof legacyEvents>[0]);
 }
